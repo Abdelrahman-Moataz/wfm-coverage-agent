@@ -159,7 +159,7 @@ js/erlang.js        Erlang B/C, service level, required agents
 js/engine.js        forecast validation, requirements, shrinkage, shifts, evaluation, report
 js/files.js         workbook parsing, column typing, table queries, capacity plan
 js/agent.js         tool registry and the loop (model-driven and rule-based)
-js/providers.js     Gemini, Groq and Pollinations calls
+js/providers.js     Gemini and Groq calls
 js/ui.js            chat, trace, chart, tables
 vendor/             SheetJS 0.20.3 (Apache-2.0), vendored so the page needs no CDN
 ```

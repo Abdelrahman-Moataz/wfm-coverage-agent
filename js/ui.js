@@ -815,14 +815,15 @@ els.exportXlsx?.addEventListener("click", () => {
   ];
   X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(detailRows), "Every number");
 
-  const shiftRows = [["Shift", "Agents", "Paid each", "Total paid hours"], ...state.plan.lines.map((l) => [l.label, l.count, l.paidHours, round2(l.count * l.paidHours)])];
+  const shiftRows = [["Shift", "Agents", "Paid each", "Total paid hours"], ...state.plan.lines.map((l) => [l.label, l.count, l.paidHours, Math.round(l.count * l.paidHours * 100) / 100])];
   X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(shiftRows), "Shifts");
 
   if (state.report) {
     const reportRows = state.report.split("\n").map((line) => [line]);
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(reportRows), "Report");
   }
-  X.writeFile(wb, `wfm-plan-${(state.forecast?.date || "day").toString().replace(/\s+/g, "-")}.xlsx`);
+  const slug = (state.forecast?.date || "day").toString().replace(/[^\w\-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+  X.writeFile(wb, `wfm-plan-${slug || "day"}.xlsx`);
 });
 
 els.exportPdf?.addEventListener("click", () => window.print());
