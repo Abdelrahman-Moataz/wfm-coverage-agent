@@ -591,6 +591,40 @@ export function intervalDetail(evaluation, forecast, timeStr) {
   };
 }
 
+// The spreadsheet a planner scans: every half hour of the day down the side,
+// one column per day, the variance in each cell.
+export function coverageGrid(days, intervalMin = 30) {
+  const slots = [];
+  for (let m = 0; m < 1440; m += intervalMin) slots.push(m);
+  return {
+    slots,
+    intervalMin,
+    columns: days.map((d) => {
+      const cells = {};
+      const st = d.staffing;
+      const ev = d.evaluation;
+      if (st) {
+        st.perInterval.forEach((i, idx) => {
+          const heads = ev ? ev.perInterval[idx].staffed : 0;
+          cells[i.startMin] = {
+            volume: i.volume,
+            aht: i.ahtSec,
+            load: i.load,
+            required: i.required,
+            shrink: i.shrinkageAgents,
+            abs: i.absenceAgents,
+            commitment: i.commitment,
+            heads,
+            onFloor: round(heads * (1 - st.absencePct / 100), 2),
+            variance: round(heads - i.commitment, 2),
+          };
+        });
+      }
+      return { label: d.label, cells };
+    }),
+  };
+}
+
 // ---------------------------------------------------------------- report
 
 export function composeReport(state) {

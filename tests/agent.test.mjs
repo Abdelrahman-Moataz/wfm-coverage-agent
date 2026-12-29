@@ -100,3 +100,18 @@ console.log("agent tests passed");
   assert.throws(() => runTool(state, "set_operating_hours", { open: "22:00", close: "08:00" }), /HH:MM/);
   console.log("shift patterns ok");
 }
+
+// --- roles
+{
+  const state = createState({ forecastInput: sampleForecast(30) });
+  assert.equal(state.role, "planner");
+  const r = runTool(state, "set_role", { role: "tutor" });
+  assert.equal(state.role, "tutor");
+  assert.equal(r.summary.label, "Tutor");
+  assert.ok(r.summary.brief.length > 20);
+  assert.throws(() => runTool(state, "set_role", { role: "wizard" }), /unknown role/);
+  for (const role of ["capacity_planner", "scheduler", "forecaster", "intraday_analyst", "analyst"]) {
+    assert.equal(runTool(state, "set_role", { role }).summary.role, role);
+  }
+  console.log("roles ok");
+}

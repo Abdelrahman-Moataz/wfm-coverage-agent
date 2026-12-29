@@ -31,7 +31,10 @@
       <aside class="panel panel-chat">
         <div class="chat-top">
           <h2>Chat</h2>
-          <button class="btn btn-ghost btn-sm" id="settings-toggle" type="button" aria-expanded="false">Settings</button>
+          <div class="chat-actions">
+            <span class="role-chip" id="role-chip" title="The role the agent is working in right now">WFM planner</span>
+            <button class="btn btn-ghost btn-sm" id="settings-toggle" type="button" aria-expanded="false">Settings</button>
+          </div>
         </div>
 
         <div class="settings" id="settings" hidden>
@@ -123,8 +126,7 @@
             <h2>Interval view</h2>
             <div class="legend" id="interval-legend"></div>
           </div>
-          <div id="interval-strip"></div>
-          <div id="interval-axis"></div>
+          <div id="interval-grid"></div>
           <div id="interval-table"></div>
         </div>
 

@@ -25,16 +25,18 @@ assert.equal(mapping.volumeCol, "Volume");
 assert.equal(mapping.ahtCol, "AHT");
 
 const input = forecastFromSheet(sheet);
-assert.equal(input.rows.length, 28);
-assert.equal(input.openMin, 480);
-assert.equal(input.closeMin, 1320);
-assert.equal(input.intervalMin, 30);
+assert.equal(input.days.length, 1, "one date in the sheet, one day");
+const day0 = input.days[0];
+assert.equal(day0.rows.length, 28);
+assert.equal(day0.openMin, 480);
+assert.equal(day0.closeMin, 1320);
+assert.equal(day0.intervalMin, 30);
 
 const stats = tableStats(sheet);
 assert.equal(stats.Volume.sum, 3905, `volume sum ${stats.Volume.sum}`);
 assert.equal(stats.Volume.max, 190);
 
-const forecast = normalizeForecast(input);
+const forecast = normalizeForecast(day0);
 const req = computeRequirements(forecast, { ...DEFAULT_PARAMS });
 assert.equal(req.summary.peakRequired, 42, `peak ${req.summary.peakRequired}`);
 
@@ -74,7 +76,18 @@ const csv = Buffer.from("time,volume,aht\n08:00,40,300\n08:30,55,310\n09:00,70,3
 const csvBook = parseWorkbook(csv, "small.csv");
 assert.equal(csvBook.sheets[0].rowCount, 3);
 const csvInput = forecastFromSheet(csvBook.sheets[0]);
-assert.equal(csvInput.intervalMin, 30);
+assert.equal(csvInput.days.length, 1);
+assert.equal(csvInput.days[0].intervalMin, 30);
+
+// --- a week of intervals becomes seven days
+{
+  const weekFile = parseWorkbook(fs.readFileSync("/tmp/week-intervals.xlsx"), "week-intervals.xlsx");
+  const multi = forecastFromSheet(weekFile.sheets[0]);
+  assert.equal(multi.days.length, 7, `days ${multi.days.length}`);
+  assert.equal(multi.days[0].label, "2026-12-28");
+  assert.equal(multi.days[0].rows.length, 28);
+  assert.equal(multi.mapping.dateCol, "Date");
+}
 
 console.log("files tests passed");
 console.log(JSON.stringify({ weekPeakFte: cap.summary.peakFte, weekPaidHours: cap.summary.totalPaidHours, dayPeakAgents: cap2.summary.peakAgentsAtInterval }));

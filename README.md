@@ -33,6 +33,24 @@ average FTE, weekly FTE, and peak concurrent agents when the file has an intrada
 Column statistics, filters, group-bys and aggregates (`sum`, `mean`, `min`, `max`, `count`). The model reads
 the results and answers; it is not allowed to invent a number.
 
+## Roles
+
+The agent takes the role the request calls for instead of holding one persona. It switches when the ask
+changes, and the page shows the current role next to the chat.
+
+| Role | What it does |
+| --- | --- |
+| WFM planner | The default: forecast, Erlang C, shrinkage and absence, shift plan, interval view |
+| Capacity planner | FTE and paid hours over a week, a month or a quarter, from the file's own volumes |
+| Scheduler | The roster: patterns, starts, breaks, coverage and gaps |
+| Forecaster | Judges the forecast and what it implies, not the schedule |
+| Intraday analyst | Reads the day as it runs and what to do about it now |
+| Data analyst | Answers questions from the file's numbers |
+| Tutor | Solves an exercise and shows the working |
+
+It also takes his facts over its defaults: if he says the data covers a month, or that a named sheet holds the
+numbers, it works from that sheet and that grain and says what it took.
+
 ## How the agent works
 
 It is a tool loop, not a prompt. Each turn the model replies with one JSON object:

@@ -1,6 +1,6 @@
 import { PROVIDERS } from "./providers.js";
-import { createState, runAgent, runTool } from "./agent.js";
-import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView } from "./engine.js";
+import { createState, runAgent, runTool, addDay, ROLES } from "./agent.js";
+import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid } from "./engine.js";
 import { parseWorkbook } from "./files.js";
 
 const $ = (id) => document.getElementById(id);
@@ -33,11 +33,11 @@ const els = {
   reportCard: $("report-card"),
   report: $("report"),
   intervalCard: $("interval-card"),
-  intervalStrip: $("interval-strip"),
+  intervalGrid: $("interval-grid"),
   intervalTable: $("interval-table"),
   intervalLegend: $("interval-legend"),
-  intervalAxis: $("interval-axis"),
   download: $("download"),
+  roleChip: $("role-chip"),
   statusText: $("status-text"),
   statusDot: $("status-dot"),
 };
@@ -98,6 +98,12 @@ function readParams() {
 }
 
 // ------------------------------------------------------------------- chat
+
+function syncRole() {
+  const role = ROLES[state.role || "planner"];
+  els.roleChip.textContent = role.label;
+  els.roleChip.dataset.role = state.role || "planner";
+}
 
 function setStatus(text, kind = "") {
   els.statusText.textContent = text;
@@ -201,6 +207,7 @@ async function send(text) {
       signal: controller.signal,
       onStep: (step) => {
         renderStep(step);
+        syncRole();
         if (step.type === "tool") setStatus(`Step ${step.index} · ${step.tool}`, "live");
         renderWorkspace(state);
       },
@@ -236,11 +243,9 @@ els.chips.addEventListener("click", (e) => {
   const chip = e.target.closest(".chip");
   if (!chip) return;
   if (chip.id === "sample-chip") {
-    state.forecast = normalizeForecast(sampleForecast(30));
-    state.requirements = null;
-    state.staffing = null;
-    state.plan = null;
-    state.evaluation = null;
+    state.days = [];
+    state.selectedDay = 0;
+    addDay(state, normalizeForecast(sampleForecast(30)));
     state.capacity = null;
     addMessage("note", "Sample day loaded: a support line, 08:00-22:00, 30-minute intervals, 28 intervals.");
     send("Build the coverage plan for this day.");
@@ -278,8 +283,18 @@ function renderStep(step) {
 
 // ------------------------------------------------------------- workspace
 
+function syncActiveForUi() {
+  const day = state.days[state.selectedDay] || state.days[0];
+  if (!day) return;
+  state.forecast = day.forecast;
+  state.requirements = day.requirements;
+  state.staffing = day.staffing;
+  state.plan = day.plan;
+  state.evaluation = day.evaluation;
+}
+
 function renderWorkspace(s) {
-  const hasSchedule = !!s.evaluation;
+  const hasSchedule = !!s.evaluation && !!s.days && s.days.length > 0;
   const hasCapacity = !!s.capacity;
 
   if (!hasSchedule && !hasCapacity) {
@@ -365,31 +380,76 @@ function renderSchedule(s) {
 function renderIntervalView(s) {
   const view = intervalView(s.staffing, s.evaluation, s.forecast);
   const sm = view.summary;
+  const grid = coverageGrid(s.days, 30);
   els.intervalCard.hidden = false;
   els.intervalLegend.innerHTML = `
     <span class="key"><i class="sw sw-over"></i>heads above commitment</span>
     <span class="key"><i class="sw sw-under"></i>heads short</span>`;
 
-  const maxAbs = Math.max(1, ...view.rows.map((r) => Math.abs(r.variance)));
-  els.intervalStrip.innerHTML = view.rows
-    .map((r) => {
-      const intensity = Math.min(1, Math.abs(r.variance) / maxAbs);
-      const bg = r.variance >= 0
-        ? `rgba(22,163,74,${(0.18 + 0.5 * intensity).toFixed(2)})`
-        : `rgba(220,38,38,${(0.18 + 0.5 * intensity).toFixed(2)})`;
-      return `<div class="iv-cell" style="background:${bg}" title="${r.time} · commitment ${r.commitment} · heads ${r.heads} · variance ${r.variance >= 0 ? "+" : ""}${r.variance}">
-        <span>${r.variance >= 0 ? "+" : ""}${Math.round(r.variance)}</span></div>`;
-    })
-    .join("");
+  const cellFor = (cell) => {
+    if (!cell) return `<td class="iv-empty">·</td>`;
+    const v = cell.variance;
+    const cls = v >= 0 ? "iv-over" : "iv-under";
+    const tip = `${fmtTime(cell.startMin ?? 0)} — volume ${cell.volume} · AHT ${cell.aht}s · ${cell.load} erlangs · on-phone ${cell.required} + shrink ${cell.shrink} + abs ${cell.abs} = commitment ${cell.commitment} · heads ${cell.heads} · on floor ${cell.onFloor} · variance ${v >= 0 ? "+" : ""}${v}`;
+    const shown = Math.round(v);
+    return `<td class="${cls}" title="${escapeHtml(tip)}">${shown > 0 ? "+" : ""}${shown}</td>`;
+  };
 
-  const every = Math.max(1, Math.round(view.rows.length / 8));
-  els.intervalAxis.innerHTML = view.rows
-    .map((r, i) => `<span>${i % every === 0 ? r.time.slice(0, 5) : ""}</span>`)
-    .join("");
+  els.intervalGrid.innerHTML = `
+    <div class="iv-scroll">
+      <table class="iv-grid">
+        <thead>
+          <tr>
+            <th class="iv-time">Time</th>
+            ${grid.columns
+              .map(
+                (c, i) => `<th class="iv-day ${i === s.selectedDay ? "iv-day-active" : ""}" data-day="${i}">${escapeHtml(String(c.label).slice(0, 12))}</th>`,
+              )
+              .join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${grid.slots
+            .map(
+              (slot) => `<tr>
+            <th class="iv-time">${fmtTime(slot)}</th>
+            ${grid.columns
+              .map((c) => {
+                const cell = c.cells[slot];
+                if (!cell) return `<td class="iv-empty">·</td>`;
+                const v = cell.variance;
+                const cls = v >= 0 ? "iv-over" : "iv-under";
+                const tip = `${fmtTime(slot)} · volume ${cell.volume} · AHT ${cell.aht}s · ${cell.load} erlangs · on-phone ${cell.required} + shrink ${cell.shrink} + abs ${cell.abs} = commitment ${cell.commitment} · heads ${cell.heads} · on floor ${cell.onFloor} · variance ${v >= 0 ? "+" : ""}${v}`;
+                const shown = Math.round(v);
+    return `<td class="${cls}" title="${escapeHtml(tip)}">${shown > 0 ? "+" : ""}${shown}</td>`;
+              })
+              .join("")}
+          </tr>`,
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint dim">Every half hour of the day, one column per day. Green: heads above the commitment. Red: heads short. Hover a cell for the numbers behind it; click a day to open its detail below.</p>`;
+
+  // Open the sheet where the day starts, not at midnight.
+  const firstData = grid.slots.findIndex((slot) => grid.columns.some((c) => c.cells[slot]));
+  const scroller = els.intervalGrid.querySelector(".iv-scroll");
+  if (scroller && firstData > 0) scroller.scrollTop = Math.max(0, firstData * 21 - 42);
+
+  els.intervalGrid.querySelectorAll(".iv-day").forEach((th) => {
+    th.addEventListener("click", () => {
+      state.selectedDay = Number(th.dataset.day);
+      syncActiveForUi();
+      renderWorkspace(state);
+    });
+  });
 
   els.intervalTable.innerHTML = `
+    <div class="iv-detail-head"><h3>${escapeHtml(String(s.forecast.date || "day").slice(0, 24))} — every number</h3></div>
+    <p class="hint">commitment = ⌈ on-phone requirement ÷ (1 − ${sm.shrinkagePct}% shrinkage) ÷ (1 − ${sm.absencePct}% absence) ⌉ · variance = heads − commitment</p>
     <table>
-      <thead><tr><th>Interval</th><th class="num">Vol</th><th class="num">Erlangs</th><th class="num">On-phone req</th>
+      <thead><tr><th>Interval</th><th class="num">Vol</th><th class="num">AHT</th><th class="num">Erlangs</th><th class="num">On-phone</th>
       <th class="num">+ shrink</th><th class="num">+ abs</th><th class="num">Commitment</th><th class="num">Heads</th>
       <th class="num">On floor</th><th class="num">Variance</th></tr></thead>
       <tbody>
@@ -398,6 +458,7 @@ function renderIntervalView(s) {
             (r) => `<tr>
           <td class="mono">${r.time}</td>
           <td class="num">${r.volume}</td>
+          <td class="num">${r.ahtSec}</td>
           <td class="num">${r.load}</td>
           <td class="num">${r.required}</td>
           <td class="num">${r.shrinkageAgents}</td>
@@ -409,12 +470,11 @@ function renderIntervalView(s) {
         </tr>`,
           )
           .join("")}
-        <tr class="total"><td>Total</td><td></td><td></td><td></td><td></td><td></td>
+        <tr class="total"><td>Total</td><td></td><td></td><td></td><td></td><td></td><td></td>
           <td class="num">${sm.commitmentHours}h</td><td class="num">${sm.headsHours}h</td><td></td>
           <td class="num ${sm.varianceHours >= 0 ? "var-over" : "var-under"}">${sm.varianceHours >= 0 ? "+" : ""}${sm.varianceHours}h</td></tr>
       </tbody>
-    </table>
-    <p class="hint dim">Commitment is the roster headcount for the interval: on-phone requirement, plus ${sm.shrinkagePct}% planned shrinkage, plus ${sm.absencePct}% absence. Heads is what the plan puts on the roster; on floor is heads after absence.</p>`;
+    </table>`;
 }
 
 function renderCapacity(s) {
@@ -651,6 +711,7 @@ window.__wfm = {
   render: () => renderWorkspace(state),
 };
 
+syncRole();
 addMessage(
   "note",
   "Attach a forecast or plan file (Excel or CSV), or press Sample day. Ask for a coverage plan, a capacity plan, or any question about the numbers.",

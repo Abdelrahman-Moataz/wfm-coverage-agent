@@ -30,8 +30,10 @@ import { askModel, PROVIDERS } from "./providers.js";
 // ------------------------------------------------------------------ state
 
 export function createState({ forecastInput = null, params = {}, files = [] } = {}) {
-  return {
-    forecast: forecastInput ? normalizeForecast(forecastInput) : null,
+  const state = {
+    forecast: null,
+    days: [],
+    selectedDay: 0,
     params: { ...DEFAULT_PARAMS, ...params },
     files: files.map((f, i) => ({ ...f, id: f.id ?? i })),
     requirements: null,
@@ -46,7 +48,44 @@ export function createState({ forecastInput = null, params = {}, files = [] } = 
     shiftPatterns: null,
     operatingHours: null,
     patternsAsked: false,
+    role: "planner",
   };
+  if (forecastInput) addDay(state, normalizeForecast(forecastInput));
+  return state;
+}
+
+export function addDay(state, forecast) {
+  const day = { label: forecast.date || `day ${state.days.length + 1}`, forecast, requirements: null, staffing: null, plan: null, evaluation: null };
+  state.days.push(day);
+  state.selectedDay = state.days.length - 1;
+  syncActive(state);
+  return day;
+}
+
+export function syncActive(state) {
+  const day = state.days[state.selectedDay] || state.days[0];
+  if (!day) {
+    state.forecast = null;
+    state.requirements = state.staffing = state.plan = state.evaluation = null;
+    return null;
+  }
+  state.forecast = day.forecast;
+  state.requirements = day.requirements;
+  state.staffing = day.staffing;
+  state.plan = day.plan;
+  state.evaluation = day.evaluation;
+  return day;
+}
+
+function activeDay(state) {
+  const day = state.days[state.selectedDay] || state.days[0];
+  if (!day) throw new Error("no forecast is loaded yet: attach a file and load it, or use the sample day");
+  return day;
+}
+
+function eachDay(state) {
+  if (!state.days.length) throw new Error("no forecast is loaded yet: attach a file and load it, or use the sample day");
+  return state.days;
 }
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -86,31 +125,79 @@ function resolveSheet(file, ref) {
 }
 
 function ensureRequirements(state) {
-  if (!state.forecast) throw new Error("no forecast is loaded yet: attach a file and load it, or use the sample day");
-  if (!state.requirements) state.requirements = computeRequirements(state.forecast, state.params);
-  return state.requirements;
+  const day = activeDay(state);
+  if (!day.requirements) day.requirements = computeRequirements(day.forecast, state.params);
+  if (!day.staffing) day.staffing = applyShrinkage(day.requirements, state.params.shrinkagePct, state.params.absencePct);
+  syncActive(state);
+  return day.requirements;
 }
 
 function ensureStaffing(state) {
   ensureRequirements(state);
-  if (!state.staffing) state.staffing = applyShrinkage(state.requirements, state.params.shrinkagePct, state.params.absencePct);
-  return state.staffing;
+  return activeDay(state).staffing;
 }
 
 function ensurePlan(state) {
-  const staffing = ensureStaffing(state);
-  if (!state.plan) {
-    state.plan = buildPlan(staffing, state.forecast, state.params);
-    state.evaluation = evaluatePlan(state.plan, staffing, state.forecast, state.params);
+  const day = activeDay(state);
+  ensureStaffing(state);
+  if (!day.plan) {
+    day.plan = buildPlan(day.staffing, day.forecast, state.params);
+    day.evaluation = evaluatePlan(day.plan, day.staffing, day.forecast, state.params);
+    syncActive(state);
   }
-  return state.plan;
+  return day.plan;
 }
 
 function ensureEvaluation(state) {
   ensurePlan(state);
-  if (!state.evaluation) state.evaluation = evaluatePlan(state.plan, ensureStaffing(state), state.forecast, state.params);
-  return state.evaluation;
+  const day = activeDay(state);
+  if (!day.evaluation) {
+    day.evaluation = evaluatePlan(day.plan, day.staffing, day.forecast, state.params);
+    syncActive(state);
+  }
+  return day.evaluation;
 }
+
+// ---------------------------------------------------------------- roles
+// The agent takes the role the moment calls for, not a fixed persona. Each
+// brief changes what it reaches for and what it hands back.
+export const ROLES = {
+  planner: {
+    label: "WFM planner",
+    brief:
+      "You plan coverage. Default to a day: forecast, Erlang C requirement, shrinkage and absence, a shift plan, and the interval view.",
+  },
+  capacity_planner: {
+    label: "Capacity planner",
+    brief:
+      "You plan capacity over a horizon (a week, a month, a quarter). Work from the file's own volumes: workload hours, paid hours, FTE per day and the peak, and say what headcount or hiring that implies. Do not schedule shifts unless asked.",
+  },
+  scheduler: {
+    label: "Scheduler",
+    brief:
+      "You build the roster. Shift patterns, start times, breaks, coverage per interval and the gaps. Ask for the LOB's patterns before you build, and report hours, headcount and where the plan is short.",
+  },
+  forecaster: {
+    label: "Forecaster",
+    brief:
+      "You judge the forecast, not the schedule. Check volume and AHT by interval, flag spikes, gaps, weekday effects and anything that looks like a data error, and say what the forecast implies for staffing.",
+  },
+  intraday_analyst: {
+    label: "Intraday analyst",
+    brief:
+      "You read the day as it runs. Where coverage is short or long right now, what to do about it (move a break, offer VTO, call someone in), and which intervals matter most.",
+  },
+  analyst: {
+    label: "Data analyst",
+    brief:
+      "You answer questions from the file's numbers. Use table_stats and table_query, show the figures you used, and never answer a data question from memory.",
+  },
+  tutor: {
+    label: "Tutor",
+    brief:
+      "You solve the exercise he gives you and teach the working. Show the formula, substitute the numbers, give the result, then one line on why it matters. Correct arithmetic, no shortcuts.",
+  },
+};
 
 // ------------------------------------------------------------------ tools
 
@@ -209,19 +296,21 @@ export const TOOLS = [
         dateCol: a.dateCol,
         date: a.date || `${file.filename} / ${sheet.name}`,
       });
-      state.forecast = normalizeForecast(input);
-      state.requirements = null;
-      state.staffing = null;
-      state.plan = null;
-      state.evaluation = null;
+      state.days = input.days.map((d) => {
+        const forecast = normalizeForecast(d);
+        return { label: d.label, forecast, requirements: null, staffing: null, plan: null, evaluation: null };
+      });
+      state.selectedDay = 0;
+      syncActive(state);
+      const day = state.days[0];
       return {
         summary: {
-          loaded: { file: file.filename, sheet: sheet.name, mapping: input.mapping },
-          ...state.forecast.summary,
-          notes: state.forecast.notes,
-          hourlyVolume: state.forecast.intervals.map((i) => `${fmtTime(i.startMin)}:${i.volume}`),
+          loaded: { file: file.filename, sheet: sheet.name, mapping: input.mapping, days: state.days.map((d) => d.label) },
+          ...day.forecast.summary,
+          notes: day.forecast.notes,
+          hourlyVolume: day.forecast.intervals.map((i) => `${fmtTime(i.startMin)}:${i.volume}`),
         },
-        detail: { kind: "forecast", forecast: state.forecast },
+        detail: { kind: "forecast", forecast: day.forecast, days: state.days.map((d) => d.label) },
       };
     },
   },
@@ -279,22 +368,26 @@ export const TOOLS = [
     description: "Erlang C: the productive agents needed in every interval. Options override the run settings.",
     args: { targetSL: "0-1", targetAnswerSec: "seconds", maxOccupancy: "0-1" },
     run(state, a) {
-      if (!state.forecast) throw new Error("no forecast is loaded yet");
+      const days = eachDay(state);
       const params = { ...state.params };
       if (Number.isFinite(+a.targetSL)) params.targetSL = clamp(+a.targetSL, 0.1, 0.99);
       if (Number.isFinite(+a.targetAnswerSec)) params.targetAnswerSec = clamp(+a.targetAnswerSec, 1, 600);
       if (Number.isFinite(+a.maxOccupancy)) params.maxOccupancy = clamp(+a.maxOccupancy, 0.3, 0.99);
       state.params = params;
-      state.requirements = computeRequirements(state.forecast, params);
-      state.staffing = applyShrinkage(state.requirements, params.shrinkagePct, params.absencePct);
-      state.plan = null;
-      state.evaluation = null;
+      for (const day of days) {
+        day.requirements = computeRequirements(day.forecast, params);
+        day.staffing = applyShrinkage(day.requirements, params.shrinkagePct, params.absencePct);
+        day.plan = null;
+        day.evaluation = null;
+      }
+      syncActive(state);
       const s = state.requirements.summary;
       return {
         summary: {
           targetSL: params.targetSL,
           targetAnswerSec: params.targetAnswerSec,
           maxOccupancy: params.maxOccupancy,
+          days: days.length,
           peakRequired: s.peakRequired,
           peakTime: s.peakTime,
           avgRequired: s.avgRequired,
@@ -303,7 +396,7 @@ export const TOOLS = [
           cappedIntervals: s.cappedIntervals,
           requiredByInterval: state.requirements.perInterval.map((i) => `${fmtTime(i.startMin)}:${i.required}`),
         },
-        detail: { kind: "requirements", requirements: state.requirements, staffing: state.staffing },
+        detail: { kind: "requirements", requirements: state.requirements, staffing: state.staffing, days: days.map((d) => d.label) },
       };
     },
   },
@@ -321,9 +414,13 @@ export const TOOLS = [
         shrinkagePct: Number.isFinite(pct) ? clamp(pct, 0, 90) : state.params.shrinkagePct,
         absencePct: abs != null && Number.isFinite(Number(abs)) ? clamp(Number(abs), 0, 40) : state.params.absencePct,
       };
-      state.staffing = applyShrinkage(ensureRequirements(state), state.params.shrinkagePct, state.params.absencePct);
-      state.plan = null;
-      state.evaluation = null;
+      for (const day of eachDay(state)) {
+        if (!day.requirements) day.requirements = computeRequirements(day.forecast, state.params);
+        day.staffing = applyShrinkage(day.requirements, state.params.shrinkagePct, state.params.absencePct);
+        day.plan = null;
+        day.evaluation = null;
+      }
+      syncActive(state);
       return { summary: state.staffing.summary, detail: { kind: "staffing", staffing: state.staffing } };
     },
   },
@@ -394,28 +491,46 @@ export const TOOLS = [
     description: "Build a shift plan that covers the requirement. shiftLengths are paid hours per shift; startStepMin is how often a shift may start.",
     args: { shiftLengths: "[4,6,8]", startStepMin: "15, 30 or 60" },
     run(state, a) {
-      const staffing = ensureStaffing(state);
+      const days = eachDay(state);
       const lengths = Array.isArray(a.shiftLengths) && a.shiftLengths.length ? a.shiftLengths.map(Number).filter((n) => n >= 2 && n <= 12) : state.params.shiftLengths;
       const step = Number(a.startStepMin) || state.params.startStepMin;
       const startTimes = Array.isArray(a.startTimes) && a.startTimes.length
         ? a.startTimes.map((t) => (typeof t === "number" ? t : parseTimeLoose(t))).filter((n) => n != null)
         : state.params.startTimes;
       state.params = { ...state.params, shiftLengths: lengths.length ? lengths : [9], startStepMin: step, startTimes: startTimes || null };
-      state.plan = buildPlan(staffing, state.forecast, state.params);
-      state.evaluation = evaluatePlan(state.plan, staffing, state.forecast, state.params);
+      for (const day of days) {
+        if (!day.staffing) {
+          if (!day.requirements) day.requirements = computeRequirements(day.forecast, state.params);
+          day.staffing = applyShrinkage(day.requirements, state.params.shrinkagePct, state.params.absencePct);
+        }
+        day.plan = buildPlan(day.staffing, day.forecast, state.params);
+        day.evaluation = evaluatePlan(day.plan, day.staffing, day.forecast, state.params);
+      }
+      syncActive(state);
+      const totals = days.reduce(
+        (acc, d) => ({
+          shifts: acc.shifts + d.evaluation.metrics.shiftCount,
+          hours: round(acc.hours + d.evaluation.metrics.scheduledHours, 1),
+          coverage: Math.min(acc.coverage, d.evaluation.metrics.coveragePct),
+        }),
+        { shifts: 0, hours: 0, coverage: 100 },
+      );
       return {
         summary: {
           shiftLengths: state.params.shiftLengths,
           startTimes: state.params.startTimes ? state.params.startTimes.map((t) => fmtTime(t)) : "every " + state.params.startStepMin + " min",
-          shiftCount: state.plan.shifts.length,
+          days: days.length,
+          shiftCount: totals.shifts,
+          scheduledHours: totals.hours,
+          worstCoveragePct: totals.coverage,
           patternsFromUser: !!state.shiftPatterns,
           warning: state.shiftPatterns
             ? undefined
             : "The user has not given the LOB's operating hours and shift patterns yet: this plan rests on defaults. Ask before presenting it as the schedule.",
           lines: state.plan.lines,
-          ...state.evaluation.metrics,
+          perDay: days.map((d) => ({ day: d.label, shifts: d.evaluation.metrics.shiftCount, hours: d.evaluation.metrics.scheduledHours, coverage: d.evaluation.metrics.coveragePct })),
         },
-        detail: { kind: "plan", plan: state.plan, evaluation: state.evaluation },
+        detail: { kind: "plan", plan: state.plan, evaluation: state.evaluation, days: days.map((d) => d.label) },
       };
     },
   },
@@ -424,9 +539,21 @@ export const TOOLS = [
     description: "Evaluate the current plan: coverage, gaps, surplus, occupancy, modelled service level, paid hours and cost.",
     args: {},
     run(state) {
-      ensurePlan(state);
-      state.evaluation = evaluatePlan(state.plan, ensureStaffing(state), state.forecast, state.params);
-      return { summary: state.evaluation.metrics, detail: { kind: "evaluation", evaluation: state.evaluation, plan: state.plan } };
+      for (const day of eachDay(state)) {
+        if (!day.plan) {
+          if (!day.staffing) {
+            if (!day.requirements) day.requirements = computeRequirements(day.forecast, state.params);
+            day.staffing = applyShrinkage(day.requirements, state.params.shrinkagePct, state.params.absencePct);
+          }
+          day.plan = buildPlan(day.staffing, day.forecast, state.params);
+        }
+        day.evaluation = evaluatePlan(day.plan, day.staffing, day.forecast, state.params);
+      }
+      syncActive(state);
+      return {
+        summary: { ...state.evaluation.metrics, days: state.days.length, perDay: state.days.map((d) => ({ day: d.label, ...d.evaluation.metrics })) },
+        detail: { kind: "evaluation", evaluation: state.evaluation, plan: state.plan },
+      };
     },
   },
   {
@@ -438,6 +565,21 @@ export const TOOLS = [
       const detail = intervalDetail(state.evaluation, state.forecast, String(a.time || ""));
       if (!detail) throw new Error(`no interval at ${a.time}`);
       return { summary: detail, detail: { kind: "interval", interval: detail } };
+    },
+  },
+  {
+    name: "set_role",
+    description:
+      "Take the role this request calls for. Call it when he asks for something that is not a coverage plan (a capacity plan, a schedule, a forecast review, an intraday read, a data question, an exercise to solve).",
+    args: { role: `one of ${Object.keys(ROLES).join(", ")}` },
+    run(state, a) {
+      const role = String(a.role || "").trim();
+      if (!ROLES[role]) throw new Error(`unknown role ${role}; use one of ${Object.keys(ROLES).join(", ")}`);
+      state.role = role;
+      return {
+        summary: { role, label: ROLES[role].label, brief: ROLES[role].brief },
+        detail: { kind: "role", role, label: ROLES[role].label },
+      };
     },
   },
   {
@@ -493,7 +635,9 @@ export function runTool(state, name, args = {}) {
 
 // --------------------------------------------------------------- prompting
 
-const SYSTEM = `You are a workforce management (WFM) analyst and planning agent inside a web app used by a contact-centre planner.
+const SYSTEM = (state) => `You are a workforce management (WFM) analyst and planning agent inside a web app used by a contact-centre planner.
+Right now your role is **${ROLES[state?.role || "planner"].label}**: ${ROLES[state?.role || "planner"].brief}
+If the request changes what it needs from you (a capacity plan instead of a coverage plan, a forecast review, an intraday question, a data question, an exercise), call set_role first and then work in that role.
 You chat with him and you do real work with tools: read his spreadsheets, compute Erlang C requirements, apply shrinkage, build shift plans, build capacity plans, and query the numbers.
 
 How you work:
@@ -502,6 +646,7 @@ How you work:
 - Use "answer" to reply to the user. That ends the turn. Keep it short: 2-5 sentences, the numbers that matter, what you did, and what you would do next. The workspace panel already shows the detail, so do not repeat tables in chat.
 - Language: reply in the language the user writes in. He usually writes Egyptian Arabic; answer in the same Arabic, keep numbers and column names in Latin script. If he writes English, answer in English.
 - Never invent a number. Every figure must come from a tool result in this conversation. If he asks about his data, call a tool before answering.
+- His facts beat your defaults. If he says the data covers a month, a week, a quarter, or that a named sheet holds the numbers, use exactly that: read that sheet, respect the grain he named, and say what you took from it. If a needed input is missing, say what is required and which assumption you are filling instead of quietly inventing it.
 - When a file is attached and you have not read it, call read_table first, then work from its real columns and values.
 - Coverage or schedule plan from a file: load_forecast_from_file, compute_requirements, set_shrinkage, build_shifts, evaluate_plan, write_report, then answer.
 - Capacity plan (FTE per day or week): capacity_plan, then write_report, then answer. It uses the file's own volumes.
@@ -514,7 +659,7 @@ How you work:
 - Use at most 12 tool calls. Do not repeat a call with identical arguments.`;
 
 function stateBrief(state) {
-  const bits = [];
+  const bits = [`Role: ${ROLES[state.role || "planner"].label}.`];
   if (state.forecast) {
     const f = state.forecast;
     bits.push(`Loaded forecast: ${f.date || "day"}, ${f.summary.openClose}, ${f.intervalMin}-min intervals, volume ${f.summary.totalVolume}, AHT ${f.summary.avgAhtSec}s.`);
@@ -605,7 +750,7 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
     if (signal?.aborted) throw new Error("stopped");
     let raw;
     try {
-      raw = await askModel({ provider, key, model, system: `${SYSTEM}\n\nCurrent state:\n${stateBrief(state)}`, messages });
+      raw = await askModel({ provider, key, model, system: `${SYSTEM(state)}\n\nCurrent state:\n${stateBrief(state)}`, messages });
     } catch (err) {
       emit({ type: "error", index: i + 1, message: `Model call failed: ${err.message}` });
       break;
@@ -688,6 +833,7 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
       call("evaluate_plan", {}, "Measure coverage, gaps and modelled service level.");
       call("write_report", {}, "Write the report.");
     } else if (state.files.length) {
+      call("set_role", { role: "capacity_planner" }, "No intraday forecast, so this is a capacity question.");
       call("capacity_plan", {}, "No intraday forecast, so build a capacity plan from the file.");
     }
   } catch (err) {

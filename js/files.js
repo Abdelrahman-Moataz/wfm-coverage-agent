@@ -217,35 +217,47 @@ export function detectColumns(sheet) {
   return { timeCol, volumeCol, ahtCol, dateCol: dateCol === timeCol ? null : dateCol, notes };
 }
 
-// Turn a sheet into the engine's forecast input.
+// Turn a sheet into the engine's forecast input. If the sheet carries several
+// dates, every date becomes its own day so the planner can see a week.
 export function forecastFromSheet(sheet, mapping = {}) {
   const guessed = detectColumns(sheet);
   const timeCol = mapping.timeCol || guessed.timeCol;
   const volumeCol = mapping.volumeCol || guessed.volumeCol;
   const ahtCol = mapping.ahtCol || guessed.ahtCol;
+  const dateCol = mapping.dateCol || guessed.dateCol;
   if (!timeCol) throw new Error("I could not find a time column; tell me which column holds the interval start.");
   if (!volumeCol) throw new Error("I could not find a volume column; tell me which column holds the volume.");
 
-  const rows = [];
+  const byDay = new Map();
   for (const r of sheet.rows) {
     const startMin = minutesOf(r[timeCol]);
     const volume = Number(r[volumeCol]);
     if (startMin == null || !Number.isFinite(volume)) continue;
     const aht = ahtCol ? Number(r[ahtCol]) : 300;
-    rows.push({ startMin, volume: Math.max(0, volume), ahtSec: Number.isFinite(aht) && aht > 0 ? aht : 300 });
+    const label = dateCol && r[dateCol] != null ? cellText(r[dateCol]) : mapping.date || sheet.name;
+    if (!byDay.has(label)) byDay.set(label, []);
+    byDay.get(label).push({ startMin, volume: Math.max(0, volume), ahtSec: Number.isFinite(aht) && aht > 0 ? aht : 300 });
   }
-  rows.sort((a, b) => a.startMin - b.startMin);
-  if (rows.length < 2) throw new Error("I need at least two intervals with a time and a volume.");
-  const gap = rows[1].startMin - rows[0].startMin;
-  const intervalMin = gap > 0 && gap <= 120 ? gap : 30;
-  return {
-    date: mapping.date || sheet.name,
-    openMin: rows[0].startMin,
-    closeMin: rows[rows.length - 1].startMin + intervalMin,
-    intervalMin,
-    rows,
-    mapping: { timeCol, volumeCol, ahtCol },
-  };
+  if (!byDay.size) throw new Error("I need at least one row with a time and a volume.");
+
+  const days = [];
+  for (const [label, rows] of byDay) {
+    rows.sort((a, b) => a.startMin - b.startMin);
+    if (rows.length < 2) continue;
+    const gap = rows[1].startMin - rows[0].startMin;
+    const intervalMin = gap > 0 && gap <= 120 ? gap : 30;
+    days.push({
+      label,
+      date: label,
+      openMin: rows[0].startMin,
+      closeMin: rows[rows.length - 1].startMin + intervalMin,
+      intervalMin,
+      rows,
+    });
+  }
+  if (!days.length) throw new Error("I need at least two intervals with a time and a volume.");
+  days.sort((a, b) => String(a.label).localeCompare(String(b.label)));
+  return { days, mapping: { timeCol, volumeCol, ahtCol, dateCol } };
 }
 
 // ------------------------------------------------------------- table ops
