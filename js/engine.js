@@ -1099,6 +1099,10 @@ export function composeReport(state) {
     lines.push(`- ${state.adherence.sentence}`);
     if (state.adherence.asaSentence) lines.push(`- ${state.adherence.asaSentence} Modelled at the peak interval's on-phone requirement.`);
   }
+  if (state.utilizationSentence) {
+    lines.push("");
+    lines.push(`- ${state.utilizationSentence}`);
+  }
   lines.push("");
   lines.push("## Requirement");
   lines.push("");

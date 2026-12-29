@@ -31,6 +31,7 @@ import {
   adherenceFromSheet,
 } from "./files.js";
 import { forecastAccuracy, accuracyLines } from "./forecast-accuracy.js";
+import { planUtilization, utilizationKpi, describeUtilization } from "./utilization.js";
 import {
   measureAdherence,
   spansFromIntervalPairs,
@@ -93,6 +94,20 @@ export function syncActive(state) {
   state.plan = day.plan;
   state.evaluation = day.evaluation;
   return day;
+}
+
+// Utilization is a property of the built day, so it is recomputed whenever the
+// plan is: the same paid hours, the same buckets, never a separate guess.
+export function refreshUtilization(state) {
+  if (!state.evaluation || !state.plan) {
+    state.utilization = null;
+    state.utilizationSentence = null;
+    return null;
+  }
+  state.utilization = planUtilization(state.evaluation, { plan: state.plan, params: state.params });
+  state.utilizationKpi = utilizationKpi(state.utilization);
+  state.utilizationSentence = describeUtilization(state.utilization);
+  return state.utilization;
 }
 
 function activeDay(state) {
@@ -563,9 +578,15 @@ export const TOOLS = [
         day.evaluation = evaluatePlan(day.plan, day.staffing, day.forecast, state.params);
       }
       syncActive(state);
+      refreshUtilization(state);
       return {
-        summary: { ...state.evaluation.metrics, days: state.days.length, perDay: state.days.map((d) => ({ day: d.label, ...d.evaluation.metrics })) },
-        detail: { kind: "evaluation", evaluation: state.evaluation, plan: state.plan },
+        summary: {
+          ...state.evaluation.metrics,
+          days: state.days.length,
+          utilization: state.utilization ? utilizationKpi(state.utilization) : null,
+          perDay: state.days.map((d) => ({ day: d.label, ...d.evaluation.metrics })),
+        },
+        detail: { kind: "evaluation", evaluation: state.evaluation, plan: state.plan, utilization: state.utilization },
       };
     },
   },

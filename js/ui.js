@@ -5,6 +5,7 @@ import { parseWorkbook } from "./files.js";
 import { referenceHtml, filterReference } from "./reference.js";
 import { buildFormulaWorkbook } from "./workbook.js";
 import { rosterFromSheets } from "./roster.js";
+import { utilizationCardHtml, utilizationKpi } from "./utilization.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -57,6 +58,7 @@ const els = {
   forecastCard: $("forecast-card"),
   forecastBody: $("forecast-body"),
   forecastMeta: $("forecast-meta"),
+  utilizationSlot: $("utilization-slot"),
   adherenceCard: $("adherence-card"),
   adherenceBody: $("adherence-body"),
   adherenceMeta: $("adherence-meta"),
@@ -398,6 +400,7 @@ function renderWorkspace(s) {
 
   renderWhatIf(s);
   renderForecastProjection(s);
+  renderUtilization(s);
   renderAdherence(s);
   renderHiring(s);
 
@@ -463,6 +466,13 @@ function renderForecastProjection(s) {
     ${accBlock}`;
 }
 
+// Utilization and occupancy, side by side, from the same buckets. The card comes
+// from the module that owns the definition, so the two numbers cannot drift.
+function renderUtilization(s) {
+  if (!els.utilizationSlot) return;
+  els.utilizationSlot.innerHTML = s.utilization ? utilizationCardHtml(s.utilization) : "";
+}
+
 // Adherence at interval level, and ASA. The two numbers never print without
 // their definition: adherence is minutes in the scheduled activity over minutes
 // scheduled, and ASA is the wait across every contact offered. An interval with
@@ -478,7 +488,9 @@ function renderAdherence(s) {
 
   const mins = (v) => (v == null ? "-" : `${Math.round(v)}m`);
   const pctCell = (v) => (v == null ? '<span class="muted">-</span>' : `${v}%`);
-  const cls = (v, target) => (v == null ? "" : v < target ? "var-over" : "var-under");
+  // Below target reads red, at or above reads green: var-under is the red class
+  // the variance grid uses for a short interval.
+  const cls = (v, target) => (v == null ? "" : v < target ? "var-under" : "var-over");
 
   const intervalRows = (a.intervals || [])
     .map(
@@ -738,6 +750,7 @@ function renderSchedule(s) {
     { label: "Overstaff", value: `${m.overstaffHours}h`, sub: `${m.understaffHours}h short`, cls: m.overstaffHours > m.scheduledHours * 0.2 ? "warn" : "" },
   ];
   if (m.hourlyCost > 0) kpis.push({ label: "Cost", value: m.cost, sub: `per day at ${m.hourlyCost}/h` });
+  if (s.utilization) kpis.push(utilizationKpi(s.utilization));
 
   els.kpis.hidden = false;
   els.kpis.innerHTML = kpis

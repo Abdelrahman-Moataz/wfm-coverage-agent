@@ -7,6 +7,7 @@
 
 import { serviceLevel, occupancy, erlangC } from "./erlang.js";
 import { REFERENCE_PATCH } from "./adherence-asa.js";
+import { UTILIZATION_REFERENCE_GROUP } from "./utilization.js";
 
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
 
@@ -468,6 +469,9 @@ export function applyReferencePatch(groups, patch) {
 }
 
 applyReferencePatch(REFERENCE_GROUPS, REFERENCE_PATCH);
+// The utilization module owns its own entry, with the COPC source links, so it
+// arrives as a whole group rather than as a patch.
+REFERENCE_GROUPS.push(UTILIZATION_REFERENCE_GROUP);
 
 export function referenceHtml() {
   return REFERENCE_GROUPS.map(
