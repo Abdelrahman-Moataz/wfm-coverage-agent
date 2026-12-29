@@ -257,3 +257,55 @@ export function readWorkbookShape(sheetNames, sheetRowCounts = {}) {
     viewsOnly: ["schedulerView", "actionPlanView"].filter((k) => recognised[k]),
   };
 }
+
+// ---------------------------------------------------------------- whole workbook
+// Take the sheets the file reader produced and pull the three that carry values.
+function sheetRows(sheet) {
+  const header = sheet.headers.slice();
+  const rows = [header, ...sheet.rows.map((r) => header.map((h) => r[h]))];
+  return rows;
+}
+
+export function rosterFromSheets(sheets) {
+  const names = sheets.map((s) => s.name);
+  const counts = Object.fromEntries(sheets.map((s) => [s.name, s.rowCount]));
+  const shape = readWorkbookShape(names, counts);
+  const byName = (n) => sheets.find((s) => s.name === n);
+  const masterSheet = shape.recognised.master && byName(shape.recognised.master.sheet);
+  const shiftSheet = shape.recognised.shifts && byName(shape.recognised.shifts.sheet);
+  const restrictionSheet = shape.recognised.restrictions && byName(shape.recognised.restrictions.sheet);
+
+  const master = masterSheet ? parseMaster(sheetRows(masterSheet)) : null;
+  const shifts = shiftSheet ? parseShifts(sheetRows(shiftSheet)) : null;
+  const restrictions = restrictionSheet ? parseRestrictions(sheetRows(restrictionSheet)) : null;
+
+  const ids = new Set((master?.agents || []).map((a) => a.id));
+  const matched = (shifts?.shifts || []).filter((s) => ids.has(s.id)).length;
+  const unmatched = (shifts?.shifts || []).filter((s) => !ids.has(s.id)).map((s) => s.id);
+  const withStart = (shifts?.shifts || []).filter((s) => s.startMin != null && (s.hours || s.endMin != null)).length;
+
+  const heads = withStart ? intervalHeads(shifts.shifts, { intervalMin: 30, breakMin: 60 }) : null;
+  const peak = heads ? heads.heads.reduce((best, v, i) => (v > best.heads ? { heads: v, slot: i } : best), { heads: 0, slot: 0 }) : null;
+
+  return {
+    shape,
+    master,
+    shifts,
+    restrictions,
+    summary: {
+      agents: master?.agents.length || 0,
+      shiftRows: shifts?.shifts.length || 0,
+      shiftRowsWithStart: withStart,
+      shiftProblems: shifts?.problems.length || 0,
+      matchedToRegister: matched,
+      unmatchedIds: unmatched.slice(0, 20),
+      restrictionRows: restrictions
+        ? restrictions.leaves.length + restrictions.shiftPrefs.length + restrictions.offPrefs.length + restrictions.restrictions.length
+        : 0,
+      registerRows: restrictions?.register.length || 0,
+      peakHeads: peak?.heads || 0,
+      peakAt: peak ? `${String(Math.floor((peak.slot * 30) / 60)).padStart(2, "0")}:${String((peak.slot * 30) % 60).padStart(2, "0")}` : null,
+    },
+    heads,
+  };
+}
