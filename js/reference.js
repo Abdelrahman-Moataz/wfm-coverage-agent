@@ -6,6 +6,7 @@
 // so the reference cannot drift from the engine.
 
 import { serviceLevel, occupancy, erlangC } from "./erlang.js";
+import { REFERENCE_PATCH } from "./adherence-asa.js";
 
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
 
@@ -443,6 +444,30 @@ function itemHtml(item) {
     }
   </article>`;
 }
+
+// The adherence/ASA module ships its own corrected entries: it owns the
+// definitions it measures, so the shelf takes them from there rather than
+// keeping a second copy that can drift. `replace` swaps an entry in place,
+// `add` inserts one below the entry named in `after`.
+export function applyReferencePatch(groups, patch) {
+  for (const { group, term, item } of patch.replace || []) {
+    const g = groups.find((x) => x.id === group);
+    if (!g) throw new Error(`reference patch: no group ${group}`);
+    const at = g.items.findIndex((it) => it.term === term);
+    if (at < 0) throw new Error(`reference patch: no term "${term}" in ${group}`);
+    g.items[at] = item;
+  }
+  for (const { group, after, item } of patch.add || []) {
+    const g = groups.find((x) => x.id === group);
+    if (!g) throw new Error(`reference patch: no group ${group}`);
+    const at = after ? g.items.findIndex((it) => it.term === after) : -1;
+    if (at < 0) g.items.push(item);
+    else g.items.splice(at + 1, 0, item);
+  }
+  return groups;
+}
+
+applyReferencePatch(REFERENCE_GROUPS, REFERENCE_PATCH);
 
 export function referenceHtml() {
   return REFERENCE_GROUPS.map(

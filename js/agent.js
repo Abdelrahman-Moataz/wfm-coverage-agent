@@ -28,8 +28,18 @@ import {
   composeCapacityReport,
   cellText,
   minutesOf,
+  adherenceFromSheet,
 } from "./files.js";
 import { forecastAccuracy, accuracyLines } from "./forecast-accuracy.js";
+import {
+  measureAdherence,
+  spansFromIntervalPairs,
+  sampleAdherenceDay,
+  adherenceSentence,
+  asaFromQueue,
+  asaSentence,
+  ADHERENCE_TARGET,
+} from "./adherence-asa.js";
 import { askModel, PROVIDERS } from "./providers.js";
 
 // ------------------------------------------------------------------ state
@@ -1043,6 +1053,84 @@ export const TOOLS = [
       };
       state.hiringPlan = result;
       return { summary: result, detail: { kind: "hiring", hiring: result } };
+    },
+  },
+  {
+    name: "adherence",
+    description:
+      "Measure adherence at interval level: minutes in the scheduled activity divided by minutes scheduled, per interval, per agent and for the day, with absent minutes and wrong-activity minutes kept apart. Also reports ASA for the plan's peak interval, defined as the wait across every contact offered. With no adherence file attached it shows a made-up sample day, labelled as a sample.",
+    args: {
+      file: "optional",
+      sheet: "optional",
+      target: "adherence target percent, default 85",
+      intervalMin: "interval length in minutes, default 30",
+      sample: "true to show the made-up sample day even when a file is attached",
+    },
+    run(state, a) {
+      const target = Number.isFinite(+a.target) && +a.target > 0 ? +a.target : ADHERENCE_TARGET;
+      const intervalMin = Number.isFinite(+a.intervalMin) && +a.intervalMin > 0 ? +a.intervalMin : 30;
+      const wantsSample = a.sample === true || a.sample === "true";
+      let measured = null;
+      let source = null;
+      let mapping = null;
+
+      if (!wantsSample && state.files.length) {
+        const file = resolveFile(state, a.file);
+        const sheet = resolveSheet(file, a.sheet);
+        const read = adherenceFromSheet(sheet);
+        const { scheduled, actual } = spansFromIntervalPairs(read.rows, { intervalMin });
+        measured = measureAdherence({ scheduled, actual, intervalMin, target });
+        mapping = read.mapping;
+        source = { filename: file.filename, sheet: sheet.name };
+      }
+
+      const sample = !measured;
+      if (sample) {
+        const day = sampleAdherenceDay({ intervalMin });
+        measured = measureAdherence({ ...day, target });
+      }
+
+      // ASA for the plan, if there is one: the peak interval's load against its
+      // on-phone requirement. Modelled, so it is the wait of a queue where nobody
+      // abandons; at the commitment the queue is staffed past the point where
+      // anyone waits, so the requirement is the figure that means something.
+      let asa = null;
+      if (state.staffing && state.staffing.perInterval.length) {
+        const peak = state.staffing.perInterval.reduce((x, y) => (y.load > x.load ? y : x));
+        asa = {
+          ...asaFromQueue({ load: peak.load, agents: peak.required, ahtSec: peak.ahtSec }),
+          at: fmtTime(peak.startMin),
+          agents: peak.required,
+          committed: peak.grossRequired,
+          load: peak.load,
+          ahtSec: peak.ahtSec,
+          modelled: true,
+        };
+      }
+
+      const result = {
+        ...measured,
+        measured: !sample,
+        sample,
+        source,
+        mapping,
+        sentence: adherenceSentence(measured.summary),
+        asa,
+        asaSentence: asa ? asaSentence(asa) : null,
+      };
+      state.adherence = result;
+      return {
+        summary: {
+          sample,
+          measured: !sample,
+          source,
+          ...measured.summary,
+          sentence: result.sentence,
+          asa: asa ? { at: asa.at, asaAllContacts: asa.asaAllContacts, asaAmongWaiters: asa.asaAmongWaiters } : null,
+          asaSentence: result.asaSentence,
+        },
+        detail: { kind: "adherence", adherence: result },
+      };
     },
   },
   {

@@ -1082,6 +1082,23 @@ export function composeReport(state) {
     `- Overstaffing **${m.overstaffHours}h**, understaffing **${m.understaffHours}h**` +
       (m.hourlyCost > 0 ? `, cost **${m.cost} per day**.` : "."),
   );
+  // Adherence and ASA, when they have been measured: each number travels with
+  // the sentence that defines it, so ASA never prints without saying it is the
+  // wait across every contact offered.
+  if (state.adherence) {
+    lines.push("");
+    lines.push("## Adherence and ASA");
+    lines.push("");
+    if (state.adherence.sample) {
+      lines.push("_Sample day, made up to show the shape: nothing recorded has been measured yet._");
+      lines.push("");
+    } else if (state.adherence.source) {
+      lines.push(`_Measured from ${state.adherence.source.filename} (${state.adherence.source.sheet})._`);
+      lines.push("");
+    }
+    lines.push(`- ${state.adherence.sentence}`);
+    if (state.adherence.asaSentence) lines.push(`- ${state.adherence.asaSentence} Modelled at the peak interval's on-phone requirement.`);
+  }
   lines.push("");
   lines.push("## Requirement");
   lines.push("");

@@ -57,6 +57,9 @@ const els = {
   forecastCard: $("forecast-card"),
   forecastBody: $("forecast-body"),
   forecastMeta: $("forecast-meta"),
+  adherenceCard: $("adherence-card"),
+  adherenceBody: $("adherence-body"),
+  adherenceMeta: $("adherence-meta"),
   hiringCard: $("hiring-card"),
   hiringBody: $("hiring-body"),
   hiringMeta: $("hiring-meta"),
@@ -395,6 +398,7 @@ function renderWorkspace(s) {
 
   renderWhatIf(s);
   renderForecastProjection(s);
+  renderAdherence(s);
   renderHiring(s);
 
   els.reportCard.hidden = !s.report;
@@ -457,6 +461,91 @@ function renderForecastProjection(s) {
     </table>
     <p class="hint dim">Trend fitted by least squares on daily volume; the weekday factor is the average of actual over trend for that weekday.${f.loadedIntervals ? ` Intraday shape from ${f.loadedIntervals} intervals.` : ""}</p>
     ${accBlock}`;
+}
+
+// Adherence at interval level, and ASA. The two numbers never print without
+// their definition: adherence is minutes in the scheduled activity over minutes
+// scheduled, and ASA is the wait across every contact offered. An interval with
+// nothing scheduled is empty, not 0% and not 100%, and a sample day says so.
+function renderAdherence(s) {
+  const a = s.adherence;
+  els.adherenceCard.hidden = !a;
+  if (!a) return;
+  const sum = a.summary || {};
+  els.adherenceMeta.textContent = a.measured
+    ? `${a.source ? `${a.source.filename} · ${a.source.sheet}` : "measured"} · ${sum.intervalMin}-minute intervals · target ${sum.target}%`
+    : `sample day - nothing recorded has been measured yet · target ${sum.target}%`;
+
+  const mins = (v) => (v == null ? "-" : `${Math.round(v)}m`);
+  const pctCell = (v) => (v == null ? '<span class="muted">-</span>' : `${v}%`);
+  const cls = (v, target) => (v == null ? "" : v < target ? "var-over" : "var-under");
+
+  const intervalRows = (a.intervals || [])
+    .map(
+      (r) => `<tr>
+        <td>${r.time}</td>
+        <td class="num">${mins(r.scheduledMinutes)}</td>
+        <td class="num">${mins(r.adherentMinutes)}</td>
+        <td class="num ${cls(r.adherencePct, sum.target)}">${pctCell(r.adherencePct)}</td>
+        <td class="num">${mins(r.absentMinutes)}</td>
+        <td class="num">${mins(r.wrongActivityMinutes)}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const agentRows = (a.agents || [])
+    .map(
+      (r) => `<tr>
+        <td>${r.agent}</td>
+        <td class="num">${mins(r.scheduledMinutes)}</td>
+        <td class="num ${cls(r.adherencePct, sum.target)}">${pctCell(r.adherencePct)}</td>
+        <td class="num">${mins(r.absentMinutes)}</td>
+        <td class="num">${mins(r.wrongActivityMinutes)}</td>
+        <td class="num">${mins(r.extraMinutes)}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const asa = a.asa;
+  const asaBlock = asa
+    ? `<h4 class="fill-head">ASA</h4>
+       <table>
+         <thead><tr><th>Interval</th><th class="num">Load (erlangs)</th><th class="num">Agents on the phone</th><th class="num">ASA, all contacts offered</th><th class="num">Among the contacts that wait</th><th class="num">Occupancy</th></tr></thead>
+         <tbody><tr>
+           <td>${asa.at}</td>
+           <td class="num">${asa.load}</td>
+           <td class="num">${asa.agents}</td>
+           <td class="num"><strong>${asa.asaAllContacts}s</strong></td>
+           <td class="num">${asa.asaAmongWaiters}s</td>
+           <td class="num">${Math.round(asa.occupancy * 1000) / 10}%</td>
+         </tr></tbody>
+       </table>
+       <p class="hint dim">${a.asaSentence} Modelled with Erlang C at the peak interval's on-phone requirement, so it is the wait of a queue where nobody abandons. The two ASA figures differ by the share of contacts that have to wait, which is why the among-waiters number is never the headline.</p>`
+    : `<p class="hint dim">ASA: build a plan first - it is modelled from the peak interval's load and agents.</p>`;
+
+  els.adherenceBody.innerHTML = `
+    <table>
+      <thead><tr><th></th><th class="num">Scheduled</th><th class="num">In adherence</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Day, ${sum.agents} agents</strong></td><td class="num">${mins(sum.scheduledMinutes)}</td>
+          <td class="num">${mins(sum.adherentMinutes)}</td>
+          <td class="num ${cls(sum.adherencePct, sum.target)}"><strong>${pctCell(sum.adherencePct)}</strong></td>
+          <td class="num">${mins(sum.absentMinutes)}</td><td class="num">${mins(sum.wrongActivityMinutes)}</td></tr>
+      </tbody>
+    </table>
+    <p class="hint dim">${a.sentence} ${sum.extraMinutes ? "" : ""}Work outside the schedule is reported apart and never counted in the numerator, so a day cannot look adherent because of overtime.</p>
+    <h4 class="fill-head">By interval</h4>
+    <table>
+      <thead><tr><th>Interval</th><th class="num">Scheduled</th><th class="num">In adherence</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th></tr></thead>
+      <tbody>${intervalRows}</tbody>
+    </table>
+    <h4 class="fill-head">By agent</h4>
+    <table>
+      <thead><tr><th>Agent</th><th class="num">Scheduled</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th><th class="num">Extra time</th></tr></thead>
+      <tbody>${agentRows}</tbody>
+    </table>
+    <p class="hint dim">${(a.exceptions || []).length ? `${a.exceptions.length} data exception(s): ${a.exceptions.slice(0, 4).map((e) => `${e.kind} ${e.agent} at ${e.time}`).join("; ")}.` : "No overlapping rows: every agent's minutes fit inside their interval."}</p>
+    ${asaBlock}`;
 }
 
 // A team lead's workbook: what was read, and who is on the roster. Generic labels

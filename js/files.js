@@ -176,6 +176,63 @@ export function minutesOf(v) {
   return null;
 }
 
+// ------------------------------------------------- adherence from a sheet
+
+// An adherence export is one row per agent per interval: who, when, what the
+// schedule asked for, and what the system recorded. Column names vary by vendor,
+// so the columns are guessed from their headers and every guess is reported back
+// so the page can say which columns it used.
+const ADHERENCE_PATTERNS = {
+  agent: [/agent/i, /name/i, /employee/i, /advisor/i, /^rep/i, /user/i, /login/i],
+  time: [/^time$/i, /interval/i, /^start/i, /slot/i, /period/i, /hour/i],
+  minutes: [/minutes/i, /^mins?$/i, /duration/i, /length/i],
+  scheduled: [/schedul/i, /planned/i, /roster/i, /required/i, /^plan/i],
+  actual: [/actual/i, /recorded/i, /logged/i, /worked/i, /^state$/i, /activity/i, /status/i],
+};
+
+const pickColumn = (sheet, kind) => {
+  const scored = sheet.columns
+    .map((c) => ({ c, s: ADHERENCE_PATTERNS[kind].reduce((score, re) => (re.test(c.name) ? score + 1 : score), 0) }))
+    .sort((a, b) => b.s - a.s);
+  return scored[0] && scored[0].s > 0 ? scored[0].c.name : null;
+};
+
+export function adherenceFromSheet(sheet, mapping = {}) {
+  const agentCol = mapping.agentCol || pickColumn(sheet, "agent");
+  const timeCol = mapping.timeCol || pickColumn(sheet, "time");
+  const minutesCol = mapping.minutesCol || pickColumn(sheet, "minutes");
+  const scheduledCol = mapping.scheduledCol || pickColumn(sheet, "scheduled");
+  const actualCol = mapping.actualCol || pickColumn(sheet, "actual");
+  if (!agentCol) throw new Error("I could not find an agent column in that table.");
+  if (!timeCol) throw new Error("I could not find an interval or start-time column in that table.");
+  if (!scheduledCol && !actualCol)
+    throw new Error("I could not find a scheduled-activity or recorded-activity column in that table.");
+
+  const rows = [];
+  for (const r of sheet.rows) {
+    const agent = cellText(r[agentCol]).trim();
+    const startMin = minutesOf(r[timeCol]);
+    if (!agent || startMin == null) continue;
+    const minutes = minutesCol ? Number(r[minutesCol]) : null;
+    const scheduled = scheduledCol ? cellText(r[scheduledCol]).trim() : null;
+    const actual = actualCol ? cellText(r[actualCol]).trim() : null;
+    // A row with neither side filled in is not an absence, it is a blank row.
+    if (!scheduled && !actual) continue;
+    rows.push({
+      agent,
+      startMin,
+      minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : null,
+      scheduled: scheduled || null,
+      actual: actual || null,
+    });
+  }
+  if (!rows.length) throw new Error("No row had both an agent and a start time, so there is nothing to measure.");
+  return {
+    rows,
+    mapping: { agentCol, timeCol, minutesCol, scheduledCol, actualCol },
+  };
+}
+
 // ------------------------------------------------------- column guessing
 
 const PATTERNS = {
