@@ -419,3 +419,8 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
   .th-full { display: none; }
   .th-short { display: inline; }
 }
+
+/* The plain period headline: one number and the days that missed, above the
+   table. The long explanation stays under the table. */
+.period-headline { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 4px 0 10px; }
+@media (max-width: 720px) { .period-headline { font-size: 17px; } }

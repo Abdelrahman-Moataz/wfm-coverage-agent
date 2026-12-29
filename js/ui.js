@@ -553,7 +553,8 @@ function renderAdherence(s) {
   // summed by minutes. The day view keeps its interval and agent tables.
   const pr = a.periodResult;
   const periodBlock = pr
-    ? `<table>
+    ? `<p class="period-headline">${a.headline || ""}</p>
+    <table>
       <thead><tr><th>Day</th>${th("Scheduled", "Sched")}${th("In adherence", "In adh")}${th("Adherence", "Adh")}${th("Absent", "Absent")}${th("Wrong activity", "Wrong")}${th("Extra time", "Extra")}</tr></thead>
       <tbody>
         ${pr.days

@@ -95,6 +95,20 @@ export function measurePeriod(days = [], { intervalMin = 30, target = ADHERENCE_
   };
 }
 
+// The plain headline for a period: one number, the target beside it, and the
+// days that missed. Nothing else - the table underneath carries the rest.
+export function periodHeadline(result) {
+  const t = result && result.totals;
+  if (!t) return null;
+  const unit = result.period === "month" ? "month" : result.period === "week" ? "week" : "day";
+  if (t.adherencePct == null) return `Nothing scheduled for the ${unit}.`;
+  const under =
+    t.daysBelowTarget === 0
+      ? "no day under"
+      : `${t.daysBelowTarget} day${t.daysBelowTarget === 1 ? "" : "s"} under${t.worstDay ? `, worst ${t.worstDay}` : ""}`;
+  return `${t.adherencePct}% for the ${unit} at ${result.target}% target, ${under}.`;
+}
+
 // One sentence for the chat and the report. Summed by minutes, and it says so.
 export function periodSentence(result) {
   const t = result?.totals;

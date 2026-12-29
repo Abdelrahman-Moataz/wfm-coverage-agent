@@ -32,7 +32,7 @@ import {
 } from "./files.js";
 import { forecastAccuracy, accuracyLines } from "./forecast-accuracy.js";
 import { planUtilization, utilizationKpi, describeUtilization } from "./utilization.js";
-import { measurePeriod, sampleAdherencePeriod, periodSentence, periodDays, PERIODS } from "./adherence-period.js";
+import { measurePeriod, sampleAdherencePeriod, periodSentence, periodHeadline, periodDays, PERIODS } from "./adherence-period.js";
 import {
   measureAdherence,
   spansFromIntervalPairs,
@@ -1169,6 +1169,7 @@ export const TOOLS = [
         source,
         mapping,
         note: fileNote,
+        headline: periodResult ? periodHeadline(periodResult) : null,
         sentence: periodResult ? periodSentence(periodResult) : adherenceSentence(measured.summary),
         asa,
         asaSentence: asa ? asaSentence(asa) : null,
@@ -1183,6 +1184,7 @@ export const TOOLS = [
           // After the spread: the period totals carry a `days` count, and the
           // per-day rows must not be overwritten by it.
           period,
+          headline: periodResult ? periodHeadline(periodResult) : null,
           periodTotals: periodResult ? periodResult.totals : null,
           days: periodResult
             ? periodResult.days.map((d) => ({ day: d.label, adherencePct: d.adherencePct, scheduledMinutes: d.scheduledMinutes }))
@@ -1487,10 +1489,10 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
     const adhQ = adherenceQuestion(userMessage);
     if (adhQ) {
       const res = call("adherence", { period: adhQ.period }, adhQ.thought);
-      const t = res.summary.periodTotals;
-      const reply = t
-        ? `${res.summary.sentence} The card shows one row per day, with the days under the ${t.target || res.summary.target}% target marked.` +
-          (res.summary.sample ? " This is the made-up sample period: nothing recorded has been measured yet." : "")
+      // A period answer is the plain headline and, if it is the sample, that
+      // label. The long sentence belongs under the table, not in the chat.
+      const reply = res.summary.headline
+        ? `${res.summary.headline}${res.summary.sample ? " This is the made-up sample period: nothing recorded has been measured yet." : ""}`
         : `${res.summary.sentence}${res.summary.sample ? " This is the made-up sample day: nothing recorded has been measured yet." : ""}`;
       emit({ type: "answer", message: reply });
       return { reply, steps: index };

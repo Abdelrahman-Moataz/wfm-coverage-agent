@@ -82,6 +82,26 @@ import { measurePeriod, sampleAdherencePeriod, periodSentence, PERIODS } from ".
   console.log("sentence:", periodSentence(measured));
 }
 
+// --- the plain headline: one number, the target, the days that missed
+{
+  const { periodHeadline } = await import("../js/adherence-period.js");
+  const week = measurePeriod(sampleAdherencePeriod({ days: 7 }), { period: "week", target: 85 });
+  const line = periodHeadline(week);
+  assert.match(line, /^\d+(\.\d)?% for the week at 85% target, /, line);
+  assert.ok(!/scheduled|summed|mean|minute/i.test(line), `headline must stay plain: ${line}`);
+  assert.ok(/1 day under, worst /.test(line), line);
+
+  const clean = measurePeriod(
+    [{ label: "Mon 01", scheduled: [{ agent: "a", startMin: 540, endMin: 600, state: "on-phone" }], actual: [{ agent: "a", startMin: 540, endMin: 600, state: "on-phone" }] }],
+    { period: "week", target: 85 },
+  );
+  assert.equal(periodHeadline(clean), "100% for the week at 85% target, no day under.");
+
+  const nothing = measurePeriod([{ label: "Mon 01", scheduled: [], actual: [] }], { period: "month", target: 85 });
+  assert.equal(periodHeadline(nothing), "Nothing scheduled for the month.");
+  console.log("headline:", line);
+}
+
 // --- a month is 30 days of the same code
 {
   const month = measurePeriod(sampleAdherencePeriod({ days: PERIODS.month }), { intervalMin: 30, target: 85, period: "month" });
@@ -107,8 +127,12 @@ console.log("adherence-period.test.mjs ok");
   runTool(state, "evaluate_plan", {});
   const steps = [];
   const out = await runAgent(state, { provider: "local", userMessage: "adherence for the week", onStep: (s) => steps.push(s) });
-  assert.match(out.reply, /Adherence \d/, `reply ${out.reply}`);
-  assert.ok(/summed by minutes/.test(out.reply), "the reply must say how the period figure was made");
+  // The period answer is the plain headline: one number, the target, the days
+  // that missed - and the sample label. No hour count, no mean-versus-summed.
+  assert.match(out.reply, /^\d+(\.\d)?% for the week at 85% target, 1 day under, worst /, `reply ${out.reply}`);
+  assert.ok(!/summed by minutes/.test(out.reply), "the long explanation belongs under the table, not in the chat");
+  assert.ok(!/\dh scheduled/.test(out.reply), "no hour count in the headline");
+  assert.ok(/sample period/.test(out.reply), "the sample label stays");
   const toolStep = steps.find((s) => s.type === "tool");
   assert.equal(toolStep.tool, "adherence");
   assert.equal(toolStep.args.period, "week");
