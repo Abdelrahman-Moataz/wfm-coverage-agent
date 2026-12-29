@@ -161,3 +161,47 @@ console.log("adherence-period.test.mjs ok");
   assert.ok(!/No \w+ key in this browser/.test(bareOut.reply), "the fallback must not read like a missing-key error");
   console.log("fallback:", bareOut.reply.slice(0, 120));
 }
+
+// --- a headcount in free text is a gap question, not the fallback
+{
+  const { headcountFrom, createState, runTool, runAgent } = await import("../js/agent.js");
+  const { sampleForecast, DEFAULT_PARAMS } = await import("../js/engine.js");
+
+  assert.equal(headcountFrom("I have 40 agent in the lob i want to make schedule for them"), 40);
+  assert.equal(headcountFrom("40 agents"), 40);
+  assert.equal(headcountFrom("we have 12 people"), 12);
+  assert.equal(headcountFrom("عندى 40 موظف عايز جدول"), 40);
+  assert.equal(headcountFrom("what about the week"), null);
+
+  const state = createState({ forecastInput: sampleForecast(30), params: DEFAULT_PARAMS });
+  runTool(state, "compute_requirements", {});
+  runTool(state, "build_shifts", {});
+  runTool(state, "evaluate_plan", {});
+  const steps = [];
+  const out = await runAgent(state, {
+    provider: "local",
+    userMessage: "I have 40 agent in the lob i want to make schedule for them",
+    onStep: (s) => steps.push(s),
+  });
+  assert.match(out.reply, /^Read 40 agents\./, out.reply);
+  assert.ok(/peak interval needs \d+/.test(out.reply), out.reply);
+  assert.ok(!/short list of commands/.test(out.reply), "a headcount must not fall to the command list");
+  assert.ok(!/at null|in 0 of/.test(out.reply), "no empty interval clause");
+  assert.equal(steps.find((s) => s.type === "tool" && s.tool === "hiring_plan").args.fte, 40);
+  console.log("headcount:", out.reply.slice(0, 150));
+
+  const bare = createState({ params: DEFAULT_PARAMS });
+  const bareOut = await runAgent(bare, {
+    provider: "local",
+    userMessage: "I have 40 agent in the lob i want to make schedule for them",
+    onStep: () => {},
+  });
+  assert.match(bareOut.reply, /^Read 40 agents\./, bareOut.reply);
+  assert.ok(/need a forecast/i.test(bareOut.reply), bareOut.reply);
+  assert.ok(!/short list of commands/.test(bareOut.reply));
+
+  const periodOut = await runAgent(bare, { provider: "local", userMessage: "what about the week", onStep: () => {} });
+  assert.match(periodOut.reply, /mean the week/, periodOut.reply);
+  assert.ok(!/short list of commands/.test(periodOut.reply));
+  console.log("bare:", bareOut.reply.slice(0, 130));
+}

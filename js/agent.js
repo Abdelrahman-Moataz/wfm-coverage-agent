@@ -1425,6 +1425,58 @@ export function adherenceQuestion(message) {
   };
 }
 
+// A headcount in free text: "I have 40 agent in the lob i want to make schedule
+// for them", "40 agents", "عندى 40 موظف". The number in front of the noun is the
+// headcount, whatever else the sentence says.
+export function headcountFrom(message) {
+  const text = String(message || "").toLowerCase();
+  const m = text.match(/(\d{1,5})\s*(?:agents?|heads?|people|persons?|ftes?|staff|موظفين|موظف|أجنت|اجنت|شخص|أشخاص)/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isFinite(n) && n > 0 && n < 100000 ? n : null;
+}
+
+// Does the sentence ask for a schedule or a plan, rather than just stating a
+// headcount? Used to decide what to ask for when something is missing.
+export function asksForSchedule(message) {
+  return /schedul|roster|shift|plan|coverage|build|make|عايز|عاوز|اعمل|أعمل|جدول|شيفتات|غطى/.test(
+    String(message || "").toLowerCase(),
+  );
+}
+
+// The gap answer for a headcount he named: what it covers, what it misses, and
+// what would close it.
+export function gapAnswer(state, heads) {
+  const peak = state.staffing ? Math.max(...state.staffing.perInterval.map((i) => i.grossRequired)) : null;
+  const fill = state.hiringPlan && state.hiringPlan.fill;
+  const bits = [`Read ${heads} agent${heads === 1 ? "" : "s"}.`];
+  if (peak == null) {
+    bits.push(
+      "I need a forecast before I can size the roster for them: attach a file with a time and a volume column, or press Sample day, and I will build the schedule for those " +
+        `${heads}.`,
+    );
+    return bits.join(" ");
+  }
+  if (heads >= peak) {
+    bits.push(`The peak interval needs ${peak}, so ${heads} covers it with ${heads - peak} to spare.`);
+  } else {
+    bits.push(`The peak interval needs ${peak}, so ${heads} is ${peak - heads} short at the peak.`);
+  }
+  if (fill && fill.gap) {
+    const g = fill.gap;
+    // When the gap comes from the headcount rather than from an interval, there
+    // is no worst interval to name, so the sentence only carries the hours.
+    const where = g.worstAt && g.shortIntervals ? `${g.worstHeads} heads short at ${g.worstAt}, in ${g.shortIntervals} of ${g.intervals} intervals, ` : "";
+    if (g.hoursPerDay > 0) bits.push(`${where}${g.hoursPerDay}h a day and ${g.hoursPerWeek}h a week of roster time to find.`);
+    else bits.push("Nothing is missing from the roster: the plan already fits inside it.");
+    const label = { classes: "Training classes", overtime: "Overtime", pattern: "A different pattern", none: "Nothing to fill" }[
+      fill.recommendation.choice
+    ];
+    if (label && label !== "Nothing to fill") bits.push(`${label}: ${fill.recommendation.reason}`);
+  }
+  return bits.join(" ");
+}
+
 // A team lead's question, routed to the team workbook rather than the forecast.
 export function teamQuestion(state, message) {
   const text = String(message || "").toLowerCase();
@@ -1484,6 +1536,21 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
   };
 
   try {
+    // A headcount in the sentence is a gap question: read the number back, size
+    // it against the plan, and say what would close the gap.
+    const heads = headcountFrom(userMessage);
+    if (heads) {
+      if (state.forecast && !state.evaluation) {
+        call("compute_requirements", {}, "Erlang C on every interval before comparing his headcount.");
+        call("build_shifts", {}, "Build the plan the headcount is compared against.");
+        call("evaluate_plan", {}, "Measure the plan.");
+      }
+      call("hiring_plan", { fte: heads }, `Read ${heads} agents and compare them with the plan.`);
+      const reply = gapAnswer(state, heads);
+      emit({ type: "answer", message: reply });
+      return { reply, steps: index };
+    }
+
     // Adherence is a question about the roster, not a request to rebuild the
     // plan: answer it for the period asked, then stop.
     const adhQ = adherenceQuestion(userMessage);
@@ -1547,6 +1614,13 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
     reply =
       `Rule-based planner (no model key): ${cap.dayCount} day(s), ${cap.totalWorkloadHours}h of work, ${cap.totalPaidHours}h paid, ` +
       `peak ${cap.peakFte} FTE. The capacity table is in the workspace panel.`;
+  } else if (/\b(week|month|day)\b|أسبوع|اسبوع|شهر|يوم|النهاردة/.test(String(userMessage || "").toLowerCase())) {
+    // It read a period but not a command: say so and ask the one thing it needs.
+    const low = String(userMessage || "").toLowerCase();
+    const period = /month|شهر/.test(low) ? "month" : /week|أسبوع|اسبوع/.test(low) ? "week" : "day";
+    reply =
+      `I read that you mean the ${period}, but not what to measure. Try "adherence for the ${period}" for the roster, ` +
+      `or "forecast next week" for the projection.`;
   } else if (!state.files.length && !state.forecast && !state.team) {
     // Nothing to plan from and nothing understood: say what I can do, plainly,
     // instead of reading like a failure about a missing key.
