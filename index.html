@@ -94,7 +94,10 @@
             <button class="chip" type="button" data-scroll="reference-card">Reference</button>
             <button class="chip" type="button" data-tool="forecast_forward" data-args='{"horizonDays":7}'>Forecast next week</button>
             <button class="chip" type="button" data-scroll="learn-card">Learning</button>
-            <button class="chip" type="button" id="sample-chip">Sample day</button>
+            <span class="chip-pair">
+              <button class="chip" type="button" id="sample-chip">Sample day</button>
+              <button class="chip" type="button" id="simple-week-chip" data-tool="adherence" data-args='{"period":"week"}'>Simple week</button>
+            </span>
           </div>
           <div class="files" id="files"></div>
           <div class="input-row">

@@ -386,7 +386,13 @@ els.chips.addEventListener("click", (e) => {
     const args = chip.dataset.args ? JSON.parse(chip.dataset.args) : {};
     try {
       const summary = window.__wfm.runTool(tool, args);
-      addMessage("note", toolLine(tool, args, summary));
+      // The simple week is one line: the headline and nothing else.
+      if (tool === "adherence" && summary.headline) {
+        addMessage("agent", summary.headline);
+        pushHistory("assistant", summary.headline);
+      } else {
+        addMessage("note", toolLine(tool, args, summary));
+      }
       syncRole();
     } catch (err) {
       addMessage("note", `${tool} needs a plan first: ${err.message}`);
@@ -439,7 +445,9 @@ function renderWorkspace(s) {
   const hasSchedule = !!s.evaluation && !!s.days && s.days.length > 0;
   const hasCapacity = !!s.capacity;
 
-  if (!hasSchedule && !hasCapacity) {
+  // An adherence result is something to show even with no plan: the Simple week
+  // chip answers from the sample, and the card must appear with it.
+  if (!hasSchedule && !hasCapacity && !s.adherence) {
     els.empty.hidden = false;
     els.kpis.hidden = true;
     els.chartCard.hidden = true;
