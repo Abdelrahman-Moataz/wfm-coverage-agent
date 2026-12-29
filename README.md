@@ -121,6 +121,22 @@ python3 -m http.server 8000
 
 Any static host works (GitHub Pages, Netlify, Vercel, S3).
 
+## The Excel export carries formulas, not values
+
+"Download Excel" writes a workbook whose cells hold the arithmetic, so it behaves the way it would if you had typed it:
+
+- **Inputs** - the levers: volume, AHT, heads on roster, shrinkage %, absence %, and a settings block (interval seconds, target service level, answer target, occupancy cap, hourly cost). Change any of them.
+- **Erlang C** - the model rebuilt in the sheet: a chain of Erlang B values across agent counts 1-60 for every interval, the Erlang C and service level each count delivers, and a 1/0 flag for meeting the target.
+- **Calc** - every plan number as a formula over the two sheets above: erlangs, required agents (first count that meets the service level, floored by the occupancy cap), commitment, on floor, variance, status, paid hours, and the day totals with coverage %, overstaff and understaff hours and cost.
+
+The workbook is set to recalculate on open. Verified by editing one input: shrinkage 18.72% -> 30% moved commitment from 15 to 17, variance from +1 to -1 and overstaff hours from 733 to 554 without touching anything else.
+
+The other sheets (Coverage grid, Every number, Shifts, Report) stay as the printed record of what the app planned.
+
+## Reference shelf
+
+The page ends with a Reference card: 38 entries in six groups, each with the term, a plain definition, the formula, the steps of how the number is worked out, and where in the tool you see it. The COPC group uses COPC Inc.'s workforce-management metric set from their Global Benchmarking Series on Contact Center WFM (2023) and links the source.
+
 ## Models and keys
 
 Settings in the page, stored in that browser's `localStorage` only:

@@ -3,6 +3,7 @@ import { createState, runAgent, runTool, addDay, ROLES } from "./agent.js";
 import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid, combinedShrinkage } from "./engine.js";
 import { parseWorkbook } from "./files.js";
 import { referenceHtml, filterReference } from "./reference.js";
+import { buildFormulaWorkbook } from "./workbook.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -286,7 +287,7 @@ els.chips.addEventListener("click", (e) => {
     const args = chip.dataset.args ? JSON.parse(chip.dataset.args) : {};
     try {
       const summary = window.__wfm.runTool(tool, args);
-      addMessage("note", `${tool} → ${JSON.stringify(summary).slice(0, 400)}`);
+      addMessage("note", toolLine(tool, args, summary));
       syncRole();
     } catch (err) {
       addMessage("note", `${tool} needs a plan first: ${err.message}`);
@@ -851,10 +852,41 @@ function renderTable(block) {
 
 // ------------------------------------------------------------------ boot
 
+// A one-line, human summary for the chat - the raw arguments belong in the trace.
+function toolLine(tool, args, summary) {
+  const s = summary || {};
+  if (tool === "hiring_plan") {
+    const head = `Hiring plan: ${s.months || "?"} months at ${s.attritionPct}% attrition, ${s.totalHires} hires`;
+    const fill = s.fill?.recommendation;
+    const label = fill ? { classes: "training classes", overtime: "overtime", pattern: "a pattern change", none: "nothing to fill" }[fill.choice] : null;
+    return fill && fill.choice !== "none" ? `${head}. Gap answer: ${label}.` : `${head}.`;
+  }
+  if (tool === "what_if") {
+    const bits = [];
+    if (s.ahtChangePct) bits.push(`AHT ${s.ahtChangePct > 0 ? "+" : ""}${s.ahtChangePct}%`);
+    if (s.targetSL) bits.push(`service level ${Math.round(s.targetSL * 100)}%`);
+    if (s.volumeChangePct) bits.push(`volume ${s.volumeChangePct > 0 ? "+" : ""}${s.volumeChangePct}%`);
+    return `What-if: ${bits.join(", ") || "assumption changed"}.`;
+  }
+  if (tool === "forecast_forward") return `Forecast: ${s.historyDays || "?"} days of history, ${s.projection ? `${s.projection.length} days projected` : "projection built"}.`;
+  if (tool === "set_shrinkage") return `Shrinkage set to ${s.shrinkagePct ?? "?"}%.`;
+  if (tool === "write_report") return "Report written.";
+  if (tool === "build_shifts") return `Shifts built: ${s.shifts ?? "?"}.`;
+  if (tool === "evaluate_plan") return "Plan evaluated.";
+  return `${tool.replace(/_/g, " ")} done.`;
+}
+
 els.exportXlsx?.addEventListener("click", () => {
   const X = globalThis.XLSX;
   if (!X || !state.days?.length) return;
-  const wb = X.utils.book_new();
+  // The formula workbook comes first: real formulas in Inputs, Erlang C and Calc.
+  let wb;
+  try {
+    wb = buildFormulaWorkbook(X, state, { fmtTime });
+  } catch (err) {
+    wb = X.utils.book_new();
+    addMessage("note", `The formula sheets could not be built (${err.message}); the value sheets are still there.`);
+  }
   const grid = coverageGrid(state.days, 30);
   const gridRows = [["Time", ...grid.columns.map((c) => c.label)]];
   for (const slot of grid.slots) {
