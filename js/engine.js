@@ -653,6 +653,209 @@ export function coverageGrid(days, intervalMin = 30) {
 
 // ---------------------------------------------------------------- report
 
+// ------------------------------------------------------------------ filling a gap
+// Heads fall short of the commitment. Work out the ways to close the gap -
+// training classes with a real ramp, overtime, or a pattern change - and say
+// which one the numbers support, instead of defaulting to hiring.
+export function shortfallPlan(evaluation, forecast = {}, params = {}, opts = {}) {
+  const step = forecast?.intervalMin || 30;
+  const perInterval = evaluation?.perInterval || [];
+  const metrics = evaluation?.metrics || {};
+  const short = perInterval.filter((i) => i.delta < -0.34);
+  const worst = short.length ? short.reduce((a, b) => (b.delta < a.delta ? b : a)) : null;
+  // A headcount the planner is told they have can be the shortfall, not just the
+  // roster the plan built: "I have 40 agents against a peak requirement of 55".
+  const overrideHeads = Number(opts.gapHeads) > 0 ? round(Number(opts.gapHeads), 1) : null;
+  const gapHeads = overrideHeads != null ? overrideHeads : worst ? round(-worst.delta, 1) : 0;
+  const gapHoursPerDay =
+    Number(opts.gapHoursPerDay) > 0
+      ? round(Number(opts.gapHoursPerDay), 1)
+      : round(perInterval.reduce((s, i) => s + Math.max(0, -i.delta) * (step / 60), 0), 1);
+  const sharePct = perInterval.length ? round((short.length / perInterval.length) * 100, 0) : 0;
+  const overHours = metrics.overstaffHours || 0;
+  const underHours = metrics.understaffHours || 0;
+
+  const classSize = Math.max(1, Math.round(Number(opts.classSize) || 12));
+  const classEveryWeeks = Math.max(1, Math.round(Number(opts.classEveryWeeks) || 2));
+  const daysPerWeek = Math.max(1, Math.round(Number(opts.daysPerWeek) || 5));
+  const hourlyCost = Number(opts.hourlyCost) || Number(params.hourlyCost) || 0;
+  const overtimeMultiplier = Number(opts.overtimeMultiplier) || 1.5;
+  const maxOtHoursPerAgentWeek = Number(opts.maxOtHoursPerAgentWeek) || 8;
+
+  // ---- training classes
+  const headsNeeded = Math.ceil(gapHeads);
+  const classCount = headsNeeded > 0 ? Math.ceil(headsNeeded / classSize) : 0;
+  const hires = classCount * classSize;
+  // Week 1-2 in training at zero, then half, three quarters, full.
+  const ramp = [0, 0, 0.5, 0.75, 1];
+  const weeksToProductive = ramp.length;
+  const schedule = [];
+  if (classCount) {
+    const totalWeeks = weeksToProductive + (classCount - 1) * classEveryWeeks;
+    for (let w = 1; w <= totalWeeks; w++) {
+      const starting = [];
+      let productive = 0;
+      for (let k = 0; k < classCount; k++) {
+        const start = 1 + k * classEveryWeeks;
+        if (start === w) starting.push(k + 1);
+        const weekIn = w - start + 1;
+        if (weekIn >= 1) productive += classSize * ramp[Math.min(weekIn - 1, ramp.length - 1)];
+      }
+      schedule.push({
+        week: w,
+        startingClasses: starting,
+        productiveHeads: round(productive, 1),
+        gapClosedPct: headsNeeded ? Math.min(100, Math.round((productive / headsNeeded) * 100)) : 0,
+      });
+    }
+  }
+  const classes = {
+    classSize,
+    classEveryWeeks,
+    classCount,
+    hires,
+    headsNeeded,
+    weeksToProductive,
+    ramp,
+    firstStartWeek: classCount ? 1 : null,
+    fullyProductiveWeek: classCount ? weeksToProductive + (classCount - 1) * classEveryWeeks : null,
+    schedule,
+  };
+
+  // ---- overtime
+  const gapHoursPerWeek = round(gapHoursPerDay * daysPerWeek, 1);
+  const otAgents = gapHoursPerWeek > 0 ? Math.ceil(gapHoursPerWeek / maxOtHoursPerAgentWeek) : 0;
+  const otPerAgent = otAgents ? round(gapHoursPerWeek / otAgents, 1) : 0;
+  const overtime = {
+    hoursPerDay: gapHoursPerDay,
+    hoursPerWeek: gapHoursPerWeek,
+    agentsOnOvertime: otAgents,
+    hoursPerAgentPerWeek: otPerAgent,
+    maxHoursPerAgentPerWeek: maxOtHoursPerAgentWeek,
+    extraCostPerWeek: hourlyCost ? round(gapHoursPerWeek * hourlyCost * (overtimeMultiplier - 1), 0) : null,
+    feasible: gapHoursPerWeek > 0 && otPerAgent <= maxOtHoursPerAgentWeek,
+  };
+
+  // ---- pattern change: where the short blocks sit
+  const blocks = [];
+  let cur = null;
+  for (const i of perInterval) {
+    if (i.delta < -0.34) {
+      if (!cur) {
+        cur = { fromMin: i.startMin, toMin: i.endMin, gap: round(-i.delta, 1) };
+        blocks.push(cur);
+      } else {
+        cur.toMin = i.endMin;
+        cur.gap = Math.max(cur.gap, round(-i.delta, 1));
+      }
+    } else cur = null;
+  }
+  const blockList = blocks.map((b) => ({ from: fmtTime(b.fromMin), to: fmtTime(b.toMin), intervals: Math.round((b.toMin - b.fromMin) / step), worstGap: b.gap }));
+  const pattern = {
+    blocks: blockList,
+    blockCount: blockList.length,
+    sharePct,
+    overHours,
+    underHours,
+    // The roster is long overall but short in a few places: that is shape, not size.
+    shapeProblem: underHours > 0 && overHours > underHours && sharePct <= 25 && blockList.length <= 3,
+  };
+
+  // ---- the call
+  let choice = "none";
+  let reason = "No interval is short of its commitment, so there is nothing to fill.";
+  if (short.length || overrideHeads) {
+    if (pattern.shapeProblem && !overrideHeads) {
+      choice = "pattern";
+      reason =
+        `The roster is ${overHours}h over across the day but short by ${underHours}h in ${short.length} intervals ` +
+        `(${sharePct}% of the day), in ${blockList.length} block${blockList.length === 1 ? "" : "s"} ` +
+        `(${blockList.map((b) => `${b.from}-${b.to}`).join(", ")}), worst ${gapHeads} heads. ` +
+        `That is a shape problem, not a size problem: moving starts, breaks or a split shift covers it without a hire. ` +
+        `A class of ${classSize} would add heads the day does not need and take ${weeksToProductive} weeks to produce anyone.`;
+    } else if (gapHeads <= 2 || (overtime.feasible && otAgents <= 3 && gapHoursPerWeek <= 24)) {
+      choice = "overtime";
+      reason =
+        `The shortfall is small: worst ${gapHeads} heads${worst ? ` at ${fmtTime(worst.startMin)}` : ""}, ` +
+        `${gapHoursPerDay}h a day, ${gapHoursPerWeek}h a week, across ${short.length} intervals (${sharePct}% of the day). ` +
+        `${otAgents} agents at ${otPerAgent}h of overtime a week closes it this week` +
+        (overtime.extraCostPerWeek != null ? ` for about ${overtime.extraCostPerWeek} extra a week at ${overtimeMultiplier}x.` : ".") +
+        ` A class of ${classSize} would overshoot by ${round(classSize - headsNeeded, 1)} heads and produce nobody for 2 weeks.`;
+    } else {
+      choice = "classes";
+      reason = overrideHeads
+        ? `You are ${gapHeads} heads short of the ${perInterval.reduce((a, b) => Math.max(a, b.grossRequired || 0), 0)} the peak needs: ` +
+          `${gapHoursPerDay}h a day and ${gapHoursPerWeek}h a week of roster time. ` +
+          `${headsNeeded} productive heads are needed, so ${classCount} class${classCount === 1 ? "" : "es"} of ${classSize}` +
+          ` starting ${classEveryWeeks === 1 ? "every week" : `every ${classEveryWeeks} weeks`}, fully productive by week ${classes.fullyProductiveWeek}. ` +
+          `Overtime would take ${otAgents} agents at ${otPerAgent}h each a week, which is a stopgap at best, not a fix.`
+        : `The gap is structural: ${gapHeads} heads short at the peak${worst ? ` (${fmtTime(worst.startMin)})` : ""}, ` +
+        `${gapHoursPerDay}h a day and ${gapHoursPerWeek}h a week, in ${short.length} of ${perInterval.length} intervals (${sharePct}% of the day). ` +
+        `${headsNeeded} productive heads are needed, so ${classCount} class${classCount === 1 ? "" : "es"} of ${classSize}` +
+        ` starting ${classEveryWeeks === 1 ? "every week" : `every ${classEveryWeeks} weeks`}, fully productive by week ${classes.fullyProductiveWeek}. ` +
+        `Overtime would be ${otPerAgent}h per agent per week${overtime.feasible ? "" : ", past the 8h limit"}, which is a stopgap, not a fix.`;
+    }
+  }
+
+  const options = [
+    {
+      name: "Training classes",
+      verdict: choice === "classes" ? "recommended" : "not now",
+      headline: classCount ? `${classCount} × ${classSize} = ${hires} hires, fully productive week ${classes.fullyProductiveWeek}` : "no class needed",
+      why:
+        choice === "classes"
+          ? "the gap is present across the day and needs permanent heads"
+          : choice === "none"
+            ? "no gap to fill"
+            : "adds heads the day does not need yet, and nobody is productive for 2 weeks",
+    },
+    {
+      name: "Overtime",
+      verdict: choice === "overtime" ? "recommended" : overtime.feasible ? "stopgap" : "not enough",
+      headline: overtime.hoursPerWeek
+        ? `${overtime.hoursPerWeek}h a week across ${overtime.agentsOnOvertime} agents (${overtime.hoursPerAgentPerWeek}h each)`
+        : "nothing to cover",
+      why:
+        choice === "overtime"
+          ? "small, local shortfall: fastest and cheapest way to close it"
+          : overtime.feasible
+            ? "works for a week or two, but it repeats every week and burns the team"
+            : "more than 8h a week per agent, which is not sustainable",
+    },
+    {
+      name: "Pattern change",
+      verdict: choice === "pattern" ? "recommended" : pattern.shapeProblem ? "worth testing" : "not enough",
+      headline: blockList.length
+        ? `short in ${blockList.length} block${blockList.length === 1 ? "" : "s"}: ${blockList.map((b) => `${b.from}-${b.to}`).join(", ")}`
+        : "no short blocks",
+      why:
+        choice === "pattern"
+          ? "the day is over overall and short only in a few blocks: move the roster, do not grow it"
+          : "the shortfall is spread across the day, so a different pattern cannot cover it",
+    },
+  ];
+
+  return {
+    gap: {
+      worstHeads: gapHeads,
+      worstAt: worst ? fmtTime(worst.startMin) : null,
+      shortIntervals: short.length,
+      intervals: perInterval.length,
+      sharePct,
+      hoursPerDay: gapHoursPerDay,
+      hoursPerWeek: gapHoursPerWeek,
+      overHours,
+      underHours,
+      peakRequirement: perInterval.reduce((a, b) => Math.max(a, b.grossRequired || 0), 0),
+    },
+    classes,
+    overtime,
+    pattern,
+    options,
+    recommendation: { choice, reason },
+  };
+}
+
 export function composeReport(state) {
   const { forecast, params, staffing, plan, evaluation } = state;
   if (!forecast || !evaluation) return "";
@@ -716,6 +919,37 @@ export function composeReport(state) {
     );
   }
   lines.push("");
+  const fill = shortfallPlan(evaluation, forecast, params, state.fillOptions || {});
+  if (fill.gap.shortIntervals) {
+    lines.push("## Filling the gap");
+    lines.push("");
+    lines.push(
+      `Worst shortfall **${fill.gap.worstHeads} heads at ${fill.gap.worstAt}**, ${fill.gap.hoursPerDay}h a day and ${fill.gap.hoursPerWeek}h a week, ` +
+        `in ${fill.gap.shortIntervals} of ${fill.gap.intervals} intervals (${fill.gap.sharePct}% of the day). The day is ${fill.gap.overHours}h over against ${fill.gap.underHours}h short.`,
+    );
+    lines.push("");
+    const label = { classes: "Training classes", overtime: "Overtime", pattern: "A different pattern", none: "Nothing to fill" }[fill.recommendation.choice];
+    lines.push(`**Recommendation: ${label}.** ${fill.recommendation.reason}`);
+    lines.push("");
+    for (const o of fill.options) {
+      lines.push(`- **${o.name}** (${o.verdict}): ${o.headline}. ${o.why}.`);
+    }
+    if (fill.classes.classCount) {
+      lines.push("");
+      lines.push(
+        `Class plan: ${fill.classes.classCount} × ${fill.classes.classSize} = ${fill.classes.hires} hires, a new class starting ` +
+          `${fill.classes.classEveryWeeks === 1 ? "every week" : `every ${fill.classes.classEveryWeeks} weeks`}, ` +
+          `0% while in training for 2 weeks, then 50%, 75%, 100% — fully productive week ${fill.classes.fullyProductiveWeek}.`,
+      );
+      lines.push("");
+      lines.push("| Week | Class starting | Productive heads | Gap closed |");
+      lines.push("| --- | --- | --- | --- |");
+      for (const w of fill.classes.schedule) {
+        lines.push(`| ${w.week} | ${w.startingClasses.length ? `class ${w.startingClasses.join(", ")}` : "—"} | ${w.productiveHeads} | ${w.gapClosedPct}% |`);
+      }
+    }
+    lines.push("");
+  }
   lines.push("## Shift plan");
   lines.push("");
   const pattern = params.shiftLengths.map((h) => `${h}h`).join(" / ");

@@ -339,3 +339,36 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
   .iv-scroll { max-height: none; overflow: visible; }
   body { background: #fff; }
 }
+
+/* ---------------------------------------------- hiring: filling the gap */
+.fill-head { margin: 18px 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
+.fill-gap { margin: 0 0 8px; font-size: 13px; color: #374151; }
+.fill-rec { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid #0f766e; background: #f0fdfa; font-size: 13px; line-height: 1.5; }
+.fill-options, .fill-weeks { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 12px; }
+.fill-options th, .fill-weeks th { text-align: left; font-weight: 600; color: #6b7280; border-bottom: 1px solid #e5e7eb; padding: 6px 8px; }
+.fill-options td, .fill-weeks td { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+.fill-options td.why { color: #4b5563; }
+.fill-options tr.v-recommended td { background: #ecfdf5; }
+.fill-options tr.v-not-now td, .fill-options tr.v-not-enough td { color: #6b7280; }
+.fill-options tr.v-stopgap td { background: #fffbeb; }
+
+/* ---------------------------------------------- reference shelf */
+.ref-tools { display: flex; gap: 10px; align-items: center; margin: 4px 0 14px; }
+.ref-tools input { flex: 1; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; }
+.ref-group { margin-bottom: 22px; }
+.ref-group h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #0f766e; }
+.ref-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.ref-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 14px; background: #fff; }
+.ref-item h5 { margin: 0 0 6px; font-size: 14px; }
+.ref-plain { margin: 0 0 8px; font-size: 13px; color: #374151; line-height: 1.5; }
+.ref-formula { margin: 0 0 8px; }
+.ref-formula code { display: block; padding: 7px 9px; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 7px; font-size: 12px; color: #0f172a; white-space: pre-wrap; }
+.ref-steps { margin: 0 0 8px; padding-left: 18px; font-size: 12.5px; color: #4b5563; line-height: 1.55; }
+.ref-steps li { margin-bottom: 4px; }
+.ref-where { margin: 0; font-size: 11.5px; color: #9ca3af; }
+.ref-where a { color: #0f766e; }
+
+@media print {
+  #reference-card { page-break-before: always; }
+  .ref-items { grid-template-columns: 1fr 1fr; }
+}

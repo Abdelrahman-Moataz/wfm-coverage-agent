@@ -10,6 +10,7 @@ import {
   evaluatePlan,
   intervalDetail,
   intervalView,
+  shortfallPlan,
   combinedShrinkage,
   shrinkageEffects,
   composeReport,
@@ -810,12 +811,16 @@ export const TOOLS = [
   },
   {
     name: "hiring_plan",
-    description: "Turn a headcount requirement into a monthly hiring plan: attrition losses plus growth, month by month.",
+    description:
+      "Turn a headcount requirement into a monthly hiring plan (attrition losses plus growth), and say how any shortfall against the commitment gets filled: training classes with class size, start cadence and ramp, or overtime, or a different pattern, with the reasoning.",
     args: {
       fte: "starting FTE (defaults to the peak of the current plan)",
       attritionPct: "annual attrition, default 25",
       months: "default 6",
       growthPct: "monthly growth in demand, default 0",
+      classSize: "people per training class, default 12",
+      classEveryWeeks: "weeks between class starts, default 2",
+      daysPerWeek: "operating days a week used to turn the day's shortfall into a weekly one, default 5",
     },
     run(state, a) {
       const activePlan = state.staffing ? Math.max(...state.staffing.perInterval.map((i) => i.grossRequired)) : null;
@@ -835,7 +840,29 @@ export const TOOLS = [
         headcount = headcount - losses + hires;
         rows.push({ month: m, requiredFte: round(required, 1), attritionLosses: round(losses, 1), hires: round(hires, 1), endHeadcount: round(headcount, 1) });
       }
-      const result = { startFte: round(startFte, 1), attritionPct: attrition, months, growthPct: growth, rows, totalHires: round(rows.reduce((s2, r) => s2 + r.hires, 0), 1) };
+      // If the headcount he says he has is below the peak requirement, that
+      // shortfall is the gap to fill - not the roster the plan already built.
+      const peakGross = state.staffing ? Math.max(...state.staffing.perInterval.map((i) => i.grossRequired)) : null;
+      const spanHours = state.forecast ? (state.forecast.closeMin - state.forecast.openMin) / 60 : 0;
+      const shortHeads = peakGross && startFte < peakGross ? round(peakGross - startFte, 1) : null;
+      const fill = state.evaluation
+        ? shortfallPlan(state.evaluation, state.forecast, state.params, {
+            classSize: Number(a.classSize) || 12,
+            classEveryWeeks: Number(a.classEveryWeeks) || 2,
+            daysPerWeek: Number(a.daysPerWeek) || 5,
+            gapHeads: shortHeads,
+            gapHoursPerDay: shortHeads ? round(shortHeads * spanHours, 1) : null,
+          })
+        : null;
+      const result = {
+        startFte: round(startFte, 1),
+        attritionPct: attrition,
+        months,
+        growthPct: growth,
+        rows,
+        totalHires: round(rows.reduce((s2, r) => s2 + r.hires, 0), 1),
+        fill,
+      };
       state.hiringPlan = result;
       return { summary: result, detail: { kind: "hiring", hiring: result } };
     },

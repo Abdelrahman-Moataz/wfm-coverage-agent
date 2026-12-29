@@ -2,6 +2,7 @@ import { PROVIDERS } from "./providers.js";
 import { createState, runAgent, runTool, addDay, ROLES } from "./agent.js";
 import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid, combinedShrinkage } from "./engine.js";
 import { parseWorkbook } from "./files.js";
+import { referenceHtml, filterReference } from "./reference.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -18,6 +19,9 @@ const els = {
   file: $("file"),
   files: $("files"),
   chips: $("chips"),
+  refSearch: $("ref-search"),
+  refBody: $("reference-body"),
+  refCount: $("ref-count"),
   trace: $("trace"),
   traceMeta: $("trace-meta"),
   empty: $("empty"),
@@ -273,6 +277,10 @@ els.chips.addEventListener("click", (e) => {
     send("Build the coverage plan for this day.");
     return;
   }
+  if (chip.dataset.scroll) {
+    document.getElementById(chip.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   if (chip.dataset.tool) {
     const tool = chip.dataset.tool;
     const args = chip.dataset.args ? JSON.parse(chip.dataset.args) : {};
@@ -414,7 +422,59 @@ function renderHiring(s) {
           .join("")}
         <tr class="total"><td>Total hires</td><td></td><td></td><td class="num">${h.totalHires}</td><td></td></tr>
       </tbody>
-    </table>`;
+    </table>
+    ${renderFill(h.fill)}`;
+}
+
+// When the roster is short of its commitment, the hiring card has to say how the
+// gap closes - classes with a ramp, overtime, or a different pattern - and why.
+function renderFill(f) {
+  if (!f || !f.gap) return "";
+  if (!f.gap.shortIntervals && f.recommendation.choice === "none") {
+    return `<h4 class="fill-head">Filling the gap</h4>
+      <p class="fill-gap">No interval is short of its commitment on this plan, so there is no gap to fill.</p>
+      <table class="fill-options">
+        <thead><tr><th>Option</th><th>Verdict</th><th>What it does</th><th>Why</th></tr></thead>
+        <tbody>${f.options.map((o) => `<tr class="v-${o.verdict.replace(/\s+/g, "-")}"><td><strong>${o.name}</strong></td><td>${o.verdict}</td><td>${o.headline}</td><td class="why">${o.why}</td></tr>`).join("")}</tbody>
+      </table>`;
+  }
+  const label = { classes: "Training classes", overtime: "Overtime", pattern: "A different pattern", none: "Nothing to fill" }[f.recommendation.choice];
+  const weeks = f.classes.schedule
+    .map(
+      (w) => `<tr><td>Week ${w.week}</td><td>${w.startingClasses.length ? `class ${w.startingClasses.join(", ")}` : "—"}</td>
+        <td class="num">${w.productiveHeads}</td><td class="num">${w.gapClosedPct}%</td></tr>`,
+    )
+    .join("");
+  return `
+    <h4 class="fill-head">Filling the gap</h4>
+    <p class="fill-gap">${
+      f.gap.worstAt
+        ? `Worst shortfall <strong>${f.gap.worstHeads} heads at ${f.gap.worstAt}</strong> · ${f.gap.shortIntervals} of ${f.gap.intervals} intervals (${f.gap.sharePct}% of the day)`
+        : `<strong>${f.gap.worstHeads} heads short of the ${f.gap.peakRequirement} the peak needs</strong>`
+    } · ${f.gap.hoursPerDay}h a day · ${f.gap.hoursPerWeek}h a week · the day is ${f.gap.overHours}h over against ${f.gap.underHours}h short.</p>
+    <p class="fill-rec"><strong>Recommendation: ${label}.</strong> ${f.recommendation.reason}</p>
+    <table class="fill-options">
+      <thead><tr><th>Option</th><th>Verdict</th><th>What it does</th><th>Why</th></tr></thead>
+      <tbody>
+        ${f.options
+          .map(
+            (o) => `<tr class="v-${o.verdict.replace(/\s+/g, "-")}"><td><strong>${o.name}</strong></td>
+              <td>${o.verdict}</td><td>${o.headline}</td><td class="why">${o.why}</td></tr>`,
+          )
+          .join("")}
+      </tbody>
+    </table>
+    ${
+      f.classes.classCount
+        ? `<table class="fill-weeks">
+            <thead><tr><th>Week</th><th>Class starting</th><th class="num">Productive heads</th><th class="num">Gap closed</th></tr></thead>
+            <tbody>${weeks}</tbody>
+          </table>
+          <p class="hint dim">${f.classes.classCount} × ${f.classes.classSize} = ${f.classes.hires} hires, a new class
+          ${f.classes.classEveryWeeks === 1 ? "every week" : `every ${f.classes.classEveryWeeks} weeks`};
+          0% while in training for 2 weeks, then 50%, 75%, 100% — fully productive week ${f.classes.fullyProductiveWeek}.</p>`
+        : ""
+    }`;
 }
 
 function renderSchedule(s) {
@@ -827,6 +887,16 @@ els.exportXlsx?.addEventListener("click", () => {
 });
 
 els.exportPdf?.addEventListener("click", () => window.print());
+
+// The reference shelf: rendered once, filtered as he types.
+function paintReference(query = "") {
+  if (!els.refBody) return;
+  const res = filterReference(query);
+  els.refBody.innerHTML = res.html;
+  if (els.refCount) els.refCount.textContent = query ? `${res.count} matching` : "";
+}
+els.refSearch?.addEventListener("input", (e) => paintReference(e.target.value));
+paintReference();
 
 els.download.addEventListener("click", () => {
   if (!state.report) return;
