@@ -502,6 +502,9 @@ function renderAdherence(s) {
   // Below target reads red, at or above reads green: var-under is the red class
   // the variance grid uses for a short interval.
   const cls = (v, target) => (v == null ? "" : v < target ? "var-under" : "var-over");
+  // Long headers on a wide screen, short ones on a phone, so seven columns fit
+  // without clipping or a sideways scroll.
+  const th = (full, short) => `<th class="num"><span class="th-full">${full}</span><span class="th-short">${short}</span></th>`;
 
   const intervalRows = (a.intervals || [])
     .map(
@@ -551,7 +554,7 @@ function renderAdherence(s) {
   const pr = a.periodResult;
   const periodBlock = pr
     ? `<table>
-      <thead><tr><th>Day</th><th class="num">Scheduled</th><th class="num">In adherence</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th><th class="num">Extra time</th></tr></thead>
+      <thead><tr><th>Day</th>${th("Scheduled", "Sched")}${th("In adherence", "In adh")}${th("Adherence", "Adh")}${th("Absent", "Absent")}${th("Wrong activity", "Wrong")}${th("Extra time", "Extra")}</tr></thead>
       <tbody>
         ${pr.days
           .map(
@@ -584,7 +587,7 @@ function renderAdherence(s) {
   const dayBlock = pr
     ? ""
     : `<table>
-      <thead><tr><th></th><th class="num">Scheduled</th><th class="num">In adherence</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th></tr></thead>
+      <thead><tr><th></th>${th("Scheduled", "Sched")}${th("In adherence", "In adh")}${th("Adherence", "Adh")}${th("Absent", "Absent")}${th("Wrong activity", "Wrong")}</tr></thead>
       <tbody>
         <tr><td><strong>Day, ${sum.agents} agents</strong></td><td class="num">${mins(sum.scheduledMinutes)}</td>
           <td class="num">${mins(sum.adherentMinutes)}</td>
@@ -595,12 +598,12 @@ function renderAdherence(s) {
     <p class="hint dim">${a.sentence} Work outside the schedule is reported apart and never counted in the numerator, so a day cannot look adherent because of overtime.</p>
     <h4 class="fill-head">By interval</h4>
     <table>
-      <thead><tr><th>Interval</th><th class="num">Scheduled</th><th class="num">In adherence</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th></tr></thead>
+      <thead><tr><th>Interval</th>${th("Scheduled", "Sched")}${th("In adherence", "In adh")}${th("Adherence", "Adh")}${th("Absent", "Absent")}${th("Wrong activity", "Wrong")}</tr></thead>
       <tbody>${intervalRows}</tbody>
     </table>
     <h4 class="fill-head">By agent</h4>
     <table>
-      <thead><tr><th>Agent</th><th class="num">Scheduled</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th><th class="num">Extra time</th></tr></thead>
+      <thead><tr><th>Agent</th>${th("Scheduled", "Sched")}${th("Adherence", "Adh")}${th("Absent", "Absent")}${th("Wrong activity", "Wrong")}${th("Extra time", "Extra")}</tr></thead>
       <tbody>${agentRows}</tbody>
     </table>
     <p class="hint dim">${(a.exceptions || []).length ? `${a.exceptions.length} data exception(s): ${a.exceptions.slice(0, 4).map((e) => `${e.kind} ${e.agent} at ${e.time}`).join("; ")}.` : "No overlapping rows: every agent's minutes fit inside their interval."}</p>`;
