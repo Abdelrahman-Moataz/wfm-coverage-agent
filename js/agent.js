@@ -1466,13 +1466,17 @@ export function gapAnswer(state, heads) {
     const g = fill.gap;
     // When the gap comes from the headcount rather than from an interval, there
     // is no worst interval to name, so the sentence only carries the hours.
-    const where = g.worstAt && g.shortIntervals ? `${g.worstHeads} heads short at ${g.worstAt}, in ${g.shortIntervals} of ${g.intervals} intervals, ` : "";
-    if (g.hoursPerDay > 0) bits.push(`${where}${g.hoursPerDay}h a day and ${g.hoursPerWeek}h a week of roster time to find.`);
-    else bits.push("Nothing is missing from the roster: the plan already fits inside it.");
     const label = { classes: "Training classes", overtime: "Overtime", pattern: "A different pattern", none: "Nothing to fill" }[
       fill.recommendation.choice
     ];
-    if (label && label !== "Nothing to fill") bits.push(`${label}: ${fill.recommendation.reason}`);
+    if (g.hoursPerDay <= 0) bits.push("Nothing is missing from the roster: the plan already fits inside it.");
+    else if (label && label !== "Nothing to fill") {
+      // The recommendation already carries the hours, so they are not repeated.
+      bits.push(`${label}: ${fill.recommendation.reason}`);
+    } else {
+      const where = g.worstAt && g.shortIntervals ? `${g.worstHeads} heads short at ${g.worstAt}, in ${g.shortIntervals} of ${g.intervals} intervals, ` : "";
+      bits.push(`${where}${g.hoursPerDay}h a day and ${g.hoursPerWeek}h a week of roster time to find.`);
+    }
   }
   return bits.join(" ");
 }
