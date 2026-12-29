@@ -1,6 +1,6 @@
 // Reading the real workbook shape: registers, shifts, restrictions, interval heads.
 import assert from "node:assert/strict";
-import { parseMaster, parseShifts, parseRestrictions, intervalHeads, toMinutes, parseModule, readWorkbookShape } from "../js/roster.js";
+import { parseMaster, parseShifts, parseRestrictions, intervalHeads, breakPlan, toMinutes, parseModule, readWorkbookShape } from "../js/roster.js";
 
 // Synthetic rows with the real headers - no real data in the repository.
 const master = [
@@ -41,13 +41,27 @@ assert.equal(r.restrictions[0].value, "no nights");
 assert.equal(r.register.length, 2);
 assert.equal(r.register[1].tl, "-");
 
-// Interval heads: a 06:00 shift of 9 hours with a 1h break covers 16 half hours.
-const heads = intervalHeads([{ id: "E1", startMin: 360, hours: 9 }], { intervalMin: 30, breakMin: 60 });
+// Breaks sit inside the shift as 15 + 15 + 30, the way the planner places them.
+const plan = breakPlan(540);
+assert.deepEqual(plan.map((b) => b.durMin), [15, 30, 15], "9h shift: 15 + 30 + 15");
+assert.equal(plan.reduce((s2, b) => s2 + b.durMin, 0), 60, "one hour of break in a 9h shift");
+assert.deepEqual(breakPlan(480).map((b) => b.durMin), [15, 15], "8h shift: two 15s");
+assert.deepEqual(breakPlan(360).map((b) => b.durMin), [15], "6h shift: one 15");
+
+// Heads per interval: a 06:00-15:00 shift with those breaks.
+const heads = intervalHeads([{ id: "E1", startMin: 360, hours: 9 }], { intervalMin: 30 });
+const at = (min) => heads.heads[Math.floor(min / 30)];
 assert.equal(heads.placed, 1);
-assert.equal(heads.heads[12], 1, "06:00 slot is covered");
-assert.equal(heads.heads[12 + 15], 1, "the last half hour before 14:00 is covered");
-assert.equal(heads.heads[12 + 16], 0, "after 8 on-phone hours it stops");
-assert.equal(heads.heads[0], 0, "midnight is not covered");
+assert.equal(heads.breakMinutes, 60);
+assert.equal(at(360), 1, "06:00 is covered");
+assert.equal(at(480), 0.5, "the 15-minute break at 08:00 costs half of that interval");
+assert.equal(at(510), 1, "08:30 is covered again");
+assert.equal(at(780), 0.5, "the 15-minute break at 13:00 costs half of that interval");
+assert.equal(at(870), 1, "14:30 is still covered");
+assert.equal(at(900), 0, "15:00 is the end of the shift");
+assert.equal(at(0), 0, "midnight is not covered");
+const covered = heads.heads.reduce((s2, h) => s2 + h, 0) / 2;
+assert.equal(covered, 8, "8 hours on the phone");
 
 // Module patterns and times in their various shapes.
 assert.deepEqual(parseModule("OFF (3) - W (4) - OFF (3)"), { pattern: "OFF (3) - W (4) - OFF (3)", off: 3, work: 4 });

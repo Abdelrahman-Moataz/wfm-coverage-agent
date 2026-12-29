@@ -204,32 +204,71 @@ export function parseRestrictions(rows) {
 }
 
 // ---------------------------------------------------------------- the schedule
-// Heads per interval for one date, built from the start times: a shift covers
-// [start, start + hours) with the break left out, so an agent is not counted
-// while on a break.
+// A 9-hour shift is 9 hours at work: 8 on the phone, and a 1-hour break split
+// 15 + 15 + 30 placed inside the shift - the same rule the planner uses. An
+// agent is not counted while on a break, so the peak-hour heads are the heads
+// that are actually there.
+export function breakPlan(spanMin, opts = {}) {
+  if (spanMin >= 540) {
+    const meal = opts.mealMin == null ? 30 : opts.mealMin;
+    const first = Math.min(opts.firstBreakMin == null ? 120 : opts.firstBreakMin, Math.max(0, spanMin - 60));
+    const last = Math.max(first + 15, spanMin - 120);
+    const middle = Math.max(first + 15, Math.round((first + last) / 2 - meal / 2));
+    return [
+      { startMin: first, durMin: 15, kind: "break" },
+      { startMin: middle, durMin: meal, kind: "meal" },
+      { startMin: last, durMin: 15, kind: "break" },
+    ];
+  }
+  if (spanMin >= 480) {
+    const first = Math.min(120, Math.max(0, spanMin - 60));
+    return [
+      { startMin: first, durMin: 15, kind: "break" },
+      { startMin: Math.max(first + 15, spanMin - 120), durMin: 15, kind: "break" },
+    ];
+  }
+  if (spanMin >= 360) return [{ startMin: Math.round(spanMin / 2), durMin: 15, kind: "break" }];
+  return [];
+}
+
+// Heads per interval, counting each shift minute by minute so a break that
+// straddles an interval costs exactly the part of the interval it covers.
 export function intervalHeads(shifts, opts = {}) {
   const intervalMin = opts.intervalMin || 30;
   const dayMin = 24 * 60;
-  const breakMin = opts.breakMin == null ? 60 : opts.breakMin;
   const slots = Math.ceil(dayMin / intervalMin);
-  const heads = new Array(slots).fill(0);
+  const minutes = new Array(dayMin).fill(0);
   let placed = 0;
   const skipped = [];
+  const breaks = [];
+
   for (const s of shifts) {
     const hours = s.hours || (s.startMin != null && s.endMin != null ? ((s.endMin - s.startMin + dayMin) % dayMin) / 60 : null);
     if (s.startMin == null || !(hours > 0)) {
       skipped.push({ id: s.id, reason: "no start time or hours" });
       continue;
     }
-    const onPhoneMin = Math.max(0, hours * 60 - breakMin);
+    const spanMin = Math.round(hours * 60);
     const start = s.startMin;
-    for (let m = 0; m < onPhoneMin; m += intervalMin) {
-      const slot = Math.floor(((start + m) % dayMin) / intervalMin);
-      heads[slot] += 1;
+    const plan = breakPlan(spanMin, opts);
+    const onBreak = new Set();
+    for (const b of plan) for (let m = 0; m < b.durMin; m++) onBreak.add(b.startMin + m);
+    for (let m = 0; m < spanMin; m++) {
+      if (onBreak.has(m)) continue;
+      minutes[(start + m) % dayMin] += 1;
     }
+    breaks.push({ id: s.id, startMin: start, spanMin, breaks: plan.map((b) => ({ at: (start + b.startMin) % dayMin, durMin: b.durMin, kind: b.kind })) });
     placed += 1;
   }
-  return { intervalMin, heads, placed, skipped, slots };
+
+  const heads = [];
+  for (let i = 0; i < slots; i++) {
+    let sum = 0;
+    for (let m = 0; m < intervalMin; m++) sum += minutes[(i * intervalMin + m) % dayMin];
+    heads.push(Math.round((sum / intervalMin) * 100) / 100);
+  }
+  const breakMinutes = breaks.reduce((sum, b) => sum + b.breaks.reduce((x, y) => x + y.durMin, 0), 0);
+  return { intervalMin, heads, placed, skipped, slots, breaks, breakMinutes };
 }
 
 // Which sheets this workbook actually has, and whether each one is readable.
@@ -284,7 +323,7 @@ export function rosterFromSheets(sheets) {
   const unmatched = (shifts?.shifts || []).filter((s) => !ids.has(s.id)).map((s) => s.id);
   const withStart = (shifts?.shifts || []).filter((s) => s.startMin != null && (s.hours || s.endMin != null)).length;
 
-  const heads = withStart ? intervalHeads(shifts.shifts, { intervalMin: 30, breakMin: 60 }) : null;
+  const heads = withStart ? intervalHeads(shifts.shifts, { intervalMin: 30 }) : null;
   const peak = heads ? heads.heads.reduce((best, v, i) => (v > best.heads ? { heads: v, slot: i } : best), { heads: 0, slot: 0 }) : null;
 
   return {

@@ -456,7 +456,7 @@ function renderTeam(team, filename) {
       ${row("Shifts matched to the register by ID", s.matchedToRegister)}
       ${row("Restriction entries", s.restrictionRows)}
       ${row("Register rows on the restriction sheet", s.registerRows)}
-      ${row("Peak heads from the shift starts", `${s.peakHeads} at ${s.peakAt ?? "-"}`)}
+      ${row("Peak heads on the phone", `${s.peakHeads} at ${s.peakAt ?? "-"}`)}
     </tbody></table>
     <h4 class="fill-head">Agents</h4>
     <table class="fill-weeks">
@@ -471,7 +471,7 @@ function renderTeam(team, filename) {
           .join("")}
       </tbody>
     </table>
-    <p class="hint dim">${s.agents > 25 ? `Showing the first 25 of ${s.agents}. ` : ""}The file stays in this browser: nothing is uploaded.</p>`;
+    <p class="hint dim">${s.agents > 25 ? `Showing the first 25 of ${s.agents}. ` : ""}Heads are counted minute by minute, with the 1-hour break inside a 9-hour shift split 15 + 15 + 30 and left out while it runs. The file stays in this browser: nothing is uploaded.</p>`;
 }
 
 function renderHiring(s) {
