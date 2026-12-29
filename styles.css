@@ -396,3 +396,8 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
 /* forecast accuracy */
 .accuracy { margin-top: 12px; border-top: 1px solid #eef2f7; padding-top: 10px; }
 .accuracy-lines { margin: 0 0 6px; padding-left: 18px; font-size: 12.5px; color: #374151; line-height: 1.55; }
+
+/* Period switch on the adherence card: day, week, month. */
+.period-switch { display: inline-flex; gap: 4px; }
+.period-switch .btn { border: 1px solid #d8dde3; border-radius: 6px; }
+.period-switch .btn.is-on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; }

@@ -59,6 +59,7 @@ const els = {
   forecastBody: $("forecast-body"),
   forecastMeta: $("forecast-meta"),
   utilizationSlot: $("utilization-slot"),
+  adherencePeriod: $("adherence-period"),
   adherenceCard: $("adherence-card"),
   adherenceBody: $("adherence-body"),
   adherenceMeta: $("adherence-meta"),
@@ -482,12 +483,21 @@ function renderAdherence(s) {
   els.adherenceCard.hidden = !a;
   if (!a) return;
   const sum = a.summary || {};
+  const period = a.period || "day";
+  if (els.adherencePeriod) {
+    for (const btn of els.adherencePeriod.querySelectorAll("[data-adh-period]")) {
+      btn.classList.toggle("is-on", btn.dataset.adhPeriod === period);
+    }
+  }
+  const spanLabel = { day: "sample day", week: "sample week", month: "sample month" }[period] || "sample day";
+  const target = sum.target ?? (a.periodResult && a.periodResult.target);
   els.adherenceMeta.textContent = a.measured
-    ? `${a.source ? `${a.source.filename} · ${a.source.sheet}` : "measured"} · ${sum.intervalMin}-minute intervals · target ${sum.target}%`
-    : `sample day - nothing recorded has been measured yet · target ${sum.target}%`;
+    ? `${a.source ? `${a.source.filename} · ${a.source.sheet}` : "measured"} · ${period} · target ${target}%`
+    : `${spanLabel} - nothing recorded has been measured yet · target ${target}%`;
 
   const mins = (v) => (v == null ? "-" : `${Math.round(v)}m`);
-  const pctCell = (v) => (v == null ? '<span class="muted">-</span>' : `${v}%`);
+  // One decimal everywhere, so 86 reads as 86.0% beside 96.9%.
+  const pctCell = (v) => (v == null ? '<span class="muted">-</span>' : `${Number(v).toFixed(1)}%`);
   // Below target reads red, at or above reads green: var-under is the red class
   // the variance grid uses for a short interval.
   const cls = (v, target) => (v == null ? "" : v < target ? "var-under" : "var-over");
@@ -535,8 +545,44 @@ function renderAdherence(s) {
        <p class="hint dim">${a.asaSentence} Modelled with Erlang C at the peak interval's on-phone requirement, so it is the wait of a queue where nobody abandons. The two ASA figures differ by the share of contacts that have to wait, which is why the among-waiters number is never the headline.</p>`
     : `<p class="hint dim">ASA: build a plan first - it is modelled from the peak interval's load and agents.</p>`;
 
-  els.adherenceBody.innerHTML = `
-    <table>
+  // The period view: one row per day and a totals row, with the period figure
+  // summed by minutes. The day view keeps its interval and agent tables.
+  const pr = a.periodResult;
+  const periodBlock = pr
+    ? `<table>
+      <thead><tr><th>Day</th><th class="num">Scheduled</th><th class="num">In adherence</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th><th class="num">Extra time</th></tr></thead>
+      <tbody>
+        ${pr.days
+          .map(
+            (d) => `<tr>
+          <td>${d.label}</td>
+          <td class="num">${d.measured ? mins(d.scheduledMinutes) : '<span class="muted">-</span>'}</td>
+          <td class="num">${d.measured ? mins(d.adherentMinutes) : '<span class="muted">-</span>'}</td>
+          <td class="num ${cls(d.adherencePct, pr.target)}">${pctCell(d.adherencePct)}</td>
+          <td class="num">${d.measured ? mins(d.absentMinutes) : '<span class="muted">-</span>'}</td>
+          <td class="num">${d.measured ? mins(d.wrongActivityMinutes) : '<span class="muted">-</span>'}</td>
+          <td class="num">${d.measured ? mins(d.extraMinutes) : '<span class="muted">-</span>'}</td>
+        </tr>`,
+          )
+          .join("")}
+        <tr class="total">
+          <td><strong>${pr.totals.days} days, ${pr.totals.measuredDays} measured</strong></td>
+          <td class="num"><strong>${mins(pr.totals.scheduledMinutes)}</strong></td>
+          <td class="num"><strong>${mins(pr.totals.adherentMinutes)}</strong></td>
+          <td class="num ${cls(pr.totals.adherencePct, pr.target)}"><strong>${pctCell(pr.totals.adherencePct)}</strong></td>
+          <td class="num"><strong>${mins(pr.totals.absentMinutes)}</strong></td>
+          <td class="num"><strong>${mins(pr.totals.wrongActivityMinutes)}</strong></td>
+          <td class="num"><strong>${mins(pr.totals.extraMinutes)}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="hint dim">${a.sentence}</p>
+    <p class="hint dim">${pr.totals.daysBelowTarget} of ${pr.totals.measuredDays} measured days fell below the ${pr.target}% target${pr.totals.worstDay ? `, worst ${pr.totals.worstDay}` : ""}. The period figure is minutes in adherence over minutes scheduled, summed across the days: an average of the daily percentages would read ${pr.totals.meanOfDailyPct}% and would let a two-hour day weigh as much as a nine-hour one. A day with nothing scheduled shows "-" and is left out of the average, not counted as 0% or 100%.</p>`
+    : "";
+
+  const dayBlock = pr
+    ? ""
+    : `<table>
       <thead><tr><th></th><th class="num">Scheduled</th><th class="num">In adherence</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th></tr></thead>
       <tbody>
         <tr><td><strong>Day, ${sum.agents} agents</strong></td><td class="num">${mins(sum.scheduledMinutes)}</td>
@@ -545,7 +591,7 @@ function renderAdherence(s) {
           <td class="num">${mins(sum.absentMinutes)}</td><td class="num">${mins(sum.wrongActivityMinutes)}</td></tr>
       </tbody>
     </table>
-    <p class="hint dim">${a.sentence} ${sum.extraMinutes ? "" : ""}Work outside the schedule is reported apart and never counted in the numerator, so a day cannot look adherent because of overtime.</p>
+    <p class="hint dim">${a.sentence} Work outside the schedule is reported apart and never counted in the numerator, so a day cannot look adherent because of overtime.</p>
     <h4 class="fill-head">By interval</h4>
     <table>
       <thead><tr><th>Interval</th><th class="num">Scheduled</th><th class="num">In adherence</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th></tr></thead>
@@ -556,8 +602,9 @@ function renderAdherence(s) {
       <thead><tr><th>Agent</th><th class="num">Scheduled</th><th class="num">Adherence</th><th class="num">Absent</th><th class="num">Wrong activity</th><th class="num">Extra time</th></tr></thead>
       <tbody>${agentRows}</tbody>
     </table>
-    <p class="hint dim">${(a.exceptions || []).length ? `${a.exceptions.length} data exception(s): ${a.exceptions.slice(0, 4).map((e) => `${e.kind} ${e.agent} at ${e.time}`).join("; ")}.` : "No overlapping rows: every agent's minutes fit inside their interval."}</p>
-    ${asaBlock}`;
+    <p class="hint dim">${(a.exceptions || []).length ? `${a.exceptions.length} data exception(s): ${a.exceptions.slice(0, 4).map((e) => `${e.kind} ${e.agent} at ${e.time}`).join("; ")}.` : "No overlapping rows: every agent's minutes fit inside their interval."}</p>`;
+
+  els.adherenceBody.innerHTML = `${dayBlock}${periodBlock}${a.note ? `<p class="hint dim">${a.note}.</p>` : ""}${asaBlock}`;
 }
 
 // A team lead's workbook: what was read, and who is on the roster. Generic labels
@@ -1168,6 +1215,19 @@ els.exportXlsx?.addEventListener("click", () => {
 
 els.exportPdf?.addEventListener("click", () => window.print());
 els.varianceFactor?.addEventListener("input", () => renderVariance(state));
+
+// The adherence period switch. The tool rebuilds the measurement for the chosen
+// period, so the card never shows a week figure beside a day label.
+els.adherencePeriod?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-adh-period]");
+  if (!btn) return;
+  try {
+    runTool(state, "adherence", { period: btn.dataset.adhPeriod });
+    renderWorkspace(state);
+  } catch (err) {
+    addMessage("note", err.message);
+  }
+});
 
 // The reference shelf: rendered once, filtered as he types.
 function paintReference(query = "") {

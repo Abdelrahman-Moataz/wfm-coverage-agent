@@ -32,6 +32,7 @@ import {
 } from "./files.js";
 import { forecastAccuracy, accuracyLines } from "./forecast-accuracy.js";
 import { planUtilization, utilizationKpi, describeUtilization } from "./utilization.js";
+import { measurePeriod, sampleAdherencePeriod, periodSentence, periodDays, PERIODS } from "./adherence-period.js";
 import {
   measureAdherence,
   spansFromIntervalPairs,
@@ -1085,28 +1086,58 @@ export const TOOLS = [
       sheet: "optional",
       target: "adherence target percent, default 85",
       intervalMin: "interval length in minutes, default 30",
-      sample: "true to show the made-up sample day even when a file is attached",
+      period: "day, week or month; default day",
+      sample: "true to show the made-up sample even when a file is attached",
     },
     run(state, a) {
       const target = Number.isFinite(+a.target) && +a.target > 0 ? +a.target : ADHERENCE_TARGET;
       const intervalMin = Number.isFinite(+a.intervalMin) && +a.intervalMin > 0 ? +a.intervalMin : 30;
+      const period = PERIODS[a.period] ? a.period : "day";
       const wantsSample = a.sample === true || a.sample === "true";
       let measured = null;
       let source = null;
       let mapping = null;
 
+      // A file with a date column gives the period its days. A file without one
+      // is a single day, and the period view says so instead of inventing days.
+      let fileDays = null;
+      let fileNote = null;
       if (!wantsSample && state.files.length) {
         const file = resolveFile(state, a.file);
         const sheet = resolveSheet(file, a.sheet);
         const read = adherenceFromSheet(sheet);
-        const { scheduled, actual } = spansFromIntervalPairs(read.rows, { intervalMin });
-        measured = measureAdherence({ scheduled, actual, intervalMin, target });
         mapping = read.mapping;
         source = { filename: file.filename, sheet: sheet.name };
+        if (period !== "day" && read.mapping.dateCol) {
+          const byDate = new Map();
+          for (const row of read.rows) {
+            const key = row.date || "day";
+            if (!byDate.has(key)) byDate.set(key, []);
+            byDate.get(key).push(row);
+          }
+          fileDays = [...byDate.entries()]
+            .sort((x, y) => String(x[0]).localeCompare(String(y[0])))
+            .map(([date, rows]) => ({ label: date, date, ...spansFromIntervalPairs(rows, { intervalMin }) }));
+        } else if (period !== "day") {
+          fileNote = "that table has no date column, so it is one day: the period view needs a date per row";
+        }
+        if (!fileDays) {
+          const { scheduled, actual } = spansFromIntervalPairs(read.rows, { intervalMin });
+          measured = measureAdherence({ scheduled, actual, intervalMin, target });
+        }
       }
 
-      const sample = !measured;
-      if (sample) {
+      const sample = !measured && !fileDays;
+      let periodResult = null;
+      if (period !== "day" || fileDays) {
+        const days = fileDays || sampleAdherencePeriod({ days: periodDays(period), intervalMin });
+        periodResult = measurePeriod(days, { intervalMin, target, period });
+        measured = {
+          summary: { ...periodResult.totals, target, intervalMin, intervals: 0, agents: 0 },
+          period: periodResult,
+        };
+      }
+      if (!measured && sample) {
         const day = sampleAdherenceDay({ intervalMin });
         measured = measureAdherence({ ...day, target });
       }
@@ -1131,11 +1162,14 @@ export const TOOLS = [
 
       const result = {
         ...measured,
+        period,
+        periodResult,
         measured: !sample,
         sample,
         source,
         mapping,
-        sentence: adherenceSentence(measured.summary),
+        note: fileNote,
+        sentence: periodResult ? periodSentence(periodResult) : adherenceSentence(measured.summary),
         asa,
         asaSentence: asa ? asaSentence(asa) : null,
       };
@@ -1146,6 +1180,13 @@ export const TOOLS = [
           measured: !sample,
           source,
           ...measured.summary,
+          // After the spread: the period totals carry a `days` count, and the
+          // per-day rows must not be overwritten by it.
+          period,
+          periodTotals: periodResult ? periodResult.totals : null,
+          days: periodResult
+            ? periodResult.days.map((d) => ({ day: d.label, adherencePct: d.adherencePct, scheduledMinutes: d.scheduledMinutes }))
+            : null,
           sentence: result.sentence,
           asa: asa ? { at: asa.at, asaAllContacts: asa.asaAllContacts, asaAmongWaiters: asa.asaAmongWaiters } : null,
           asaSentence: result.asaSentence,

@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { measurePeriod, sampleAdherencePeriod, periodSentence, PERIODS } from "../js/adherence-period.js";
+
+// --- the period figure is summed by minutes, never an average of daily percentages
+{
+  // A long day at 50% and a short day at 100%: summed minutes give 60%, the mean
+  // of the two daily figures would claim 75%.
+  const long = {
+    label: "Mon 01",
+    scheduled: [
+      { agent: "a", startMin: 540, endMin: 1080, state: "on-phone" }, // 9h scheduled
+    ],
+    actual: [
+      { agent: "a", startMin: 540, endMin: 810, state: "on-phone" }, // 4.5h adherent
+    ],
+  };
+  const short = {
+    label: "Tue 02",
+    scheduled: [{ agent: "b", startMin: 540, endMin: 600, state: "on-phone" }], // 1h scheduled
+    actual: [{ agent: "b", startMin: 540, endMin: 600, state: "on-phone" }], // 1h adherent
+  };
+  const r = measurePeriod([long, short], { intervalMin: 30, target: 85 });
+  assert.equal(r.totals.scheduledMinutes, 600, `scheduled ${r.totals.scheduledMinutes}`);
+  assert.equal(r.totals.adherentMinutes, 330, `adherent ${r.totals.adherentMinutes}`);
+  assert.equal(r.totals.adherencePct, 55, `period ${r.totals.adherencePct}`);
+  assert.equal(r.totals.meanOfDailyPct, 75, `mean ${r.totals.meanOfDailyPct}`);
+  assert.notEqual(r.totals.adherencePct, r.totals.meanOfDailyPct, "the period figure must not be the mean of the days");
+  assert.equal(r.totals.daysBelowTarget, 1);
+  console.log("weighted:", r.totals.adherencePct, "vs mean", r.totals.meanOfDailyPct);
+}
+
+// --- a day with nothing scheduled is "-", not 0% and not 100%
+{
+  const r = measurePeriod([
+    { label: "Mon 01", scheduled: [], actual: [] },
+    { label: "Tue 02", scheduled: [{ agent: "a", startMin: 540, endMin: 600, state: "on-phone" }], actual: [{ agent: "a", startMin: 540, endMin: 600, state: "on-phone" }] },
+  ], { intervalMin: 30 });
+  assert.equal(r.days[0].adherencePct, null, "empty day must be null");
+  assert.equal(r.days[0].measured, false);
+  assert.equal(r.totals.measuredDays, 1);
+  assert.equal(r.totals.adherencePct, 100, "the empty day must not drag the period");
+  assert.equal(r.totals.daysBelowTarget, 0, "an empty day is not below target");
+  console.log("empty day:", JSON.stringify(r.days[0].adherencePct), "period", r.totals.adherencePct);
+}
+
+// --- absent, wrong activity and extra time stay apart, and extra time never counts
+{
+  const scheduled = [{ agent: "a", startMin: 540, endMin: 660, state: "on-phone" }]; // 2h scheduled
+  const actual = [
+    { agent: "a", startMin: 540, endMin: 570, state: "on-phone" }, // 30 min adherent
+    { agent: "a", startMin: 570, endMin: 600, state: "break" }, // 30 min wrong activity
+    // 600-660 absent: 60 min
+    { agent: "a", startMin: 660, endMin: 720, state: "on-phone" }, // 60 min outside the schedule
+  ];
+  const r = measurePeriod([{ label: "Mon 01", scheduled, actual }], { intervalMin: 30 });
+  const d = r.days[0];
+  assert.equal(d.scheduledMinutes, 120);
+  assert.equal(d.adherentMinutes, 30);
+  assert.equal(d.wrongActivityMinutes, 30, `wrong ${d.wrongActivityMinutes}`);
+  assert.equal(d.absentMinutes, 60, `absent ${d.absentMinutes}`);
+  assert.equal(d.extraMinutes, 60, `extra ${d.extraMinutes}`);
+  assert.equal(d.adherencePct, 25, "the 60 minutes worked off-roster must not enter the numerator");
+  console.log("buckets:", JSON.stringify({ scheduled: d.scheduledMinutes, adherent: d.adherentMinutes, absent: d.absentMinutes, wrong: d.wrongActivityMinutes, extra: d.extraMinutes }));
+}
+
+// --- the sample period: deterministic, right length, and it contains a closed day
+{
+  const week = sampleAdherencePeriod({ days: PERIODS.week });
+  const again = sampleAdherencePeriod({ days: PERIODS.week });
+  assert.equal(week.length, 7);
+  assert.deepEqual(week.map((d) => d.label), again.map((d) => d.label));
+  const measured = measurePeriod(week, { intervalMin: 30, target: 85, period: "week" });
+  assert.equal(measured.totals.days, 7);
+  assert.ok(measured.totals.measuredDays >= 5, `measured days ${measured.totals.measuredDays}`);
+  assert.ok(measured.totals.adherencePct > 0 && measured.totals.adherencePct < 100, `period ${measured.totals.adherencePct}`);
+  const closed = measured.days.filter((d) => !d.measured);
+  assert.ok(closed.length >= 1, "the sample week should include a day with nothing scheduled");
+  assert.ok(closed.every((d) => d.adherencePct === null));
+  assert.equal(measured.days.length, 7);
+  assert.ok(measured.totals.extraMinutes > 0, "the sample week should carry work outside the schedule");
+  console.log("week:", JSON.stringify({ pct: measured.totals.adherencePct, below: measured.totals.daysBelowTarget, closed: closed.map((d) => d.label), extra: measured.totals.extraMinutes }));
+  console.log("sentence:", periodSentence(measured));
+}
+
+// --- a month is 30 days of the same code
+{
+  const month = measurePeriod(sampleAdherencePeriod({ days: PERIODS.month }), { intervalMin: 30, target: 85, period: "month" });
+  assert.equal(month.days.length, 30);
+  assert.ok(month.totals.measuredDays >= 25);
+  console.log("month:", JSON.stringify({ pct: month.totals.adherencePct, measured: month.totals.measuredDays, below: month.totals.daysBelowTarget }));
+}
+
+console.log("adherence-period.test.mjs ok");

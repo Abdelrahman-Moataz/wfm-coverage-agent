@@ -187,6 +187,7 @@ const ADHERENCE_PATTERNS = {
   time: [/^time$/i, /interval/i, /^start/i, /slot/i, /period/i, /hour/i],
   minutes: [/minutes/i, /^mins?$/i, /duration/i, /length/i],
   scheduled: [/schedul/i, /planned/i, /roster/i, /required/i, /^plan/i],
+  date: [/date/i, /^day$/i, /business day/i],
   actual: [/actual/i, /recorded/i, /logged/i, /worked/i, /^state$/i, /activity/i, /status/i],
 };
 
@@ -203,6 +204,7 @@ export function adherenceFromSheet(sheet, mapping = {}) {
   const minutesCol = mapping.minutesCol || pickColumn(sheet, "minutes");
   const scheduledCol = mapping.scheduledCol || pickColumn(sheet, "scheduled");
   const actualCol = mapping.actualCol || pickColumn(sheet, "actual");
+  const dateCol = mapping.dateCol || pickColumn(sheet, "date");
   if (!agentCol) throw new Error("I could not find an agent column in that table.");
   if (!timeCol) throw new Error("I could not find an interval or start-time column in that table.");
   if (!scheduledCol && !actualCol)
@@ -220,6 +222,8 @@ export function adherenceFromSheet(sheet, mapping = {}) {
     if (!scheduled && !actual) continue;
     rows.push({
       agent,
+      // A date makes the table a period; without one it is a single day.
+      date: dateCol && r[dateCol] != null ? cellText(r[dateCol]) : null,
       startMin,
       minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : null,
       scheduled: scheduled || null,
@@ -229,7 +233,7 @@ export function adherenceFromSheet(sheet, mapping = {}) {
   if (!rows.length) throw new Error("No row had both an agent and a start time, so there is nothing to measure.");
   return {
     rows,
-    mapping: { agentCol, timeCol, minutesCol, scheduledCol, actualCol },
+    mapping: { agentCol, timeCol, minutesCol, scheduledCol, actualCol, dateCol },
   };
 }
 

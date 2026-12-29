@@ -168,7 +168,17 @@
         <div id="utilization-slot"></div>
 
         <div class="card" id="adherence-card" hidden>
-          <div class="card-head"><h2>Adherence and ASA</h2><span class="muted" id="adherence-meta"></span></div>
+          <div class="card-head">
+            <h2>Adherence and ASA</h2>
+            <div class="chat-actions">
+              <div class="period-switch" id="adherence-period">
+                <button class="btn btn-ghost btn-sm is-on" type="button" data-adh-period="day">Day</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-adh-period="week">Week</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-adh-period="month">Month</button>
+              </div>
+              <span class="muted" id="adherence-meta"></span>
+            </div>
+          </div>
           <div id="adherence-body"></div>
         </div>
 
