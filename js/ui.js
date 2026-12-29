@@ -168,7 +168,7 @@ async function send(text) {
     provider = "local";
     addMessage(
       "note",
-      `No ${label} key in this browser yet, so the rule-based planner answers. Open Settings and paste a free key for the full agent.`,
+      `No ${label} key in this browser yet, so the rule-based planner answers. Open Settings and paste a free key (Gemini: aistudio.google.com/apikey, Groq: console.groq.com/keys) for the full agent.`,
     );
   }
 

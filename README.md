@@ -109,11 +109,14 @@ Settings in the page, stored in that browser's `localStorage` only:
 | --- | --- | --- |
 | Gemini | Google AI Studio key | Free tier is enough. Default model `gemini-flash-latest`; the app discovers a working model if the name has moved on. |
 | Groq | Groq console key | Free tier, fast. Default `llama-3.3-70b-versatile`. |
-| Pollinations | none | Keyless public endpoint. Throttled to about one reply every 45 seconds, so it is slow for a multi-step run. |
 | No model | none | Rule-based planner, offline, always works. |
 
 Nothing is embedded in this repository: a public page cannot hold a private key, so you paste your own. It never
 leaves the browser except in the request to the provider you picked.
+
+There is no keyless model option: public keyless endpoints either need an account or refuse browser requests
+(one of them answers a browser page with "Missing Turnstile token"). The plan tools do not need a model at all;
+the chat does.
 
 ## Tests
 

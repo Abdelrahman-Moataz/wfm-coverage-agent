@@ -12,9 +12,6 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.includes("api.groq.com")) {
     return new Response(JSON.stringify({ choices: [{ message: { content: '{"tool":"answer","args":{"message":"hi"}}' } }] }), { status: 200 });
   }
-  if (u.includes("pollinations")) {
-    return new Response(JSON.stringify({ choices: [{ message: { content: "{\"tool\":\"answer\",\"args\":{\"message\":\"hi\"}}" } }] }), { status: 200 });
-  }
   return new Response("not found", { status: 404 });
 };
 
@@ -36,9 +33,6 @@ assert.ok(qCall.url.endsWith("/openai/v1/chat/completions"));
 assert.equal(qCall.headers.Authorization, "Bearer k");
 assert.equal(qCall.body.messages[0].role, "system");
 assert.equal(qCall.body.model, PROVIDERS.groq.defaultModel);
-
-const p = await askModel({ provider: "pollinations", key: "", system: "sys", messages: msgs });
-assert.ok(p.includes("answer"));
 
 // A missing key is refused before any request goes out.
 const before = calls.length;

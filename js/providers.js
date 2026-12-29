@@ -141,25 +141,7 @@ const groqCall = (opts) =>
     ...opts,
   });
 
-// ------------------------------------------------------------ Pollinations
-// Keyless public endpoint used for the demo brain.
-
-const pollinationsCall = (opts) =>
-  openAiCompatible({
-    url: "https://text.pollinations.ai/openai",
-    discover: null,
-    defaultModel: "openai",
-    ...opts,
-  });
-
 export const PROVIDERS = {
-  pollinations: {
-    label: "Pollinations (no key)",
-    needsKey: false,
-    hint: "Free public endpoint, no key. Fine for a demo; slower and less reliable than your own key.",
-    call: pollinationsCall,
-    defaultModel: "openai",
-  },
   gemini: {
     label: "Gemini",
     needsKey: true,
