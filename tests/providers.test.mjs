@@ -21,7 +21,10 @@ const g = await askModel({ provider: "gemini", key: "k", model: "gemini-flash-la
 assert.ok(g.includes("answer"));
 const gCall = calls.at(-1);
 assert.ok(gCall.url.includes("gemini-flash-latest:generateContent"));
-assert.ok(gCall.url.includes("key=k"));
+// The key travels in a header, never in the URL: a URL reaches the history, a
+// proxy log and a Referer header.
+assert.ok(!gCall.url.includes("key="), `key must not be in the URL: ${gCall.url}`);
+assert.equal(gCall.headers["x-goog-api-key"], "k");
 assert.equal(gCall.body.systemInstruction.parts[0].text, "sys");
 assert.equal(gCall.body.contents[0].role, "user");
 assert.equal(gCall.body.generationConfig.responseMimeType, "application/json");
