@@ -25,6 +25,8 @@ export const DEFAULT_PARAMS = {
   maxOccupancy: 0.85,
   shrinkagePct: 30,
   absencePct: 5,
+  // Shrinkage broken into the parts a planner actually argues about.
+  shrinkParts: { breaks: 10, meetings: 5, training: 3, coaching: 2 },
   hourlyCost: 0,
   minAgents: 1,
   shiftLengths: [9],
@@ -174,6 +176,30 @@ export function computeRequirements(forecast, params) {
       cappedIntervals: capped.map((i) => fmtTime(i.startMin)),
     },
   };
+}
+
+// Several shrinkage drivers compound: what is left of an hour after each of
+// them, not the sum of the percentages.
+export function combinedShrinkage(parts = {}) {
+  let keep = 1;
+  for (const v of Object.values(parts)) keep *= 1 - Math.min(95, Math.max(0, Number(v) || 0)) / 100;
+  return round((1 - keep) * 100, 2);
+}
+
+// How many hours each driver costs, measured by taking it out and re-running.
+export function shrinkageEffects(requirements, parts = {}, absencePct = 0) {
+  const total = combinedShrinkage(parts);
+  const grossHours = (pct) => {
+    const st = applyShrinkage(requirements, pct, absencePct);
+    return st.summary.grossHours;
+  };
+  const full = grossHours(total);
+  return Object.entries(parts).map(([name, pct]) => {
+    const without = { ...parts };
+    delete without[name];
+    const reduced = grossHours(combinedShrinkage(without));
+    return { part: name, pct: Number(pct) || 0, hours: round(full - reduced, 1), combinedPct: total };
+  });
 }
 
 // Shrinkage (breaks, meetings, training) and absence (sick, no-show) are

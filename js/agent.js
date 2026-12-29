@@ -10,6 +10,8 @@ import {
   evaluatePlan,
   intervalDetail,
   intervalView,
+  combinedShrinkage,
+  shrinkageEffects,
   composeReport,
   DEFAULT_PARAMS,
   fmtTime,
@@ -49,6 +51,9 @@ export function createState({ forecastInput = null, params = {}, files = [] } = 
     operatingHours: null,
     patternsAsked: false,
     role: "analyst",
+    whatIf: null,
+    forecastProjection: null,
+    hiringPlan: null,
   };
   if (forecastInput) addDay(state, normalizeForecast(forecastInput));
   return state;
@@ -583,6 +588,256 @@ export const TOOLS = [
         },
         detail: { kind: "intervalView", view },
       };
+    },
+  },
+  {
+    name: "set_shrinkage_breakdown",
+    description:
+      "Set shrinkage as its parts (breaks, meetings, training, coaching, other) plus absence, each as a percentage. They compound; the tool reports what each one costs in hours.",
+    args: { breaks: "%", meetings: "%", training: "%", coaching: "%", other: "%", absencePct: "%" },
+    run(state, a) {
+      const parts = {};
+      for (const key of ["breaks", "meetings", "training", "coaching", "other"]) {
+        const v = a[key];
+        if (v != null && Number.isFinite(Number(v))) parts[key] = clamp(Number(v), 0, 60);
+      }
+      if (!Object.keys(parts).length && a.absencePct == null) throw new Error("set_shrinkage_breakdown needs at least one part");
+      const merged = { ...(state.params.shrinkParts || {}), ...parts };
+      const absencePct = a.absencePct != null && Number.isFinite(Number(a.absencePct)) ? clamp(Number(a.absencePct), 0, 40) : state.params.absencePct;
+      const combined = combinedShrinkage(merged);
+      state.params = { ...state.params, shrinkParts: merged, shrinkagePct: combined, absencePct };
+      for (const day of eachDay(state)) {
+        if (!day.requirements) day.requirements = computeRequirements(day.forecast, state.params);
+        day.staffing = applyShrinkage(day.requirements, combined, absencePct);
+        day.plan = null;
+        day.evaluation = null;
+      }
+      syncActive(state);
+      const effects = shrinkageEffects(activeDay(state).requirements, merged, absencePct);
+      state.shrinkageEffects = effects;
+      return {
+        summary: {
+          parts: merged,
+          combinedPct: combined,
+          absencePct,
+          grossHours: state.staffing.summary.grossHours,
+          productiveHours: state.staffing.summary.productiveHours,
+          hoursByPart: effects,
+          note: "The parts compound, so the combined figure is below their sum.",
+        },
+        detail: { kind: "shrinkage", parts: merged, combined, absencePct, effects },
+      };
+    },
+  },
+  {
+    name: "what_if",
+    description:
+      "Compare the day against a change: AHT up or down by a percentage, a different service level or answer time, a different shrinkage or absence. Returns the base and the scenario side by side.",
+    args: {
+      ahtChangePct: "e.g. 10 for +10% AHT",
+      targetSL: "0-1",
+      targetAnswerSec: "seconds",
+      maxOccupancy: "0-1",
+      shrinkagePct: "%",
+      absencePct: "%",
+    },
+    run(state, a) {
+      const day = activeDay(state);
+      if (!day.requirements) ensureRequirements(state);
+      const baseStaff = applyShrinkage(day.requirements, state.params.shrinkagePct, state.params.absencePct);
+      const scenarioForecast = a.ahtChangePct
+        ? { ...day.forecast, intervals: day.forecast.intervals.map((i) => ({ ...i, ahtSec: i.ahtSec * (1 + Number(a.ahtChangePct) / 100) })) }
+        : day.forecast;
+      const scenarioParams = {
+        ...state.params,
+        targetSL: Number.isFinite(+a.targetSL) ? clamp(+a.targetSL, 0.1, 0.99) : state.params.targetSL,
+        targetAnswerSec: Number.isFinite(+a.targetAnswerSec) ? clamp(+a.targetAnswerSec, 1, 600) : state.params.targetAnswerSec,
+        maxOccupancy: Number.isFinite(+a.maxOccupancy) ? clamp(+a.maxOccupancy, 0.3, 0.99) : state.params.maxOccupancy,
+        shrinkagePct: Number.isFinite(+a.shrinkagePct) ? clamp(+a.shrinkagePct, 0, 90) : state.params.shrinkagePct,
+        absencePct: Number.isFinite(+a.absencePct) ? clamp(+a.absencePct, 0, 40) : state.params.absencePct,
+      };
+      const scenarioReq = computeRequirements(scenarioForecast, scenarioParams);
+      const scenarioStaff = applyShrinkage(scenarioReq, scenarioParams.shrinkagePct, scenarioParams.absencePct);
+      const result = {
+        changes: {
+          ahtChangePct: Number(a.ahtChangePct) || 0,
+          targetSL: scenarioParams.targetSL,
+          targetAnswerSec: scenarioParams.targetAnswerSec,
+          maxOccupancy: scenarioParams.maxOccupancy,
+          shrinkagePct: scenarioParams.shrinkagePct,
+          absencePct: scenarioParams.absencePct,
+        },
+        base: { peakRequired: day.requirements.summary.peakRequired, requiredHours: day.requirements.summary.requiredHours, commitmentHours: baseStaff.summary.grossHours },
+        scenario: { peakRequired: scenarioReq.summary.peakRequired, requiredHours: scenarioReq.summary.requiredHours, commitmentHours: scenarioStaff.summary.grossHours },
+      };
+      result.delta = {
+        peakRequired: round(result.scenario.peakRequired - result.base.peakRequired, 1),
+        requiredHours: round(result.scenario.requiredHours - result.base.requiredHours, 1),
+        commitmentHours: round(result.scenario.commitmentHours - result.base.commitmentHours, 1),
+      };
+      result.deltaPct = {
+        peakRequired: result.base.peakRequired ? round((result.delta.peakRequired / result.base.peakRequired) * 100, 1) : null,
+        requiredHours: result.base.requiredHours ? round((result.delta.requiredHours / result.base.requiredHours) * 100, 1) : null,
+      };
+      state.whatIf = result;
+      return { summary: result, detail: { kind: "whatIf", whatIf: result } };
+    },
+  },
+  {
+    name: "forecast_forward",
+    description:
+      "Build a forward forecast from history: give it a sheet with past dates and volumes, and it fits a trend and a day-of-week seasonality, then projects the next days. If the sheet has intraday intervals it also produces the interval forecast and can load it as the plan's days.",
+    args: {
+      file: "optional",
+      sheet: "optional",
+      dateCol: "optional",
+      volumeCol: "optional",
+      horizonDays: "how many days forward, default 7",
+      load: "true to replace the plan's days with the projection (default true)",
+    },
+    run(state, a) {
+      const file = resolveFile(state, a.file);
+      const sheet = resolveSheet(file, a.sheet);
+      const guessed = detectColumns(sheet);
+      const dateCol = a.dateCol || guessed.dateCol;
+      const volumeCol = a.volumeCol || guessed.volumeCol;
+      const timeCol = guessed.timeCol;
+      if (!dateCol || !volumeCol) throw new Error("forecast_forward needs a date column and a volume column");
+
+      const byDay = new Map();
+      const profile = new Map();
+      for (const r of sheet.rows) {
+        const label = r[dateCol] == null ? null : cellText(r[dateCol]);
+        const volume = Number(r[volumeCol]);
+        if (!label || !Number.isFinite(volume)) continue;
+        byDay.set(label, (byDay.get(label) || 0) + volume);
+        if (timeCol) {
+          const startMin = minutesOf(r[timeCol]);
+          if (startMin != null) profile.set(startMin, (profile.get(startMin) || 0) + volume);
+        }
+      }
+      const series = [...byDay.entries()]
+        .map(([label, volume]) => ({ label, volume, date: new Date(label) }))
+        .filter((d) => !Number.isNaN(d.date.getTime()));
+      if (series.length < 5) throw new Error("I need at least five days of history to fit a trend");
+      series.sort((x, y) => x.date - y.date);
+
+      const n = series.length;
+      const xs = series.map((_, i) => i);
+      const ys = series.map((d) => d.volume);
+      const mx = xs.reduce((s2, v) => s2 + v, 0) / n;
+      const my = ys.reduce((s2, v) => s2 + v, 0) / n;
+      const cov = xs.reduce((s2, x, i) => s2 + (x - mx) * (ys[i] - my), 0);
+      const varx = xs.reduce((s2, x) => s2 + (x - mx) ** 2, 0);
+      const slope = varx ? cov / varx : 0;
+      const intercept = my - slope * mx;
+
+      const dow = new Map();
+      series.forEach((d, i) => {
+        const trend = intercept + slope * i;
+        const key = d.date.getUTCDay();
+        if (!dow.has(key)) dow.set(key, []);
+        if (trend > 0) dow.get(key).push(d.volume / trend);
+      });
+      const factors = {};
+      for (let k = 0; k < 7; k++) {
+        const vals = dow.get(k) || [];
+        factors[k] = vals.length ? round(vals.reduce((s2, v) => s2 + v, 0) / vals.length, 3) : 1;
+      }
+
+      const horizon = Math.min(Number(a.horizonDays) || 7, 60);
+      const last = series[series.length - 1].date;
+      const projection = [];
+      for (let h = 1; h <= horizon; h++) {
+        const d = new Date(last.getTime() + h * 86400000);
+        const idx = n - 1 + h;
+        const trend = Math.max(0, intercept + slope * idx);
+        const volume = Math.round(trend * (factors[d.getUTCDay()] || 1));
+        projection.push({
+          date: d.toISOString().slice(0, 10),
+          weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()],
+          trend: Math.round(trend),
+          factor: factors[d.getUTCDay()] || 1,
+          volume,
+        });
+      }
+
+      const slots = [...profile.keys()].sort((x, y) => x - y);
+      const totalProfile = [...profile.values()].reduce((s2, v) => s2 + v, 0);
+      let loaded = 0;
+      if (slots.length >= 4 && totalProfile > 0) {
+        const aht = Number(state.forecast?.summary?.avgAhtSec) || 300;
+        const days = projection.map((p) => {
+          const rows = slots.map((startMin) => ({
+            startMin,
+            volume: Math.max(0, Math.round((p.volume * profile.get(startMin)) / totalProfile)),
+            ahtSec: aht,
+          }));
+          const gap = slots.length > 1 ? slots[1] - slots[0] : 30;
+          return { label: p.date, date: p.date, openMin: slots[0], closeMin: slots[slots.length - 1] + gap, intervalMin: gap > 0 ? gap : 30, rows };
+        });
+        if (a.load !== false) {
+          state.days = days.map((d) => ({ label: d.label, forecast: normalizeForecast(d), requirements: null, staffing: null, plan: null, evaluation: null }));
+          state.selectedDay = 0;
+          syncActive(state);
+          loaded = state.days.length;
+        }
+      }
+
+      const result = {
+        historyDays: n,
+        slopePerDay: round(slope, 1),
+        trend: slope > 0 ? "up" : slope < 0 ? "down" : "flat",
+        dayOfWeekFactors: factors,
+        projection,
+        loadedDays: loaded,
+        loadedIntervals: slots.length,
+      };
+      state.forecastProjection = result;
+      return {
+        summary: {
+          historyDays: n,
+          trend: result.trend,
+          slopePerDay: result.slopePerDay,
+          dayOfWeekFactors: factors,
+          projection,
+          loadedDays: loaded,
+          note: loaded ? "The plan's days are now the projected days." : "Projection only: the sheet had no intraday profile to expand into intervals.",
+        },
+        detail: { kind: "forecastProjection", projection: result },
+      };
+    },
+  },
+  {
+    name: "hiring_plan",
+    description: "Turn a headcount requirement into a monthly hiring plan: attrition losses plus growth, month by month.",
+    args: {
+      fte: "starting FTE (defaults to the peak of the current plan)",
+      attritionPct: "annual attrition, default 25",
+      months: "default 6",
+      growthPct: "monthly growth in demand, default 0",
+    },
+    run(state, a) {
+      const activePlan = state.staffing ? Math.max(...state.staffing.perInterval.map((i) => i.grossRequired)) : null;
+      const capFte = state.capacity?.summary?.peakFte ?? null;
+      const startFte = Number(a.fte) || activePlan || capFte;
+      if (!startFte) throw new Error("hiring_plan needs an fte (no plan or capacity plan to take it from yet)");
+      const attrition = Number.isFinite(+a.attritionPct) ? Number(a.attritionPct) : 25;
+      const months = Math.min(Math.max(Number(a.months) || 6, 1), 24);
+      const growth = Number(a.growthPct) || 0;
+      const monthlyAttrition = attrition / 100 / 12;
+      let headcount = startFte;
+      const rows = [];
+      for (let m = 1; m <= months; m++) {
+        const required = startFte * (1 + growth / 100) ** m;
+        const losses = headcount * monthlyAttrition;
+        const hires = Math.max(0, required - headcount + losses);
+        headcount = headcount - losses + hires;
+        rows.push({ month: m, requiredFte: round(required, 1), attritionLosses: round(losses, 1), hires: round(hires, 1), endHeadcount: round(headcount, 1) });
+      }
+      const result = { startFte: round(startFte, 1), attritionPct: attrition, months, growthPct: growth, rows, totalHires: round(rows.reduce((s2, r) => s2 + r.hires, 0), 1) };
+      state.hiringPlan = result;
+      return { summary: result, detail: { kind: "hiring", hiring: result } };
     },
   },
   {

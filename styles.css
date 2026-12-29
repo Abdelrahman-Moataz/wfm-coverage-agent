@@ -331,3 +331,11 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
   background: var(--accent-soft); color: #0b4f4a;
   border-radius: 999px; padding: 3px 10px; white-space: nowrap;
 }
+
+@media print {
+  .top, .panel-chat, .panel-trace, .foot, .card-head .chat-actions, .iv-detail-head { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .card, .kpis { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; margin-bottom: 12px; }
+  .iv-scroll { max-height: none; overflow: visible; }
+  body { background: #fff; }
+}

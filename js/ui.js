@@ -1,6 +1,6 @@
 import { PROVIDERS } from "./providers.js";
 import { createState, runAgent, runTool, addDay, ROLES } from "./agent.js";
-import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid } from "./engine.js";
+import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid, combinedShrinkage } from "./engine.js";
 import { parseWorkbook } from "./files.js";
 
 const $ = (id) => document.getElementById(id);
@@ -38,6 +38,17 @@ const els = {
   intervalLegend: $("interval-legend"),
   download: $("download"),
   roleChip: $("role-chip"),
+  whatIfCard: $("whatif-card"),
+  whatIfBody: $("whatif-body"),
+  whatIfMeta: $("whatif-meta"),
+  forecastCard: $("forecast-card"),
+  forecastBody: $("forecast-body"),
+  forecastMeta: $("forecast-meta"),
+  hiringCard: $("hiring-card"),
+  hiringBody: $("hiring-body"),
+  hiringMeta: $("hiring-meta"),
+  exportXlsx: $("export-xlsx"),
+  exportPdf: $("export-pdf"),
   statusText: $("status-text"),
   statusDot: $("status-dot"),
 };
@@ -89,7 +100,18 @@ function readParams() {
     targetSL: num("sl", 80) / 100,
     targetAnswerSec: num("answer", 20),
     maxOccupancy: num("occ", 85) / 100,
-    shrinkagePct: num("shrink", 30),
+    shrinkParts: {
+      breaks: num("p-breaks", 10),
+      meetings: num("p-meetings", 5),
+      training: num("p-training", 3),
+      coaching: num("p-coaching", 2),
+    },
+    shrinkagePct: combinedShrinkage({
+      breaks: num("p-breaks", 10),
+      meetings: num("p-meetings", 5),
+      training: num("p-training", 3),
+      coaching: num("p-coaching", 2),
+    }),
     absencePct: num("absence", 5),
     hourlyCost: num("cost", 0),
     startStepMin: num("step", 30),
@@ -251,6 +273,18 @@ els.chips.addEventListener("click", (e) => {
     send("Build the coverage plan for this day.");
     return;
   }
+  if (chip.dataset.tool) {
+    const tool = chip.dataset.tool;
+    const args = chip.dataset.args ? JSON.parse(chip.dataset.args) : {};
+    try {
+      const summary = window.__wfm.runTool(tool, args);
+      addMessage("note", `${tool} → ${JSON.stringify(summary).slice(0, 400)}`);
+      syncRole();
+    } catch (err) {
+      addMessage("note", `${tool} needs a plan first: ${err.message}`);
+    }
+    return;
+  }
   send(chip.dataset.prompt);
 });
 
@@ -312,8 +346,75 @@ function renderWorkspace(s) {
   if (hasSchedule) renderSchedule(s);
   if (hasCapacity) renderCapacity(s);
 
+  renderWhatIf(s);
+  renderForecastProjection(s);
+  renderHiring(s);
+
   els.reportCard.hidden = !s.report;
   if (s.report) els.report.innerHTML = renderMarkdown(s.report);
+}
+
+function renderWhatIf(s) {
+  const w = s.whatIf;
+  els.whatIfCard.hidden = !w;
+  if (!w) return;
+  const c = w.changes;
+  const changeBits = [];
+  if (c.ahtChangePct) changeBits.push(`AHT ${c.ahtChangePct > 0 ? "+" : ""}${c.ahtChangePct}%`);
+  changeBits.push(`SL ${(c.targetSL * 100).toFixed(0)}% in ${c.targetAnswerSec}s`);
+  changeBits.push(`occupancy cap ${(c.maxOccupancy * 100).toFixed(0)}%`);
+  els.whatIfMeta.textContent = changeBits.join(" · ");
+  const row = (label, base, scen, delta, unit) =>
+    `<tr><td>${label}</td><td class="num">${base}${unit}</td><td class="num">${scen}${unit}</td>
+     <td class="num ${delta > 0 ? "var-under" : delta < 0 ? "var-over" : ""}">${delta > 0 ? "+" : ""}${delta}${unit}</td></tr>`;
+  els.whatIfBody.innerHTML = `
+    <table>
+      <thead><tr><th></th><th class="num">Now</th><th class="num">Scenario</th><th class="num">Change</th></tr></thead>
+      <tbody>
+        ${row("Peak on-phone requirement", w.base.peakRequired, w.scenario.peakRequired, w.delta.peakRequired, "")}
+        ${row("On-phone hours", w.base.requiredHours, w.scenario.requiredHours, w.delta.requiredHours, "h")}
+        ${row("Committed roster hours", w.base.commitmentHours, w.scenario.commitmentHours, w.delta.commitmentHours, "h")}
+      </tbody>
+    </table>
+    <p class="hint dim">${w.deltaPct.peakRequired != null ? `Peak ${w.deltaPct.peakRequired > 0 ? "up" : "down"} ${Math.abs(w.deltaPct.peakRequired)}%` : ""}${
+      w.deltaPct.requiredHours != null ? ` · hours ${w.deltaPct.requiredHours > 0 ? "up" : "down"} ${Math.abs(w.deltaPct.requiredHours)}%` : ""
+    }</p>`;
+}
+
+function renderForecastProjection(s) {
+  const f = s.forecastProjection;
+  els.forecastCard.hidden = !f;
+  if (!f) return;
+  els.forecastMeta.textContent = `${f.historyDays} days of history · trend ${f.trend} (${f.slopePerDay}/day)${f.loadedDays ? ` · ${f.loadedDays} projected days loaded` : ""}`;
+  els.forecastBody.innerHTML = `
+    <table>
+      <thead><tr><th>Day</th><th class="num">Trend volume</th><th class="num">Weekday factor</th><th class="num">Forecast volume</th></tr></thead>
+      <tbody>
+        ${f.projection
+          .map((p) => `<tr><td>${p.date} <span class="muted">${p.weekday}</span></td><td class="num">${p.trend}</td>
+            <td class="num">${p.factor}</td><td class="num"><strong>${p.volume}</strong></td></tr>`)
+          .join("")}
+      </tbody>
+    </table>
+    <p class="hint dim">Trend fitted by least squares on daily volume; the weekday factor is the average of actual over trend for that weekday.${f.loadedIntervals ? ` Intraday shape from ${f.loadedIntervals} intervals.` : ""}</p>`;
+}
+
+function renderHiring(s) {
+  const h = s.hiringPlan;
+  els.hiringCard.hidden = !h;
+  if (!h) return;
+  els.hiringMeta.textContent = `start ${h.startFte} FTE · ${h.attritionPct}% attrition a year · ${h.growthPct}% monthly growth`;
+  els.hiringBody.innerHTML = `
+    <table>
+      <thead><tr><th>Month</th><th class="num">Required FTE</th><th class="num">Attrition losses</th><th class="num">Hires</th><th class="num">End headcount</th></tr></thead>
+      <tbody>
+        ${h.rows
+          .map((r) => `<tr><td>Month ${r.month}</td><td class="num">${r.requiredFte}</td><td class="num">${r.attritionLosses}</td>
+            <td class="num"><strong>${r.hires}</strong></td><td class="num">${r.endHeadcount}</td></tr>`)
+          .join("")}
+        <tr class="total"><td>Total hires</td><td></td><td></td><td class="num">${h.totalHires}</td><td></td></tr>
+      </tbody>
+    </table>`;
 }
 
 function renderSchedule(s) {
@@ -689,6 +790,42 @@ function renderTable(block) {
 }
 
 // ------------------------------------------------------------------ boot
+
+els.exportXlsx?.addEventListener("click", () => {
+  const X = globalThis.XLSX;
+  if (!X || !state.days?.length) return;
+  const wb = X.utils.book_new();
+  const grid = coverageGrid(state.days, 30);
+  const gridRows = [["Time", ...grid.columns.map((c) => c.label)]];
+  for (const slot of grid.slots) {
+    gridRows.push([
+      fmtTime(slot),
+      ...grid.columns.map((c) => {
+        const cell = c.cells[slot];
+        return cell ? cell.variance : null;
+      }),
+    ]);
+  }
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(gridRows), "Coverage");
+
+  const detail = intervalView(state.staffing, state.evaluation, state.forecast);
+  const detailRows = [
+    ["Interval", "Volume", "AHT", "Erlangs", "On-phone", "Shrink agents", "Absence agents", "Commitment", "Heads", "On floor", "Variance"],
+    ...detail.rows.map((r) => [r.time, r.volume, r.ahtSec, r.load, r.required, r.shrinkageAgents, r.absenceAgents, r.commitment, r.heads, r.onFloor, r.variance]),
+  ];
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(detailRows), "Every number");
+
+  const shiftRows = [["Shift", "Agents", "Paid each", "Total paid hours"], ...state.plan.lines.map((l) => [l.label, l.count, l.paidHours, round2(l.count * l.paidHours)])];
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(shiftRows), "Shifts");
+
+  if (state.report) {
+    const reportRows = state.report.split("\n").map((line) => [line]);
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(reportRows), "Report");
+  }
+  X.writeFile(wb, `wfm-plan-${(state.forecast?.date || "day").toString().replace(/\s+/g, "-")}.xlsx`);
+});
+
+els.exportPdf?.addEventListener("click", () => window.print());
 
 els.download.addEventListener("click", () => {
   if (!state.report) return;
