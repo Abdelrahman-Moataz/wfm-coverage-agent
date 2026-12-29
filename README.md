@@ -121,6 +121,7 @@ leaves the browser except in the request to the provider you picked.
 node tests/engine.test.mjs   # Erlang C, shrinkage, shift construction, evaluation
 node tests/files.test.mjs    # workbook and CSV parsing, column detection, capacity plan
 node tests/agent.test.mjs    # tool loop, tool guards, reports
+node tests/providers.test.mjs # provider request shapes, missing-key guard
 ```
 
 `tests/files.test.mjs` and `tests/agent.test.mjs` build their sample workbooks with the vendored reader, so they
