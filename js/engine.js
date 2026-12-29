@@ -392,7 +392,11 @@ const range = (from, to, step) => {
 };
 
 export function buildPlan(staffing, forecast, params) {
-  const templates = shiftTemplates(params.shiftLengths);
+  // Evening patterns are his call, so they are off unless he turns them on: a
+  // 6-hour 16:00-22:00 shift covers the tail without dragging hours through the
+  // afternoon. The default set stays 8/9/10/11.
+  const lengths = params.eveningPatterns ? [...new Set([...params.shiftLengths, 6])] : params.shiftLengths;
+  const templates = shiftTemplates(lengths);
   const need = staffing.perInterval.map((i) => i.grossRequired);
   const n = need.length;
   const coverage = new Array(n).fill(0);
@@ -414,10 +418,21 @@ export function buildPlan(staffing, forecast, params) {
     }
     return cov;
   };
-  const startsFor = (tpl) =>
-    Array.isArray(params.startTimes) && params.startTimes.length
+  const startsFor = (tpl) => {
+    // The short evening pattern is an evening pattern: it starts in the last six
+    // hours of the day (16:00-22:00 on a 22:00 close), not anywhere it likes.
+    if (params.eveningPatterns && tpl.spanMin === 360) {
+      const evening = closeMin - 360;
+      if (Array.isArray(params.startTimes) && params.startTimes.length) {
+        const allowed = params.startTimes.filter((t) => t >= evening && t + 360 <= closeMin + 120);
+        return allowed.length ? allowed : [];
+      }
+      return [evening];
+    }
+    return Array.isArray(params.startTimes) && params.startTimes.length
       ? params.startTimes.filter((t) => t + tpl.spanMin <= closeMin + 120)
       : range(openMin, closeMin - tpl.spanMin, step);
+  };
 
   const surplusOf = (cov, base) => {
     let total = 0;

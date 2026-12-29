@@ -333,6 +333,7 @@ export const TOOLS = [
         ahtCol: a.ahtCol,
         hoursPerFte: a.hoursPerFte,
         shrinkagePct: state.params.shrinkagePct,
+        absencePct: state.params.absencePct,
         targetSL: state.params.targetSL,
         targetAnswerSec: state.params.targetAnswerSec,
         maxOccupancy: state.params.maxOccupancy,
@@ -429,6 +430,7 @@ export const TOOLS = [
       startTimes: 'start times they run, e.g. ["09:00","11:00","13:00"] (optional)',
       openTime: "operating hours open, HH:MM (optional)",
       closeTime: "operating hours close, HH:MM (optional)",
+      eveningPatterns: "true to allow a short evening pattern (6h, e.g. 16:00-22:00) as well; off unless he asks for it",
     },
     run(state, a) {
       const lengths = (Array.isArray(a.shiftLengths) ? a.shiftLengths : [a.shiftLengths])
@@ -437,7 +439,7 @@ export const TOOLS = [
       const starts = (Array.isArray(a.startTimes) ? a.startTimes : a.startTimes ? [a.startTimes] : [])
         .map((t) => (typeof t === "number" ? t : parseTimeLoose(t)))
         .filter((n) => n != null);
-      if (!lengths.length && !starts.length) throw new Error("set_shift_patterns needs shiftLengths or startTimes");
+      if (!lengths.length && !starts.length && a.eveningPatterns == null) throw new Error("set_shift_patterns needs shiftLengths or startTimes");
       const open = a.openTime != null ? parseTimeLoose(a.openTime) : state.operatingHours?.openMin;
       const close = a.closeTime != null ? parseTimeLoose(a.closeTime) : state.operatingHours?.closeMin;
       if (open != null && close != null) state.operatingHours = { openMin: open, closeMin: close };
@@ -445,6 +447,8 @@ export const TOOLS = [
       state.shiftPatterns = {
         shiftLengths: lengths.length ? lengths : state.params.shiftLengths,
         startTimes: starts,
+        // Evening patterns are opt-in: a 6-hour 16:00-22:00 shift to cover the tail.
+        eveningPatterns: a.eveningPatterns == null ? !!state.params.eveningPatterns : !!a.eveningPatterns,
         source: "user",
       };
       state.patternsAsked = true;
@@ -452,6 +456,7 @@ export const TOOLS = [
         ...state.params,
         shiftLengths: state.shiftPatterns.shiftLengths,
         startTimes: starts.length ? starts : null,
+        eveningPatterns: state.shiftPatterns.eveningPatterns,
       };
       state.plan = null;
       state.evaluation = null;

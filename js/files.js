@@ -362,14 +362,21 @@ export function capacityPlan(sheet, opts = {}) {
   const ahtCol = opts.ahtCol || guessed.ahtCol;
   if (!volumeCol) throw new Error("I could not find a volume column for the capacity plan.");
 
-  const hoursPerFte = Number(opts.hoursPerFte) || 7.5;
+  // One FTE base for the whole tool: a 9-hour shift pays 8.5 hours, the same
+  // figure the coverage plan uses. Two bases made the two plans disagree.
+  const hoursPerFte = Number(opts.hoursPerFte) || 8.5;
   const shrinkagePct = Number(opts.shrinkagePct ?? 30);
+  const absencePct = Number(opts.absencePct ?? 0);
   const params = {
     targetSL: Number(opts.targetSL ?? 0.8),
     targetAnswerSec: Number(opts.targetAnswerSec ?? 20),
     maxOccupancy: Number(opts.maxOccupancy ?? 0.85),
   };
-  const factor = 1 - Math.min(95, Math.max(0, shrinkagePct)) / 100;
+  // Shrinkage and absence are separate deductions, exactly as in the coverage
+  // plan: paid hours cover the work, the time off the phone, and the people who
+  // do not turn up.
+  const factor =
+    (1 - Math.min(95, Math.max(0, shrinkagePct)) / 100) * (1 - Math.min(95, Math.max(0, absencePct)) / 100);
 
   const groups = new Map();
   for (const r of sheet.rows) {
@@ -432,6 +439,7 @@ export function capacityPlan(sheet, opts = {}) {
       peakAgentsAtInterval: peakAgents || null,
       hoursPerFte,
       shrinkagePct,
+      absencePct,
       targetSL: params.targetSL,
       targetAnswerSec: params.targetAnswerSec,
       maxOccupancy: params.maxOccupancy,
@@ -454,7 +462,7 @@ export function composeCapacityReport(state) {
   lines.push("");
   lines.push(
     `${s.dayCount} day(s), ${s.totalVolume} interactions, ${s.totalWorkloadHours}h of work. ` +
-      `At ${s.shrinkagePct}% shrinkage that is ${s.totalPaidHours}h paid, or **${s.peakFte} FTE on the busiest day** ` +
+      `At ${s.shrinkagePct}% shrinkage and ${s.absencePct}% absence that is ${s.totalPaidHours}h paid, or **${s.peakFte} FTE on the busiest day** ` +
       `(${s.averageFte} average, ${s.weeklyFte} FTE across a five-day week at ${s.hoursPerFte}h each).`,
   );
   lines.push("");
@@ -469,8 +477,9 @@ export function composeCapacityReport(state) {
   lines.push("");
   lines.push("## Assumptions");
   lines.push("");
-  lines.push(`- One FTE delivers ${s.hoursPerFte} paid hours a day.`);
+  lines.push(`- One FTE delivers ${s.hoursPerFte} paid hours a day - a 9-hour shift, 8.5 paid, the same base the coverage plan uses.`);
   lines.push(`- Shrinkage ${s.shrinkagePct}% on top of the productive requirement.`);
+  lines.push(`- Absence ${s.absencePct}% on top of shrinkage, kept separate as it is in the coverage plan.`);
   if (!s.hasIntradayProfile) lines.push("- The file has no intraday profile, so peak concurrency is not computed; FTE comes from daily hours.");
   lines.push("- Volumes and AHT are taken from the file as given.");
   return lines.join("\n");

@@ -298,6 +298,24 @@ els.chips.addEventListener("click", (e) => {
     send("Build the coverage plan for this day.");
     return;
   }
+  if (chip.id === "evening-chip") {
+    // Off by default: the 6-hour evening pattern is his call, not ours.
+    const on = !state.params.eveningPatterns;
+    state.params.eveningPatterns = on;
+    state.shiftPatterns = { ...(state.shiftPatterns || {}), eveningPatterns: on, shiftLengths: state.params.shiftLengths, source: "user" };
+    chip.textContent = `Evening patterns: ${on ? "on" : "off"}`;
+    addMessage("note", on ? "Evening patterns on: a 6-hour 16:00-22:00 shift is now allowed to cover the tail." : "Evening patterns off: back to 8/9/10/11-hour shifts only.");
+    if (state.forecast) {
+      try {
+        window.__wfm.runTool("build_shifts", {});
+        window.__wfm.runTool("evaluate_plan", {});
+        window.__wfm.runTool("write_report", {});
+      } catch (err) {
+        addMessage("note", `Rebuild failed: ${err.message}`);
+      }
+    }
+    return;
+  }
   if (chip.dataset.scroll) {
     document.getElementById(chip.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
