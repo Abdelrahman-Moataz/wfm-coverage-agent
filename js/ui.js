@@ -187,6 +187,8 @@ els.file.addEventListener("change", async (e) => {
         const team = rosterFromSheets(parsed.sheets);
         if (team.shape.readable.length) {
           state.team = team;
+          state.role = "operations";
+          if (typeof syncRole === "function") syncRole();
           renderTeam(team);
         }
       } catch (err) {

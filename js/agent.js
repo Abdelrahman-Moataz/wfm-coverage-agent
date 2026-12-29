@@ -183,6 +183,11 @@ export const ROLES = {
     brief:
       "You plan capacity over a horizon (a week, a month, a quarter). Work from the file's own volumes: workload hours, paid hours, FTE per day and the peak, and say what headcount or hiring that implies. Do not schedule shifts unless asked.",
   },
+  operations: {
+    label: "Operations",
+    brief:
+      "You are the team lead's operations view. Answer per-agent questions from the workbook he attached: who is on at a given time, an agent's shift, hours and team, how a team or site is spread across the day, and who has no shift data. Quote the file's own rows; never invent a person or a shift.",
+  },
   tutor: {
     label: "Tutor",
     brief:
@@ -556,6 +561,110 @@ export const TOOLS = [
       const detail = intervalDetail(state.evaluation, state.forecast, String(a.time || ""));
       if (!detail) throw new Error(`no interval at ${a.time}`);
       return { summary: detail, detail: { kind: "interval", interval: detail } };
+    },
+  },
+  {
+    name: "team_query",
+    description:
+      "Answer a question from the attached team workbook: a summary of what was read, one agent by id or name, who is on the phone at a time, a team/site/line-of-business breakdown, or the agents with no shift data.",
+    args: {
+      kind: "summary | agent | at_time | team | gaps",
+      value: "the agent id or name, the time as HH:MM, or the field to group by (tl, site, lob)",
+    },
+    run(state, a) {
+      const team = state.team;
+      if (!team || !team.master) throw new Error("no team workbook is loaded: attach the roster file first");
+      const agents = team.master.agents || [];
+      const shifts = team.shifts?.shifts || [];
+      const byId = new Map(shifts.map((x) => [x.id, x]));
+      const kind = String(a.kind || "summary").toLowerCase();
+
+      const describe = (ag) => {
+        const sh = byId.get(ag.id);
+        return {
+          id: ag.id,
+          name: ag.name,
+          teamLead: ag.tl,
+          site: ag.site,
+          lob: ag.lob,
+          status: ag.status,
+          start: sh && sh.startMin != null ? fmtTime(sh.startMin) : null,
+          shiftHours: sh?.spanHours ?? null,
+          breaks: sh ? (sh.breaks || []).map((b) => `${fmtTime(b.startMin)} ${b.durMin}m`) : [],
+        };
+      };
+
+      if (kind === "agent") {
+        const q = String(a.value || "").trim().toLowerCase();
+        if (!q) throw new Error("team_query agent needs an id or a name");
+        const hit = agents.find((x) => x.id.toLowerCase() === q) || agents.find((x) => x.name.toLowerCase().includes(q));
+        if (!hit) return { summary: { found: false, query: a.value }, detail: { kind: "teamAgent", found: false } };
+        const out = describe(hit);
+        return { summary: { found: true, ...out }, detail: { kind: "teamAgent", agent: out } };
+      }
+
+      if (kind === "at_time") {
+        const m = String(a.value || "").match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) throw new Error("team_query at_time needs a time like 14:30");
+        const minute = Number(m[1]) * 60 + Number(m[2]);
+        const on = [];
+        for (const sh of shifts) {
+          if (sh.startMin == null || !sh.spanHours) continue;
+          const from = sh.startMin;
+          const to = (from + Math.round(sh.spanHours * 60)) % 1440;
+          const inside = from <= to ? minute >= from && minute < to : minute >= from || minute < to;
+          if (!inside) continue;
+          const rel = (minute - from + 1440) % 1440;
+          const onBreak = (sh.breaks || []).some((b) => rel >= b.startMin && rel < b.startMin + b.durMin);
+          if (!onBreak) on.push(sh.id);
+        }
+        const names = on.map((id) => agents.find((x) => x.id === id)?.name || id);
+        return {
+          summary: { at: a.value, onPhone: on.length, names: names.slice(0, 20) },
+          detail: { kind: "teamAtTime", at: a.value, ids: on, names },
+        };
+      }
+
+      if (kind === "team") {
+        const field = String(a.value || "").toLowerCase();
+        const key = ["tl", "teamlead", "site", "lob"].includes(field) ? field : "tl";
+        const groups = new Map();
+        for (const ag of agents) {
+          const k = (key === "site" ? ag.site : key === "lob" ? ag.lob : ag.tl) || "—";
+          const g = groups.get(k) || { key: k, agents: 0, withShift: 0 };
+          g.agents += 1;
+          if (byId.get(ag.id)?.startMin != null) g.withShift += 1;
+          groups.set(k, g);
+        }
+        const rows = [...groups.values()].sort((x, y) => y.agents - x.agents);
+        return {
+          summary: { groupedBy: key, groups: rows.length, top: rows.slice(0, 10) },
+          detail: { kind: "teamGroups", groupedBy: key, rows },
+        };
+      }
+
+      if (kind === "gaps") {
+        const missing = agents.filter((ag) => !byId.has(ag.id)).map((ag) => ({ id: ag.id, name: ag.name, tl: ag.tl }));
+        const unusable = shifts.filter((sh) => sh.startMin == null || !sh.spanHours).map((sh) => sh.id);
+        return {
+          summary: { agentsWithoutShift: missing.length, shiftsWithoutStart: unusable.length, sample: missing.slice(0, 15) },
+          detail: { kind: "teamGaps", missing, unusable },
+        };
+      }
+
+      const s2 = team.summary || {};
+      return {
+        summary: {
+          agents: s2.agents,
+          shiftsWithStart: s2.shiftRowsWithStart,
+          shiftsUnusable: s2.shiftProblems,
+          matched: s2.matchedToRegister,
+          restrictions: s2.restrictionRows,
+          peakHeads: s2.peakHeads,
+          peakAt: s2.peakAt,
+        },
+        detail: { kind: "teamSummary", summary: s2 },
+      };
     },
   },
   {
@@ -1073,6 +1182,55 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
   return runLocalLoop(state, emit, userMessage, { resume: true });
 }
 
+// A team lead's question, routed to the team workbook rather than the forecast.
+export function teamQuestion(state, message) {
+  const text = String(message || "").toLowerCase();
+  const team = state.team;
+  if (!team || !team.master) return null;
+  const agents = team.master.agents || [];
+
+  const time = text.match(/\b(\d{1,2}):(\d{2})\b/);
+  if (time && /(who|on|phone|shift|working|at)\b|مين|شيفت/.test(text)) {
+    return { args: { kind: "at_time", value: `${time[1].padStart(2, "0")}:${time[2]}` }, thought: "Who is on the phone at that time." };
+  }
+  const named = agents.find((a) => a.id.toLowerCase() && text.includes(a.id.toLowerCase())) ||
+    agents.find((a) => a.name && a.name.toLowerCase().length > 4 && text.includes(a.name.toLowerCase()));
+  if (named) return { args: { kind: "agent", value: named.id }, thought: `Look up ${named.name || named.id} in the register.` };
+  if (/no shift|missing|without a shift|not scheduled|مفيش شيفت/.test(text)) {
+    return { args: { kind: "gaps" }, thought: "Who has no shift data." };
+  }
+  if (/team|site|lob|group|breakdown|فريق|موقع/.test(text)) {
+    const field = /site|موقع/.test(text) ? "site" : /lob|line of business/.test(text) ? "lob" : "tl";
+    return { args: { kind: "team", value: field }, thought: `Break the roster down by ${field}.` };
+  }
+  if (/who|مين|roster|agents/.test(text)) {
+    return { args: { kind: "summary" }, thought: "Summarise what was read from the workbook." };
+  }
+  return null;
+}
+
+export function teamAnswer(result) {
+  const s = result.summary || {};
+  if (s.found === false) return `I could not find ${s.query} in the register. Check the id or the spelling of the name.`;
+  if (s.onPhone != null) {
+    const names = (s.names || []).slice(0, 12).join(", ");
+    return `At ${s.at} there are ${s.onPhone} agents on the phone${names ? `: ${names}` : ""}.`;
+  }
+  if (s.id) {
+    return `${s.name || s.id} (${s.id}): team lead ${s.teamLead || "—"}, site ${s.site || "—"}, line of business ${s.lob || "—"}, ` +
+      `status ${s.status || "—"}, starts ${s.start || "no shift row"}${s.shiftHours ? ` for ${s.shiftHours}h` : ""}.`;
+  }
+  if (s.groups != null) {
+    const top = (s.top || []).map((g) => `${g.key}: ${g.agents}`).join(", ");
+    return `Grouped by ${s.groupedBy}: ${s.groups} groups. ${top}.`;
+  }
+  if (s.agentsWithoutShift != null) {
+    return `${s.agentsWithoutShift} agents have no shift row and ${s.shiftsWithoutStart} shift rows carry no usable start time.`;
+  }
+  return `The workbook has ${s.agents ?? 0} agents in the register, ${s.shiftsWithStart ?? 0} shift rows with a start time, ` +
+    `${s.matched ?? 0} matched by id, and a peak of ${s.peakHeads ?? 0} heads on the phone at ${s.peakAt ?? "—"}.`;
+}
+
 function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
   let index = 0;
   const call = (tool, args, thought) => {
@@ -1083,6 +1241,15 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
   };
 
   try {
+    // A team lead's question about his own workbook is answered from its rows.
+    const teamQ = teamQuestion(state, userMessage);
+    if (teamQ) {
+      call("set_role", { role: "operations" }, "A per-agent question, so answer from the roster.");
+      const res = call("team_query", teamQ.args, teamQ.thought);
+      const reply = teamAnswer(res);
+      emit({ type: "answer", message: reply });
+      return { reply, steps: index };
+    }
     if (!state.forecast && state.files.length) {
       try {
         call("load_forecast_from_file", {}, "Load the attached sheet as the day's forecast.");
