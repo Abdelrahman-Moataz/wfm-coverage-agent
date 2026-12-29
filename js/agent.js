@@ -1401,6 +1401,24 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
   return runLocalLoop(state, emit, userMessage, { resume: true });
 }
 
+// "adherence for the week", "how was adherence last month", "adherence today":
+// the period the question asks for, in English or Arabic. Returns null when the
+// message is not about adherence at all, so the planner carries on as before.
+export function adherenceQuestion(message) {
+  const text = String(message || "").toLowerCase();
+  if (!/adheren|adher|التزام|الالتزام/.test(text)) return null;
+  let period = "day";
+  if (/month|شهر|30 day/.test(text)) period = "month";
+  else if (/week|أسبوع|اسبوع|7 day|seven day/.test(text)) period = "week";
+  return {
+    period,
+    thought:
+      period === "day"
+        ? "Measure adherence for the day at interval level."
+        : `Measure adherence for the ${period}: per-day rows and the period figure summed by minutes.`,
+  };
+}
+
 // A team lead's question, routed to the team workbook rather than the forecast.
 export function teamQuestion(state, message) {
   const text = String(message || "").toLowerCase();
@@ -1460,6 +1478,20 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
   };
 
   try {
+    // Adherence is a question about the roster, not a request to rebuild the
+    // plan: answer it for the period asked, then stop.
+    const adhQ = adherenceQuestion(userMessage);
+    if (adhQ) {
+      const res = call("adherence", { period: adhQ.period }, adhQ.thought);
+      const t = res.summary.periodTotals;
+      const reply = t
+        ? `${res.summary.sentence} The card shows one row per day, with the days under the ${t.target || res.summary.target}% target marked.` +
+          (res.summary.sample ? " This is the made-up sample period: nothing recorded has been measured yet." : "")
+        : `${res.summary.sentence}${res.summary.sample ? " This is the made-up sample day: nothing recorded has been measured yet." : ""}`;
+      emit({ type: "answer", message: reply });
+      return { reply, steps: index };
+    }
+
     // A team lead's question about his own workbook is answered from its rows.
     const teamQ = teamQuestion(state, userMessage);
     if (teamQ) {

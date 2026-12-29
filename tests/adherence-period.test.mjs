@@ -91,3 +91,28 @@ import { measurePeriod, sampleAdherencePeriod, periodSentence, PERIODS } from ".
 }
 
 console.log("adherence-period.test.mjs ok");
+
+// --- the chat command: "adherence for the week" reaches the tool with the period
+{
+  const { adherenceQuestion, createState, runTool, runAgent } = await import("../js/agent.js");
+  const { sampleForecast, DEFAULT_PARAMS } = await import("../js/engine.js");
+  assert.equal(adherenceQuestion("adherence for the week").period, "week");
+  assert.equal(adherenceQuestion("adherence for the month").period, "month");
+  assert.equal(adherenceQuestion("how was adherence today").period, "day");
+  assert.equal(adherenceQuestion("build the coverage plan"), null, "a plan request is not an adherence question");
+
+  const state = createState({ forecastInput: sampleForecast(30), params: DEFAULT_PARAMS });
+  runTool(state, "compute_requirements", {});
+  runTool(state, "build_shifts", {});
+  runTool(state, "evaluate_plan", {});
+  const steps = [];
+  const out = await runAgent(state, { provider: "local", userMessage: "adherence for the week", onStep: (s) => steps.push(s) });
+  assert.match(out.reply, /Adherence \d/, `reply ${out.reply}`);
+  assert.ok(/summed by minutes/.test(out.reply), "the reply must say how the period figure was made");
+  const toolStep = steps.find((s) => s.type === "tool");
+  assert.equal(toolStep.tool, "adherence");
+  assert.equal(toolStep.args.period, "week");
+  assert.equal(state.adherence.period, "week");
+  assert.equal(state.adherence.periodResult.days.length, 7);
+  console.log("chat command:", out.reply.slice(0, 110));
+}

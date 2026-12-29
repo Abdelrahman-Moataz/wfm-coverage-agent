@@ -604,7 +604,10 @@ function renderAdherence(s) {
     </table>
     <p class="hint dim">${(a.exceptions || []).length ? `${a.exceptions.length} data exception(s): ${a.exceptions.slice(0, 4).map((e) => `${e.kind} ${e.agent} at ${e.time}`).join("; ")}.` : "No overlapping rows: every agent's minutes fit inside their interval."}</p>`;
 
-  els.adherenceBody.innerHTML = `${dayBlock}${periodBlock}${a.note ? `<p class="hint dim">${a.note}.</p>` : ""}${asaBlock}`;
+  // ASA is one interval's modelled figure, so it belongs to the day view only:
+  // under a period table it would read as a period number, which it is not.
+  const asaHere = period === "day" ? asaBlock : "";
+  els.adherenceBody.innerHTML = `${dayBlock}${periodBlock}${a.note ? `<p class="hint dim">${a.note}.</p>` : ""}${asaHere}`;
 }
 
 // A team lead's workbook: what was read, and who is on the roster. Generic labels
