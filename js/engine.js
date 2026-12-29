@@ -1,0 +1,574 @@
+// Planning engine: forecast validation, Erlang C requirements, shrinkage,
+// shift construction and plan evaluation. Pure functions, no DOM, no network.
+
+import { requiredAgents, serviceLevel, occupancy } from "./erlang.js";
+
+export const fmtTime = (minutes) => {
+  const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  const h = Math.floor(m / 60);
+  const mm = m % 60;
+  return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+};
+
+export const parseTime = (value) => {
+  const m = String(value).trim().match(/^(\d{1,2}):?(\d{2})?$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const mm = Number(m[2] || 0);
+  if (h > 24 || mm > 59) return null;
+  return h * 60 + mm;
+};
+
+export const DEFAULT_PARAMS = {
+  targetSL: 0.8,
+  targetAnswerSec: 20,
+  maxOccupancy: 0.85,
+  shrinkagePct: 30,
+  hourlyCost: 0,
+  minAgents: 1,
+  shiftLengths: [8],
+  shiftOverheadHours: 0,
+  startStepMin: 30,
+  maxShifts: 120,
+};
+
+// ---------------------------------------------------------------- forecast
+
+// rows: [{ startMin, volume, ahtSec }] already aligned to intervalMin.
+export function normalizeForecast({ openMin, closeMin, intervalMin, rows, date }) {
+  const notes = [];
+  const intervals = [];
+  const byStart = new Map();
+  for (const r of rows || []) {
+    const start = Number(r.startMin);
+    const volume = Number(r.volume);
+    const aht = Number(r.ahtSec);
+    if (!Number.isFinite(start) || start < 0 || start >= 1440) continue;
+    byStart.set(Math.round(start / intervalMin) * intervalMin, {
+      volume: Number.isFinite(volume) && volume > 0 ? volume : 0,
+      ahtSec: Number.isFinite(aht) && aht > 0 ? aht : 0,
+    });
+  }
+
+  const open = openMin ?? Math.min(...byStart.keys());
+  const close = closeMin ?? Math.max(...byStart.keys()) + intervalMin;
+  const positiveAht = [...byStart.values()].map((v) => v.ahtSec).filter((a) => a > 0);
+  positiveAht.sort((a, b) => a - b);
+  const medianAht = positiveAht.length ? positiveAht[Math.floor(positiveAht.length / 2)] : 300;
+
+  let missing = 0;
+  let zeroAht = 0;
+  for (let s = open; s + intervalMin <= close; s += intervalMin) {
+    const row = byStart.get(s);
+    if (!row) {
+      missing++;
+      intervals.push({ startMin: s, endMin: s + intervalMin, volume: 0, ahtSec: medianAht });
+      continue;
+    }
+    if (!row.ahtSec) {
+      zeroAht++;
+      row.ahtSec = medianAht;
+    }
+    intervals.push({ startMin: s, endMin: s + intervalMin, volume: row.volume, ahtSec: row.ahtSec });
+  }
+
+  if (missing) notes.push(`${missing} interval(s) had no forecast and were treated as zero volume.`);
+  if (zeroAht) notes.push(`${zeroAht} interval(s) had no AHT; the median AHT of ${medianAht}s was used.`);
+
+  // Spike detection: an interval above 2.5x the average of its neighbours.
+  const spikes = [];
+  for (let i = 1; i < intervals.length - 1; i++) {
+    const neighbours = (intervals[i - 1].volume + intervals[i + 1].volume) / 2;
+    if (neighbours > 0 && intervals[i].volume > neighbours * 2.5 && intervals[i].volume > 5) {
+      spikes.push(fmtTime(intervals[i].startMin));
+    }
+  }
+  if (spikes.length) {
+    notes.push(
+      `Volume spikes well above both neighbours at ${spikes.join(", ")} - worth confirming those are real before staffing to them.`,
+    );
+  }
+
+  const totalVolume = intervals.reduce((s, i) => s + i.volume, 0);
+  const workloadHours = intervals.reduce((s, i) => s + (i.volume * i.ahtSec) / 3600, 0);
+  const peak = intervals.reduce((a, b) => (b.volume > a.volume ? b : a), intervals[0] || { volume: 0 });
+
+  return {
+    date: date || "",
+    openMin: open,
+    closeMin: close,
+    intervalMin,
+    intervals,
+    notes,
+    summary: {
+      intervalCount: intervals.length,
+      openClose: `${fmtTime(open)}-${fmtTime(close)}`,
+      intervalMin,
+      totalVolume: Math.round(totalVolume),
+      workloadHours: round(workloadHours, 2),
+      avgAhtSec: Math.round(weightedAht(intervals)),
+      peakVolume: Math.round(peak.volume || 0),
+      peakTime: peak.startMin != null ? fmtTime(peak.startMin) : "-",
+    },
+  };
+}
+
+function weightedAht(intervals) {
+  const vol = intervals.reduce((s, i) => s + i.volume, 0);
+  if (!vol) return 0;
+  return intervals.reduce((s, i) => s + i.volume * i.ahtSec, 0) / vol;
+}
+
+export const round = (v, d = 1) => {
+  const f = 10 ** d;
+  return Math.round(v * f) / f;
+};
+
+// ------------------------------------------------------------ requirements
+
+export function computeRequirements(forecast, params) {
+  const intervalSec = forecast.intervalMin * 60;
+  const perInterval = forecast.intervals.map((iv) => {
+    const load = (iv.volume * iv.ahtSec) / intervalSec;
+    const r = requiredAgents({
+      load,
+      ahtSec: iv.ahtSec,
+      targetSec: params.targetAnswerSec,
+      targetSL: params.targetSL,
+      maxOccupancy: params.maxOccupancy,
+      minAgents: params.minAgents,
+    });
+    return {
+      startMin: iv.startMin,
+      endMin: iv.endMin,
+      volume: iv.volume,
+      ahtSec: iv.ahtSec,
+      load: round(load, 2),
+      required: r.agents,
+      requiredBinding: r.binding,
+      capped: r.capped,
+      slAtRequired: round(r.sl, 4),
+      occupancyAtRequired: round(occupancy(load, r.agents), 3),
+    };
+  });
+
+  const capped = perInterval.filter((i) => i.capped);
+  const bindingCounts = perInterval.reduce((acc, i) => {
+    acc[i.requiredBinding] = (acc[i.requiredBinding] || 0) + 1;
+    return acc;
+  }, {});
+  const peak = perInterval.reduce((a, b) => (b.required > a.required ? b : a), perInterval[0] || { required: 0 });
+  const requiredHours = perInterval.reduce((s, i) => s + (i.required * forecast.intervalMin) / 60, 0);
+
+  return {
+    params: { ...params },
+    perInterval,
+    summary: {
+      peakRequired: peak.required,
+      peakTime: peak.startMin != null ? fmtTime(peak.startMin) : "-",
+      requiredHours: round(requiredHours, 1),
+      avgRequired: round(perInterval.reduce((s, i) => s + i.required, 0) / (perInterval.length || 1), 1),
+      bindingCounts,
+      cappedIntervals: capped.map((i) => fmtTime(i.startMin)),
+    },
+  };
+}
+
+// Shrinkage turns productive requirement into paid headcount.
+export function applyShrinkage(requirements, shrinkagePct) {
+  const factor = 1 - Math.min(95, Math.max(0, shrinkagePct)) / 100;
+  const perInterval = requirements.perInterval.map((i) => {
+    const gross = Math.ceil(i.required / factor);
+    return { ...i, grossRequired: gross, shrinkageAgents: gross - i.required };
+  });
+  const grossHours = perInterval.reduce(
+    (s, i) => s + (i.grossRequired * (i.endMin - i.startMin)) / 60,
+    0,
+  );
+  const peak = perInterval.reduce((a, b) => (b.grossRequired > a.grossRequired ? b : a), perInterval[0] || {});
+  return {
+    shrinkagePct,
+    perInterval,
+    summary: {
+      shrinkagePct,
+      peakGross: peak.grossRequired || 0,
+      peakGrossTime: peak.startMin != null ? fmtTime(peak.startMin) : "-",
+      grossHours: round(grossHours, 1),
+      productiveHours: requirements.summary.requiredHours,
+      shrinkageHours: round(grossHours - requirements.summary.requiredHours, 1),
+      bindingCounts: requirements.summary.bindingCounts,
+      cappedIntervals: requirements.summary.cappedIntervals,
+    },
+  };
+}
+
+// ------------------------------------------------------------------ shifts
+
+// A template is the shape of one shift: paid span, unpaid break that extends
+// the span, and paid breaks inside it.
+export function shiftTemplates(lengthsHours = [8]) {
+  return lengthsHours.map((h) => {
+    const paidMin = Math.round(h * 60);
+    const unpaidMin = paidMin >= 360 ? 30 : 0;
+    const paidBreaks = paidMin >= 480 ? [{ durMin: 15 }, { durMin: 15 }] : paidMin >= 360 ? [{ durMin: 15 }] : [];
+    return {
+      id: `${h}h`,
+      label: unpaidMin ? `${h}h + ${unpaidMin}m unpaid` : `${h}h`,
+      paidMin,
+      unpaidMin,
+      spanMin: paidMin + unpaidMin,
+      paidBreaks,
+      costHours: paidMin / 60,
+    };
+  });
+}
+
+// Place breaks inside the allowed window where the requirement curve is lowest.
+function placeBreaks(tpl, shiftStart, staffing, forecast, rotation) {
+  const breaks = [];
+  const specs = [];
+  if (tpl.unpaidMin) {
+    specs.push({ durMin: tpl.unpaidMin, fromOffset: Math.round(tpl.spanMin * 0.35), toOffset: Math.round(tpl.spanMin * 0.65) });
+  }
+  tpl.paidBreaks.forEach((b, idx) => {
+    specs.push({
+      durMin: b.durMin,
+      fromOffset: Math.round(tpl.spanMin * (0.2 + idx * 0.35)),
+      toOffset: Math.round(tpl.spanMin * (0.45 + idx * 0.35)),
+    });
+  });
+
+  const step = forecast.intervalMin;
+  const gross = staffing.perInterval.map((i) => i.grossRequired);
+  const base = forecast.openMin;
+
+  specs.forEach((spec, idx) => {
+    const lo = shiftStart + Math.max(0, spec.fromOffset);
+    const hi = shiftStart + Math.min(tpl.spanMin - spec.durMin, spec.toOffset);
+    const candidates = [];
+    for (let s = Math.ceil(lo / step) * step; s <= hi; s += step) candidates.push(s);
+    if (!candidates.length) candidates.push(Math.round(lo / step) * step);
+    // Rotate among the calmest slots so identical shifts do not all break together.
+    const scored = candidates.map((s) => {
+      let score = 0;
+      for (let t = s; t < s + spec.durMin; t += step) {
+        const i = Math.round((t - base) / step);
+        if (i >= 0 && i < gross.length) score += gross[i];
+      }
+      return { s, score };
+    });
+    scored.sort((a, b) => a.score - b.score || a.s - b.s);
+    const pick = scored[Math.min(rotation + idx, scored.length - 1)];
+    breaks.push({ start: pick.s, durMin: spec.durMin, paid: !(idx === 0 && tpl.unpaidMin) });
+  });
+  return breaks;
+}
+
+function coverageVector(tpl, startMin, staffing, forecast, rotation) {
+  const breaks = placeBreaks(tpl, startMin, staffing, forecast, rotation);
+  const step = forecast.intervalMin;
+  const cov = new Array(staffing.perInterval.length).fill(0);
+  for (let i = 0; i < staffing.perInterval.length; i++) {
+    const a = forecast.openMin + i * step;
+    const b = a + step;
+    const overlap = Math.max(0, Math.min(b, startMin + tpl.spanMin) - Math.max(a, startMin));
+    if (!overlap) continue;
+    let working = overlap;
+    for (const br of breaks) {
+      working -= Math.max(0, Math.min(b, br.start + br.durMin) - Math.max(a, br.start));
+    }
+    cov[i] = Math.max(0, working) / step;
+  }
+  return { cov, breaks };
+}
+
+export function buildPlan(staffing, forecast, params) {
+  const templates = shiftTemplates(params.shiftLengths);
+  const need = staffing.perInterval.map((i) => i.grossRequired);
+  const n = need.length;
+  const coverage = new Array(n).fill(0);
+  const shifts = [];
+  const step = params.startStepMin || forecast.intervalMin;
+  const openMin = forecast.openMin;
+  const closeMin = forecast.closeMin;
+  let rotation = 0;
+
+  for (let guard = 0; guard < (params.maxShifts || 120) * 4; guard++) {
+    const remaining = need.map((v, i) => Math.max(0, v - coverage[i]));
+    if (remaining.every((r) => r < 0.34)) break;
+
+    let best = null;
+    for (const tpl of templates) {
+      for (let s = openMin; s + tpl.spanMin <= closeMin; s += step) {
+        const { cov, breaks } = coverageVector(tpl, s, staffing, forecast, rotation);
+        let marginal = 0;
+        for (let i = 0; i < n; i++) marginal += Math.min(remaining[i], cov[i]);
+        if (marginal < 0.34) continue;
+        // Fixed cost per shift (admin, recruitment, handover) keeps the plan
+        // from fragmenting the day into nothing but part-time shifts.
+        const score = marginal / (tpl.costHours + (params.shiftOverheadHours ?? 1));
+        if (!best || score > best.score + 1e-9) best = { tpl, start: s, cov, breaks, marginal, score };
+      }
+    }
+    if (!best) break;
+    shifts.push({
+      templateId: best.tpl.id,
+      startMin: best.start,
+      endMin: best.start + best.tpl.spanMin,
+      paidMin: best.tpl.paidMin,
+      costHours: best.tpl.costHours,
+      breaks: best.breaks,
+    });
+    for (let i = 0; i < n; i++) coverage[i] += best.cov[i];
+    rotation++;
+  }
+
+  // Prune shifts that no longer earn their place.
+  for (let idx = shifts.length - 1; idx >= 0; idx--) {
+    const s = shifts[idx];
+    const { cov } = coverageVector(
+      { spanMin: s.endMin - s.startMin, paidMin: s.paidMin, unpaidMin: s.endMin - s.startMin - s.paidMin, paidBreaks: [] },
+      s.startMin,
+      staffing,
+      forecast,
+      0,
+    );
+    // Recompute with the shift's real breaks.
+    const realCov = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) {
+      const a = openMin + i * forecast.intervalMin;
+      const b = a + forecast.intervalMin;
+      let working = Math.max(0, Math.min(b, s.endMin) - Math.max(a, s.startMin));
+      for (const br of s.breaks) working -= Math.max(0, Math.min(b, br.start + br.durMin) - Math.max(a, br.start));
+      realCov[i] = Math.max(0, working) / forecast.intervalMin;
+    }
+    void cov;
+    const ok = need.every((v, i) => coverage[i] - realCov[i] >= v - 0.34);
+    if (ok) {
+      for (let i = 0; i < n; i++) coverage[i] -= realCov[i];
+      shifts.splice(idx, 1);
+    }
+  }
+
+  shifts.sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+
+  const byStart = new Map();
+  for (const s of shifts) {
+    const key = `${fmtTime(s.startMin)}-${fmtTime(s.endMin)}`;
+    const entry = byStart.get(key) || { label: key, startMin: s.startMin, endMin: s.endMin, count: 0, paidHours: round(s.paidMin / 60, 2) };
+    entry.count++;
+    byStart.set(key, entry);
+  }
+
+  return {
+    shifts,
+    lines: [...byStart.values()].sort((a, b) => a.startMin - b.startMin),
+    coverage,
+    params: { ...params },
+  };
+}
+
+export function evaluatePlan(plan, staffing, forecast, params) {
+  const step = forecast.intervalMin;
+  const gross = staffing.perInterval.map((i) => i.grossRequired);
+  const perInterval = staffing.perInterval.map((i, idx) => {
+    const staffed = plan.coverage[idx];
+    const sl = staffed > 0 ? serviceLevel(i.load, staffed, i.ahtSec, params.targetAnswerSec) : 0;
+    return {
+      ...i,
+      staffed: round(staffed, 2),
+      grossRequired: gross[idx],
+      delta: round(staffed - gross[idx], 2),
+      occupancy: round(occupancy(i.load, staffed), 3),
+      sl: round(sl, 4),
+    };
+  });
+
+  const totalVolume = perInterval.reduce((s, i) => s + i.volume, 0) || 1;
+  const estDaySL = perInterval.reduce((s, i) => s + i.sl * i.volume, 0) / totalVolume;
+  const under = perInterval.filter((i) => i.delta < -0.34);
+  const over = perInterval.filter((i) => i.delta > 0.9);
+  const coveredIntervals = perInterval.filter((i) => i.delta >= -0.34).length;
+  const scheduledHours = plan.shifts.reduce((s, sh) => s + sh.paidMin / 60, 0);
+  const requiredHours = staffing.summary.productiveHours;
+  const grossHours = staffing.summary.grossHours;
+  const paidHours = scheduledHours;
+  const productiveFromPlan = perInterval.reduce((s, i) => s + Math.min(i.staffed, i.load) * (step / 60), 0);
+  const planShrinkage = paidHours > 0 ? 1 - productiveFromPlan / paidHours : 0;
+  const worst = perInterval.reduce((a, b) => (b.delta < a.delta ? b : a), perInterval[0] || {});
+  const cost = params.hourlyCost > 0 ? paidHours * params.hourlyCost : 0;
+
+  return {
+    perInterval,
+    metrics: {
+      coveragePct: round((coveredIntervals / perInterval.length) * 100, 1),
+      intervals: perInterval.length,
+      underIntervals: under.map((i) => ({ time: fmtTime(i.startMin), gap: round(-i.delta, 1) })),
+      overIntervals: over.map((i) => ({ time: fmtTime(i.startMin), surplus: round(i.delta, 1) })),
+      estDaySL: round(estDaySL, 4),
+      worstInterval: worst.startMin != null ? { time: fmtTime(worst.startMin), gap: round(worst.delta, 1), sl: worst.sl } : null,
+      shiftCount: plan.shifts.length,
+      scheduledHours: round(paidHours, 1),
+      grossHours,
+      requiredHours,
+      planShrinkagePct: round(planShrinkage * 100, 1),
+      overstaffHours: round(
+        perInterval.reduce((s, i) => s + Math.max(0, i.delta) * (step / 60), 0),
+        1,
+      ),
+      understaffHours: round(
+        perInterval.reduce((s, i) => s + Math.max(0, -i.delta) * (step / 60), 0),
+        1,
+      ),
+      cost: round(cost, 0),
+      hourlyCost: params.hourlyCost,
+    },
+  };
+}
+
+export function intervalDetail(evaluation, forecast, timeStr) {
+  const target = parseTime(timeStr);
+  if (target == null) return null;
+  const idx = evaluation.perInterval.findIndex((i) => i.startMin === target);
+  if (idx < 0) return null;
+  const row = evaluation.perInterval[idx];
+  const before = evaluation.perInterval[idx - 1];
+  const after = evaluation.perInterval[idx + 1];
+  const shiftsHere = (plan) => plan;
+  void shiftsHere;
+  return {
+    time: `${fmtTime(row.startMin)}-${fmtTime(row.endMin)}`,
+    volume: row.volume,
+    ahtSec: row.ahtSec,
+    load: row.load,
+    required: row.required,
+    grossRequired: row.grossRequired,
+    staffed: row.staffed,
+    delta: row.delta,
+    occupancy: row.occupancy,
+    sl: row.sl,
+    neighbours: [before, after].filter(Boolean).map((i) => ({
+      time: fmtTime(i.startMin),
+      volume: i.volume,
+      grossRequired: i.grossRequired,
+      staffed: i.staffed,
+      delta: i.delta,
+    })),
+    note:
+      row.delta < -0.34
+        ? "Under-covered: shift starts or lengths leave this interval short."
+        : row.delta > 0.9
+          ? "Over-covered: this is the cheapest place to move or cut a shift."
+          : "Covered to plan.",
+  };
+}
+
+// ---------------------------------------------------------------- report
+
+export function composeReport(state) {
+  const { forecast, params, staffing, plan, evaluation } = state;
+  if (!forecast || !evaluation) return "";
+  const m = evaluation.metrics;
+  const s = staffing.summary;
+  const lines = [];
+  lines.push(`# Coverage plan — ${forecast.date || "forecast day"}`);
+  lines.push("");
+  lines.push(
+    `**Window** ${forecast.summary.openClose} at ${forecast.intervalMin}-minute intervals · ` +
+      `**volume** ${forecast.summary.totalVolume} · **AHT** ${forecast.summary.avgAhtSec}s · ` +
+      `**workload** ${forecast.summary.workloadHours}h`,
+  );
+  lines.push("");
+  lines.push("## Headline");
+  lines.push("");
+  lines.push(
+    `- Peak requirement **${evaluation.perInterval.reduce((a, b) => Math.max(a, b.grossRequired), 0)} agents** after ${s.shrinkagePct}% shrinkage.`,
+  );
+  lines.push(
+    `- Plan: **${m.shiftCount} shifts / ${m.scheduledHours}h paid**, covering **${m.coveragePct}%** of intervals.`,
+  );
+  lines.push(`- Modelled day service level **${(m.estDaySL * 100).toFixed(1)}%** in ${params.targetAnswerSec}s.`);
+  lines.push(
+    `- Overstaffing **${m.overstaffHours}h**, understaffing **${m.understaffHours}h**` +
+      (m.hourlyCost > 0 ? `, cost **${m.cost} per day**.` : "."),
+  );
+  lines.push("");
+  lines.push("## Requirement");
+  lines.push("");
+  lines.push(
+    `Erlang C at ${(params.targetSL * 100).toFixed(0)}% in ${params.targetAnswerSec}s with occupancy capped at ${(params.maxOccupancy * 100).toFixed(0)}%. ` +
+      `Productive requirement ${s.productiveHours}h; at ${s.shrinkagePct}% shrinkage that is ${s.grossHours}h paid (${s.shrinkageHours}h of shrinkage).`,
+  );
+  const binding = Object.entries(staffing.summary.bindingCounts || {});
+  if (binding.length) {
+    lines.push("");
+    lines.push(
+      "Binding constraint by interval: " +
+        binding.map(([k, v]) => `${k} ${v}`).join(", ") +
+        ".",
+    );
+  }
+  if (staffing.summary.cappedIntervals.length) {
+    lines.push("");
+    lines.push(
+      `⚠ ${staffing.summary.cappedIntervals.length} interval(s) could not be met inside the agent cap: ${staffing.summary.cappedIntervals.join(", ")}.`,
+    );
+  }
+  lines.push("");
+  lines.push("## Shift plan");
+  lines.push("");
+  lines.push("| Shift | Agents | Paid hours each |");
+  lines.push("| --- | --- | --- |");
+  for (const l of plan.lines) lines.push(`| ${l.label} | ${l.count} | ${l.paidHours} |`);
+  lines.push("");
+  if (m.underIntervals.length) {
+    lines.push("## Gaps");
+    lines.push("");
+    lines.push(
+      m.underIntervals
+        .map((i) => `${i.time} short ${i.gap}`)
+        .join(" · "),
+    );
+    lines.push("");
+  }
+  if (m.overIntervals.length) {
+    lines.push("## Surplus");
+    lines.push("");
+    lines.push(m.overIntervals.map((i) => `${i.time} +${i.surplus}`).join(" · "));
+    lines.push("");
+  }
+  if (forecast.notes && forecast.notes.length) {
+    lines.push("## Forecast notes");
+    lines.push("");
+    for (const n of forecast.notes) lines.push(`- ${n}`);
+    lines.push("");
+  }
+  lines.push("## Assumptions");
+  lines.push("");
+  lines.push("- Erlang C (no abandonment), single skill group, forecast taken as given.");
+  lines.push(`- Shrinkage ${s.shrinkagePct}% applied to the productive requirement.`);
+  lines.push("- Breaks are placed in the calmest intervals inside each shift's break window.");
+  lines.push("- Volumes and AHT are interval averages; a real forecast would carry a variance band.");
+  return lines.join("\n");
+}
+
+// ---------------------------------------------------------------- sample
+
+export function sampleForecast(intervalMin = 30) {
+  const half = [
+    45, 60, 95, 120, 150, 170, 185, 190, 175, 150, 160, 175, 170, 165, 160, 155, 150, 140, 135, 130, 145, 160, 170, 165, 140, 110, 80, 55,
+  ];
+  const aht = [310, 315, 320, 325, 330, 335, 340, 335, 330, 320, 315, 310, 305, 300, 305, 310, 315, 320, 315, 310, 305, 300, 305, 310, 315, 320, 325, 320];
+  const rows = half.map((volume, i) => ({
+    startMin: 8 * 60 + i * 30,
+    volume: intervalMin === 60 ? volume * 2 : volume,
+    ahtSec: aht[i],
+  }));
+  return {
+    date: "sample day (support line)",
+    openMin: 8 * 60,
+    closeMin: 8 * 60 + rows.length * 30,
+    intervalMin: 30,
+    rows,
+  };
+}

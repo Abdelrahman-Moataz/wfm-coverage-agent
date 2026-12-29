@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WFM Coverage Agent</title>
+    <meta
+      name="description"
+      content="Chat with a workforce management agent: bring a forecast or a spreadsheet, get Erlang C requirements, a shift plan, a capacity plan and a report."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 22V13M13 22V9M18 22v-6M23 22v-9' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="vendor/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="8" fill="currentColor" /><path d="M8 22V13M13 22V9M18 22v-6M23 22v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" /></svg>
+        </span>
+        <div>
+          <h1>WFM Coverage Agent</h1>
+          <p>Bring a forecast or a spreadsheet. Get requirements, shifts, capacity and a report.</p>
+        </div>
+      </div>
+      <div class="status" id="status"><span class="dot" id="status-dot"></span><span id="status-text">Ready</span></div>
+    </header>
+
+    <main class="layout">
+      <!-- ------------------------------------------------------- chat -->
+      <aside class="panel panel-chat">
+        <div class="chat-top">
+          <h2>Chat</h2>
+          <button class="btn btn-ghost btn-sm" id="settings-toggle" type="button" aria-expanded="false">Settings</button>
+        </div>
+
+        <div class="settings" id="settings" hidden>
+          <label class="field">
+            <span>Model provider</span>
+            <select id="provider"></select>
+          </label>
+          <label class="field" id="key-field">
+            <span>API key</span>
+            <input id="api-key" type="password" autocomplete="off" placeholder="paste a free key" />
+          </label>
+          <label class="field">
+            <span>Model <em>optional</em></span>
+            <input id="model" type="text" autocomplete="off" placeholder="default" />
+          </label>
+          <p class="hint" id="provider-hint"></p>
+          <div class="grid2">
+            <label class="field"><span>Service level %</span><input id="sl" type="number" min="10" max="99" step="1" value="80" /></label>
+            <label class="field"><span>Answer in (s)</span><input id="answer" type="number" min="1" max="600" step="1" value="20" /></label>
+            <label class="field"><span>Occupancy cap %</span><input id="occ" type="number" min="30" max="99" step="1" value="85" /></label>
+            <label class="field"><span>Shrinkage %</span><input id="shrink" type="number" min="0" max="90" step="1" value="30" /></label>
+            <label class="field"><span>Cost per hour</span><input id="cost" type="number" min="0" step="1" value="0" placeholder="optional" /></label>
+            <label class="field"><span>Start step (min)</span><input id="step" type="number" min="5" max="60" step="5" value="30" /></label>
+          </div>
+          <fieldset class="chips">
+            <legend>Shift lengths (paid hours)</legend>
+            <label><input type="checkbox" class="len" value="4" checked /> 4</label>
+            <label><input type="checkbox" class="len" value="6" checked /> 6</label>
+            <label><input type="checkbox" class="len" value="8" checked /> 8</label>
+            <label><input type="checkbox" class="len" value="9" /> 9</label>
+            <label><input type="checkbox" class="len" value="10" /> 10</label>
+          </fieldset>
+          <p class="hint dim">Your key stays in this browser. Nothing is stored on a server.</p>
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="composer">
+          <div class="chips-row" id="chips">
+            <button class="chip" type="button" data-prompt="Build the coverage plan for this day.">Coverage plan</button>
+            <button class="chip" type="button" data-prompt="Build a capacity plan from the attached file: FTE per day and paid hours.">Capacity plan</button>
+            <button class="chip" type="button" data-prompt="What is in the attached file? Describe the columns and the key totals.">What's in the file?</button>
+            <button class="chip" type="button" id="sample-chip">Sample day</button>
+          </div>
+          <div class="files" id="files"></div>
+          <div class="input-row">
+            <label class="btn btn-ghost attach" title="Attach a spreadsheet">
+              +
+              <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.tsv" hidden multiple />
+            </label>
+            <textarea id="message" rows="2" placeholder="Ask for a plan, or attach a file."></textarea>
+            <button class="btn btn-primary" id="send" type="button">Send</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- -------------------------------------------------- workspace -->
+      <section class="workspace">
+        <div class="empty" id="empty">
+          <h2>Nothing to show yet</h2>
+          <p>
+            Attach a forecast or a plan file, or press <strong>Sample day</strong>, then ask for a coverage plan, a
+            capacity plan, or a question about the numbers. The plan, the chart and the report appear here.
+          </p>
+        </div>
+
+        <div class="kpis" id="kpis" hidden></div>
+
+        <div class="card" id="chart-card" hidden>
+          <div class="card-head">
+            <h2>Coverage</h2>
+            <div class="legend">
+              <span class="key"><i class="sw sw-req"></i>Required</span>
+              <span class="key"><i class="sw sw-plan"></i>Planned</span>
+              <span class="key"><i class="sw sw-vol"></i>Volume</span>
+            </div>
+          </div>
+          <div id="chart"></div>
+        </div>
+
+        <div class="card" id="capacity-card" hidden>
+          <div class="card-head"><h2>Capacity plan</h2><span class="muted" id="capacity-meta"></span></div>
+          <div id="capacity-table"></div>
+        </div>
+
+        <div class="card" id="table-card" hidden>
+          <div class="card-head"><h2>Shift plan</h2><span class="muted" id="table-meta"></span></div>
+          <div id="shift-table"></div>
+        </div>
+
+        <div class="card" id="report-card" hidden>
+          <div class="card-head">
+            <h2>Report</h2>
+            <button class="btn btn-ghost btn-sm" id="download" type="button">Download .md</button>
+          </div>
+          <article class="report" id="report"></article>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------ trace -->
+      <aside class="panel panel-trace">
+        <div class="card-head">
+          <h2>Agent trace</h2>
+          <span class="muted" id="trace-meta"></span>
+        </div>
+        <div class="trace" id="trace">
+          <p class="hint dim">Every tool the agent calls lands here, with its arguments and the result.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      Runs in your browser. Your files and key stay local; data leaves only when a model provider is used. The planning
+      maths is local.
+    </footer>
+
+    <script type="module" src="js/ui.js"></script>
+  </body>
+</html>

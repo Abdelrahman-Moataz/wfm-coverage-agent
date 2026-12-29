@@ -1,0 +1,145 @@
+# WFM Coverage Agent
+
+A workforce-management agent you talk to. Bring a forecast or a spreadsheet, ask for a coverage plan, a
+capacity plan, or a question about the numbers, and it works the answer out with real planning maths instead
+of guessing in prose.
+
+![The agent after planning a day](docs/screenshot.png)
+
+It is a static site: no server, no build step, no database. The planning maths runs in your browser. The only
+thing that leaves the page is the chat text, and only when you connect a model.
+
+## What it does
+
+**Coverage plan (one day, interval by interval)**
+
+- Validates the forecast: missing intervals, missing AHT, volume spikes worth questioning.
+- Erlang C requirement per interval at your service-level target, with an occupancy cap.
+- Shrinkage uplift from productive requirement to paid headcount.
+- Shift construction: mixed shift lengths, staggered starts, breaks placed in the calmest interval inside each
+  shift's break window.
+- Evaluation: coverage, gaps, surplus, occupancy, modelled service level, paid hours, cost.
+- A written report you can download as Markdown.
+
+**Capacity plan (a week or a month)**
+
+From a file with a date column and a volume column: workload hours, paid hours and FTE per day, peak FTE,
+average FTE, weekly FTE, and peak concurrent agents when the file has an intraday profile.
+
+**Questions about the file**
+
+Column statistics, filters, group-bys and aggregates (`sum`, `mean`, `min`, `max`, `count`). The model reads
+the results and answers; it is not allowed to invent a number.
+
+## How the agent works
+
+It is a tool loop, not a prompt. Each turn the model replies with one JSON object:
+
+```json
+{"thought": "coverage was 91% with 380h overstaffed, so widen the shift mix", "tool": "build_shifts", "args": {"shiftLengths": [4, 6, 8]}}
+```
+
+The app runs that tool against the engine, feeds the result back, and asks again. The loop ends when the model
+calls `answer`. Every step, its arguments and its result are visible in the trace panel, so you can check the
+work rather than trust it.
+
+| Tool | What it does |
+| --- | --- |
+| `list_files` | The attached files, their sheets, rows and columns |
+| `read_table` | One sheet: column types, row count, first rows, guessed mapping |
+| `table_stats` | Sum, mean, min, max, distinct counts, date range per column |
+| `table_query` | Filter, group by, aggregate, sort, select |
+| `load_forecast_from_file` | Load a sheet as the day's forecast and validate it |
+| `capacity_plan` | FTE per day from the file's own volumes and AHT |
+| `inspect_forecast` | Forecast shape, peaks and data problems |
+| `compute_requirements` | Erlang C per interval at the run settings |
+| `set_shrinkage` | Productive requirement to paid headcount |
+| `build_shifts` | Shift plan covering the requirement |
+| `evaluate_plan` | Coverage, gaps, surplus, occupancy, service level, cost |
+| `interval_detail` | One interval, with its neighbours |
+| `write_report` | The report in the workspace panel |
+| `answer` | Reply in chat and end the turn |
+
+**No model key?** A rule-based planner drives the same tools in a fixed order and reports the same numbers. The
+chat reasoning and the file questions need a model; the plans do not.
+
+## The maths, and its limits
+
+- **Erlang C**, not Erlang A: no abandonment and no retrials. On a queue where customers hang up, Erlang C
+  understates the headcount needed.
+- One skill group. Real routing across skills, priorities and channels changes the requirement.
+- Volume and AHT are interval averages, taken as given. A real forecast carries a variance band, and staffing to
+  the mean is not the same as staffing to a service-level risk.
+- Shrinkage is applied as a flat percentage on the productive requirement. A per-activity shrinkage model
+  (breaks, meetings, absence, training) is more precise.
+- The shift builder is a greedy cost-per-hour search with a pruning pass, not an integer programme. It gets
+  close on a single day; a real schedule also carries weekly hours, days off, fairness and contract rules.
+- Staffed counts are fractional where a 15-minute break splits a 30-minute interval.
+
+## Reading files
+
+`.xlsx`, `.xls` and `.csv` (also `.tsv`, `.txt`). Column names are matched by type and by name: a time column,
+a volume column, an AHT column, and a date column for multi-day files. If the guess is wrong, the agent can be
+told which column to use, or you can rename the header.
+
+A forecast sheet wants one row per interval:
+
+```
+Date,Time,Volume,AHT
+2026-12-30,08:00,45,310
+2026-12-30,08:30,60,315
+```
+
+## Run it
+
+```bash
+git clone https://github.com/Abdelrahman-Moataz/wfm-coverage-agent
+cd wfm-coverage-agent
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Any static host works (GitHub Pages, Netlify, Vercel, S3).
+
+## Models and keys
+
+Settings in the page, stored in that browser's `localStorage` only:
+
+| Provider | Key | Note |
+| --- | --- | --- |
+| Gemini | Google AI Studio key | Free tier is enough. Default model `gemini-flash-latest`; the app discovers a working model if the name has moved on. |
+| Groq | Groq console key | Free tier, fast. Default `llama-3.3-70b-versatile`. |
+| Pollinations | none | Keyless public endpoint. Throttled to about one reply every 45 seconds, so it is slow for a multi-step run. |
+| No model | none | Rule-based planner, offline, always works. |
+
+Nothing is embedded in this repository: a public page cannot hold a private key, so you paste your own. It never
+leaves the browser except in the request to the provider you picked.
+
+## Tests
+
+```bash
+node tests/engine.test.mjs   # Erlang C, shrinkage, shift construction, evaluation
+node tests/files.test.mjs    # workbook and CSV parsing, column detection, capacity plan
+node tests/agent.test.mjs    # tool loop, tool guards, reports
+```
+
+`tests/files.test.mjs` and `tests/agent.test.mjs` build their sample workbooks with the vendored reader, so they
+need no fixtures.
+
+## Layout
+
+```
+index.html          the page
+styles.css
+js/erlang.js        Erlang B/C, service level, required agents
+js/engine.js        forecast validation, requirements, shrinkage, shifts, evaluation, report
+js/files.js         workbook parsing, column typing, table queries, capacity plan
+js/agent.js         tool registry and the loop (model-driven and rule-based)
+js/providers.js     Gemini, Groq and Pollinations calls
+js/ui.js            chat, trace, chart, tables
+vendor/             SheetJS 0.20.3 (Apache-2.0), vendored so the page needs no CDN
+```
+
+## Third party
+
+[SheetJS](https://sheetjs.com) community edition, Apache-2.0, vendored in `vendor/xlsx.full.min.js`.

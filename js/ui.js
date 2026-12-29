@@ -1,0 +1,580 @@
+import { PROVIDERS } from "./providers.js";
+import { createState, runAgent } from "./agent.js";
+import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast } from "./engine.js";
+import { parseWorkbook } from "./files.js";
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  provider: $("provider"),
+  key: $("api-key"),
+  model: $("model"),
+  keyField: $("key-field"),
+  hint: $("provider-hint"),
+  settings: $("settings"),
+  settingsToggle: $("settings-toggle"),
+  messages: $("messages"),
+  message: $("message"),
+  send: $("send"),
+  file: $("file"),
+  files: $("files"),
+  chips: $("chips"),
+  trace: $("trace"),
+  traceMeta: $("trace-meta"),
+  empty: $("empty"),
+  kpis: $("kpis"),
+  chartCard: $("chart-card"),
+  chart: $("chart"),
+  capacityCard: $("capacity-card"),
+  capacityTable: $("capacity-table"),
+  capacityMeta: $("capacity-meta"),
+  tableCard: $("table-card"),
+  tableMeta: $("table-meta"),
+  shiftTable: $("shift-table"),
+  reportCard: $("report-card"),
+  report: $("report"),
+  download: $("download"),
+  statusText: $("status-text"),
+  statusDot: $("status-dot"),
+};
+
+let state = createState({});
+let history = [];
+let controller = null;
+let busy = false;
+
+// -------------------------------------------------------------- providers
+
+for (const [id, p] of Object.entries(PROVIDERS)) {
+  const opt = document.createElement("option");
+  opt.value = id;
+  opt.textContent = p.label;
+  els.provider.appendChild(opt);
+}
+els.provider.value = localStorage.getItem("wfm.provider") || "gemini";
+
+function syncProvider() {
+  const id = els.provider.value;
+  const p = PROVIDERS[id];
+  els.keyField.hidden = !p.needsKey;
+  els.hint.textContent = p.hint;
+  els.key.value = localStorage.getItem(`wfm.key.${id}`) || "";
+  els.model.placeholder = p.defaultModel || "not used";
+  els.model.value = localStorage.getItem(`wfm.model.${id}`) || "";
+  localStorage.setItem("wfm.provider", id);
+}
+els.provider.addEventListener("change", syncProvider);
+els.key.addEventListener("input", () => localStorage.setItem(`wfm.key.${els.provider.value}`, els.key.value.trim()));
+els.model.addEventListener("input", () => localStorage.setItem(`wfm.model.${els.provider.value}`, els.model.value.trim()));
+syncProvider();
+
+els.settingsToggle.addEventListener("click", () => {
+  const open = els.settings.hidden;
+  els.settings.hidden = !open;
+  els.settingsToggle.setAttribute("aria-expanded", String(open));
+});
+
+function readParams() {
+  const num = (id, fallback) => {
+    const v = Number($(id).value);
+    return Number.isFinite(v) ? v : fallback;
+  };
+  const lengths = [...document.querySelectorAll(".len:checked")].map((c) => Number(c.value));
+  return {
+    ...DEFAULT_PARAMS,
+    targetSL: num("sl", 80) / 100,
+    targetAnswerSec: num("answer", 20),
+    maxOccupancy: num("occ", 85) / 100,
+    shrinkagePct: num("shrink", 30),
+    hourlyCost: num("cost", 0),
+    startStepMin: num("step", 30),
+    shiftLengths: lengths.length ? lengths : [8],
+  };
+}
+
+// ------------------------------------------------------------------- chat
+
+function setStatus(text, kind = "") {
+  els.statusText.textContent = text;
+  els.statusDot.className = `dot ${kind}`;
+}
+
+function addMessage(role, text, { markdown = role !== "user" } = {}) {
+  const el = document.createElement("div");
+  el.className = `msg msg-${role}`;
+  if (markdown && role !== "note") el.innerHTML = renderMarkdown(text);
+  else el.textContent = text;
+  els.messages.appendChild(el);
+  els.messages.scrollTop = els.messages.scrollHeight;
+  return el;
+}
+
+function renderFiles() {
+  els.files.innerHTML = "";
+  state.files.forEach((f, i) => {
+    const chip = document.createElement("span");
+    chip.className = "file-chip";
+    chip.innerHTML = `<span>${escapeHtml(f.filename)}</span><em>${f.sheets.length} sheet${f.sheets.length === 1 ? "" : "s"} · ${f.sheets.reduce((s, x) => s + x.rowCount, 0)} rows</em>`;
+    const x = document.createElement("button");
+    x.type = "button";
+    x.textContent = "×";
+    x.title = "remove";
+    x.addEventListener("click", () => {
+      state.files.splice(i, 1);
+      renderFiles();
+    });
+    chip.appendChild(x);
+    els.files.appendChild(chip);
+  });
+}
+
+els.file.addEventListener("change", async (e) => {
+  const files = [...(e.target.files || [])];
+  for (const file of files) {
+    try {
+      const buf = await file.arrayBuffer();
+      const parsed = parseWorkbook(buf, file.name);
+      state.files.push(parsed);
+      renderFiles();
+      addMessage(
+        "note",
+        `Attached ${file.name}: ${parsed.sheets
+          .map((s) => `${s.name} (${s.rowCount} rows, ${s.headers.length} columns)`)
+          .join("; ")}.`,
+      );
+    } catch (err) {
+      addMessage("note", `Could not read ${file.name}: ${err.message}`);
+    }
+  }
+  e.target.value = "";
+});
+
+function pushHistory(role, content) {
+  history.push({ role, content });
+  if (history.length > 20) history = history.slice(-20);
+}
+
+async function send(text) {
+  if (busy) return;
+  const message = String(text ?? els.message.value).trim();
+  if (!message) return;
+  els.message.value = "";
+  addMessage("user", message, { markdown: false });
+
+  let provider = els.provider.value;
+  const key = els.key.value.trim();
+  const model = els.model.value.trim();
+  if (PROVIDERS[provider].needsKey && !key) {
+    const label = PROVIDERS[provider].label;
+    provider = "local";
+    addMessage(
+      "note",
+      `No ${label} key in this browser yet, so the rule-based planner answers. Open Settings and paste a free key for the full agent.`,
+    );
+  }
+
+  busy = true;
+  els.send.disabled = true;
+  setStatus("Working", "live");
+  els.trace.innerHTML = "";
+  els.traceMeta.textContent = "";
+  controller = new AbortController();
+
+  const before = history.slice();
+  pushHistory("user", message);
+  const params = readParams();
+  state.params = { ...state.params, ...params };
+
+  const started = Date.now();
+  try {
+    const res = await runAgent(state, {
+      provider,
+      key,
+      model,
+      history: before,
+      userMessage: message,
+      signal: controller.signal,
+      onStep: (step) => {
+        renderStep(step);
+        if (step.type === "tool") setStatus(`Step ${step.index} · ${step.tool}`, "live");
+        renderWorkspace(state);
+      },
+    });
+    addMessage("agent", res.reply || "(no reply)");
+    pushHistory("assistant", res.reply || "");
+    setStatus(`Done in ${((Date.now() - started) / 1000).toFixed(1)}s · ${els.trace.querySelectorAll(".step").length} steps`, "done");
+  } catch (err) {
+    if (String(err.message) === "stopped") {
+      setStatus("Stopped", "");
+      addMessage("note", "Stopped.");
+    } else {
+      setStatus("Failed", "err");
+      addMessage("note", `Run failed: ${err.message}`);
+    }
+  } finally {
+    busy = false;
+    els.send.disabled = false;
+    controller = null;
+    renderWorkspace(state);
+  }
+}
+
+els.send.addEventListener("click", () => send());
+els.message.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    send();
+  }
+});
+
+els.chips.addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  if (chip.id === "sample-chip") {
+    state.forecast = normalizeForecast(sampleForecast(30));
+    state.requirements = null;
+    state.staffing = null;
+    state.plan = null;
+    state.evaluation = null;
+    state.capacity = null;
+    addMessage("note", "Sample day loaded: a support line, 08:00-22:00, 30-minute intervals, 28 intervals.");
+    send("Build the coverage plan for this day.");
+    return;
+  }
+  send(chip.dataset.prompt);
+});
+
+// ---------------------------------------------------------------- trace
+
+function renderStep(step) {
+  if (els.trace.querySelector(".hint")) els.trace.innerHTML = "";
+  const card = document.createElement("div");
+  if (step.type === "tool") {
+    card.className = "step";
+    const args = step.args && Object.keys(step.args).length ? JSON.stringify(step.args) : "";
+    card.innerHTML = `
+      <div class="step-head">
+        <span class="step-n">${step.index}</span>
+        <span class="step-tool">${escapeHtml(step.tool)}</span>
+      </div>
+      ${step.thought ? `<p class="step-thought">${escapeHtml(step.thought)}</p>` : ""}
+      ${args ? `<div class="step-args">${escapeHtml(args)}</div>` : ""}
+      <details><summary>result</summary><pre>${escapeHtml(JSON.stringify(step.summary, null, 1))}</pre></details>`;
+  } else {
+    card.className = `step ${step.type}`;
+    card.innerHTML = `
+      <div class="step-head"><span class="step-n">${step.type === "answer" ? "✓" : "!"}</span><span class="step-tool">${escapeHtml(step.type)}</span></div>
+      <p class="step-thought">${escapeHtml(step.message || "")}</p>`;
+  }
+  els.trace.appendChild(card);
+  els.trace.scrollTop = els.trace.scrollHeight;
+  els.traceMeta.textContent = `${els.trace.querySelectorAll(".step").length} steps`;
+}
+
+// ------------------------------------------------------------- workspace
+
+function renderWorkspace(s) {
+  const hasSchedule = !!s.evaluation;
+  const hasCapacity = !!s.capacity;
+
+  if (!hasSchedule && !hasCapacity) {
+    els.empty.hidden = false;
+    els.kpis.hidden = true;
+    els.chartCard.hidden = true;
+    els.tableCard.hidden = true;
+    els.capacityCard.hidden = true;
+    els.reportCard.hidden = !s.report;
+    if (s.report) els.report.innerHTML = renderMarkdown(s.report);
+    return;
+  }
+  els.empty.hidden = true;
+
+  if (hasSchedule) renderSchedule(s);
+  if (hasCapacity) renderCapacity(s);
+
+  els.reportCard.hidden = !s.report;
+  if (s.report) els.report.innerHTML = renderMarkdown(s.report);
+}
+
+function renderSchedule(s) {
+  const ev = s.evaluation;
+  const m = ev.metrics;
+  const st = s.staffing;
+  const peakGross = Math.max(...st.perInterval.map((i) => i.grossRequired));
+  const peakAt = fmtTime(st.perInterval.find((i) => i.grossRequired === peakGross)?.startMin ?? 0);
+
+  const kpis = [
+    { label: "Peak requirement", value: peakGross, sub: `agents at ${peakAt}` },
+    { label: "Shifts", value: m.shiftCount, sub: `${st.summary.shrinkagePct}% shrinkage` },
+    { label: "Paid hours", value: m.scheduledHours, sub: `${m.grossHours}h needed` },
+    {
+      label: "Coverage",
+      value: `${m.coveragePct}%`,
+      sub: `${m.underIntervals.length} gaps`,
+      cls: m.coveragePct >= 99 ? "good" : m.coveragePct >= 95 ? "warn" : "bad",
+    },
+    {
+      label: "Modelled SL",
+      value: `${(m.estDaySL * 100).toFixed(1)}%`,
+      sub: `${s.params.targetAnswerSec}s answer`,
+      cls: m.estDaySL >= s.params.targetSL ? "good" : "warn",
+    },
+    { label: "Overstaff", value: `${m.overstaffHours}h`, sub: `${m.understaffHours}h short`, cls: m.overstaffHours > m.scheduledHours * 0.2 ? "warn" : "" },
+  ];
+  if (m.hourlyCost > 0) kpis.push({ label: "Cost", value: m.cost, sub: `per day at ${m.hourlyCost}/h` });
+
+  els.kpis.hidden = false;
+  els.kpis.innerHTML = kpis
+    .map(
+      (k) => `<div class="kpi ${k.cls || ""}"><div class="label">${escapeHtml(k.label)}</div>
+        <div class="value">${escapeHtml(String(k.value))}</div><div class="sub">${escapeHtml(k.sub || "")}</div></div>`,
+    )
+    .join("");
+
+  els.chartCard.hidden = false;
+  els.chart.innerHTML = chartSvg(s);
+
+  els.tableCard.hidden = false;
+  els.tableMeta.textContent = `${m.shiftCount} shifts · ${m.scheduledHours}h paid`;
+  const totalHours = s.plan.shifts.reduce((acc, x) => acc + x.paidMin / 60, 0);
+  els.shiftTable.innerHTML = `
+    <table>
+      <thead><tr><th>Shift</th><th class="num">Agents</th><th class="num">Paid each</th><th class="num">Total hours</th></tr></thead>
+      <tbody>
+        ${s.plan.lines
+          .map(
+            (l) => `<tr><td class="mono">${l.label}</td><td class="num">${l.count}</td>
+            <td class="num">${l.paidHours}</td><td class="num">${(l.count * l.paidHours).toFixed(1)}</td></tr>`,
+          )
+          .join("")}
+        <tr class="total"><td>Total</td><td class="num">${m.shiftCount}</td><td></td><td class="num">${totalHours.toFixed(1)}</td></tr>
+      </tbody>
+    </table>`;
+}
+
+function renderCapacity(s) {
+  const cap = s.capacity;
+  const sm = cap.summary;
+  const kpis = [
+    { label: "Peak FTE", value: sm.peakFte, sub: `busiest of ${sm.dayCount} day(s)` },
+    { label: "Average FTE", value: sm.averageFte, sub: `${sm.hoursPerFte}h per FTE` },
+    { label: "Paid hours", value: sm.totalPaidHours, sub: `${sm.totalWorkloadHours}h of work` },
+    { label: "Volume", value: sm.totalVolume, sub: `${sm.shrinkagePct}% shrinkage` },
+  ];
+  if (sm.peakAgentsAtInterval) kpis.push({ label: "Peak agents", value: sm.peakAgentsAtInterval, sub: "busiest interval" });
+  kpis.push({ label: "Weekly FTE", value: sm.weeklyFte, sub: "five-day week" });
+
+  els.kpis.hidden = false;
+  els.kpis.innerHTML = kpis
+    .map(
+      (k) => `<div class="kpi ${k.cls || ""}"><div class="label">${escapeHtml(k.label)}</div>
+        <div class="value">${escapeHtml(String(k.value))}</div><div class="sub">${escapeHtml(k.sub || "")}</div></div>`,
+    )
+    .join("");
+
+  els.capacityCard.hidden = false;
+  els.capacityMeta.textContent = `${s.capacitySource?.filename || ""}${s.capacitySource?.sheet ? ` / ${s.capacitySource.sheet}` : ""}`;
+  const showPeak = !!sm.peakAgentsAtInterval;
+  els.capacityTable.innerHTML = `
+    <table>
+      <thead><tr><th>Day</th><th class="num">Volume</th><th class="num">AHT</th><th class="num">Workload h</th>
+      <th class="num">Paid h</th><th class="num">FTE</th>${showPeak ? '<th class="num">Peak agents</th>' : ""}</tr></thead>
+      <tbody>
+        ${cap.days
+          .slice(0, 60)
+          .map(
+            (d) => `<tr><td>${escapeHtml(d.label)}</td><td class="num">${d.volume}</td><td class="num">${d.ahtSec ?? "-"}</td>
+            <td class="num">${d.workloadHours}</td><td class="num">${d.paidHours}</td><td class="num">${d.fte}</td>
+            ${showPeak ? `<td class="num">${d.peakAgents ?? "-"}</td>` : ""}</tr>`,
+          )
+          .join("")}
+        <tr class="total"><td>Total</td><td class="num">${sm.totalVolume}</td><td></td>
+          <td class="num">${sm.totalWorkloadHours}</td><td class="num">${sm.totalPaidHours}</td>
+          <td class="num">${sm.averageFte} avg</td>${showPeak ? `<td class="num">${sm.peakAgentsAtInterval}</td>` : ""}</tr>
+      </tbody>
+    </table>`;
+}
+
+// ----------------------------------------------------------------- chart
+
+function chartSvg(s) {
+  const f = s.forecast;
+  const rows = f.intervals;
+  const n = rows.length;
+  const W = 760;
+  const H = 250;
+  const padL = 38;
+  const padR = 10;
+  const padT = 14;
+  const padB = 24;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const bandW = plotW / n;
+
+  const gross = s.staffing ? s.staffing.perInterval.map((i) => i.grossRequired) : rows.map(() => 0);
+  const staffed = s.evaluation ? s.evaluation.perInterval.map((i) => i.staffed) : null;
+  const maxY = Math.max(4, ...gross, ...(staffed || [0])) * 1.12;
+  const y = (v) => padT + plotH - (v / maxY) * plotH;
+  const x = (i) => padL + i * bandW;
+
+  const ticks = niceTicks(maxY, 4);
+  const grid = ticks
+    .map(
+      (t) =>
+        `<line x1="${padL}" x2="${W - padR}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="#eef2f6" />
+         <text x="${padL - 7}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#94a3b8">${t}</text>`,
+    )
+    .join("");
+
+  const bars = rows
+    .map((r, i) => {
+      const h = (gross[i] / maxY) * plotH;
+      return `<rect x="${(x(i) + bandW * 0.12).toFixed(1)}" y="${(padT + plotH - h).toFixed(1)}" width="${(bandW * 0.76).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="#b6ded9" rx="2">
+        <title>${fmtTime(r.startMin)} · required ${gross[i]}</title></rect>`;
+    })
+    .join("");
+
+  let line = "";
+  if (staffed) {
+    const pts = staffed.map((v, i) => `${(x(i) + bandW / 2).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    line = `<polyline points="${pts}" fill="none" stroke="#0f766e" stroke-width="2" stroke-linejoin="round" />`;
+    line += staffed
+      .map((v, i) => {
+        const gap = gross[i] - v > 0.34;
+        return `<circle cx="${(x(i) + bandW / 2).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${gap ? 2.8 : 1.6}" fill="${gap ? "#b91c1c" : "#0f766e"}">
+          <title>${fmtTime(rows[i].startMin)} · planned ${v} · required ${gross[i]}</title></circle>`;
+      })
+      .join("");
+  }
+
+  const labelEvery = Math.max(1, Math.round(n / 8));
+  const xLabels = rows
+    .map((r, i) =>
+      i % labelEvery === 0
+        ? `<text x="${(x(i) + bandW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#94a3b8">${fmtTime(r.startMin)}</text>`
+        : "",
+    )
+    .join("");
+
+  const vH = 46;
+  const vMax = Math.max(...rows.map((r) => r.volume), 1);
+  const vol = rows
+    .map((r, i) => {
+      const h = (r.volume / vMax) * (vH - 4);
+      return `<rect x="${(x(i) + bandW * 0.12).toFixed(1)}" y="${(vH - h).toFixed(1)}" width="${(bandW * 0.76).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="#dbe3ec" rx="1.5">
+        <title>${fmtTime(r.startMin)} · volume ${r.volume}</title></rect>`;
+    })
+    .join("");
+
+  return `
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Required versus planned agents by interval">
+    ${grid}${bars}${line}${xLabels}
+    <text x="${padL}" y="9" font-size="10" fill="#94a3b8">agents</text>
+  </svg>
+  <svg viewBox="0 0 ${W} ${vH}" role="img" aria-label="Forecast volume by interval" style="margin-top:2px">
+    ${vol}
+    <text x="${padL - 7}" y="12" text-anchor="end" font-size="10" fill="#94a3b8">vol</text>
+  </svg>`;
+}
+
+function niceTicks(max, count) {
+  const raw = max / count;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || mag * 10;
+  const ticks = [];
+  for (let v = 0; v <= max + step * 0.5; v += step) ticks.push(Math.round(v * 10) / 10);
+  return ticks;
+}
+
+// -------------------------------------------------------------- markdown
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function inline(s) {
+  return escapeHtml(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+
+function renderMarkdown(md) {
+  const lines = String(md).split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^\s*$/.test(line)) {
+      i++;
+      continue;
+    }
+    if (/^\|/.test(line)) {
+      const block = [];
+      while (i < lines.length && /^\|/.test(lines[i])) block.push(lines[i++]);
+      out.push(renderTable(block));
+      continue;
+    }
+    if (/^###\s/.test(line)) {
+      out.push(`<h3>${inline(line.replace(/^###\s+/, ""))}</h3>`);
+      i++;
+      continue;
+    }
+    if (/^##\s/.test(line)) {
+      out.push(`<h2>${inline(line.replace(/^##\s+/, ""))}</h2>`);
+      i++;
+      continue;
+    }
+    if (/^#\s/.test(line)) {
+      out.push(`<h1>${inline(line.replace(/^#\s+/, ""))}</h1>`);
+      i++;
+      continue;
+    }
+    if (/^[-*]\s/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s/.test(lines[i])) items.push(lines[i++].replace(/^[-*]\s+/, ""));
+      out.push(`<ul>${items.map((x) => `<li>${inline(x)}</li>`).join("")}</ul>`);
+      continue;
+    }
+    if (/^\d+\.\s/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s/.test(lines[i])) items.push(lines[i++].replace(/^\d+\.\s+/, ""));
+      out.push(`<ol>${items.map((x) => `<li>${inline(x)}</li>`).join("")}</ol>`);
+      continue;
+    }
+    const buf = [];
+    while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#|\||[-*]\s|\d+\.\s)/.test(lines[i])) buf.push(lines[i++]);
+    if (!buf.length) buf.push(lines[i++]);
+    out.push(`<p>${inline(buf.join(" "))}</p>`);
+  }
+  return out.join("\n");
+}
+
+function renderTable(block) {
+  const rows = block.map((l) =>
+    l
+      .replace(/^\||\|$/g, "")
+      .split("|")
+      .map((c) => c.trim()),
+  );
+  const head = rows[0] || [];
+  const body = rows.slice(1).filter((r) => !r.every((c) => /^:?-{2,}:?$/.test(c)));
+  return `<table><thead><tr>${head.map((h) => `<th>${inline(h)}</th>`).join("")}</tr></thead>
+    <tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+// ------------------------------------------------------------------ boot
+
+els.download.addEventListener("click", () => {
+  if (!state.report) return;
+  const blob = new Blob([state.report], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "wfm-plan.md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+addMessage(
+  "note",
+  "Attach a forecast or plan file (Excel or CSV), or press Sample day. Ask for a coverage plan, a capacity plan, or any question about the numbers.",
+);

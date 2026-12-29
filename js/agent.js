@@ -1,0 +1,600 @@
+// The agent: a real tool loop over chat. Each turn the model picks one tool,
+// we run it against real data, feed the result back, and repeat until it
+// answers the user. A rule-based planner drives the same tools with no model.
+
+import {
+  normalizeForecast,
+  computeRequirements,
+  applyShrinkage,
+  buildPlan,
+  evaluatePlan,
+  intervalDetail,
+  composeReport,
+  DEFAULT_PARAMS,
+  fmtTime,
+  round,
+} from "./engine.js";
+import {
+  describeSheet,
+  detectColumns,
+  forecastFromSheet,
+  tableStats,
+  tableQuery,
+  capacityPlan,
+  composeCapacityReport,
+  cellText,
+} from "./files.js";
+import { askModel, PROVIDERS } from "./providers.js";
+
+// ------------------------------------------------------------------ state
+
+export function createState({ forecastInput = null, params = {}, files = [] } = {}) {
+  return {
+    forecast: forecastInput ? normalizeForecast(forecastInput) : null,
+    params: { ...DEFAULT_PARAMS, ...params },
+    files: files.map((f, i) => ({ ...f, id: f.id ?? i })),
+    requirements: null,
+    staffing: null,
+    plan: null,
+    evaluation: null,
+    capacity: null,
+    capacitySource: null,
+    report: "",
+  };
+}
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function resolveFile(state, ref) {
+  if (!state.files || !state.files.length) throw new Error("no file is attached yet");
+  if (ref == null || ref === "") return state.files[0];
+  if (typeof ref === "number") return state.files[ref] || state.files[0];
+  const s = String(ref).toLowerCase();
+  return (
+    state.files.find((f) => f.filename.toLowerCase() === s) ||
+    state.files.find((f) => f.filename.toLowerCase().includes(s)) ||
+    state.files[0]
+  );
+}
+
+function resolveSheet(file, ref) {
+  if (!file.sheets || !file.sheets.length) throw new Error("that file has no readable sheets");
+  if (!ref) return file.sheets[0];
+  const s = String(ref).toLowerCase();
+  return file.sheets.find((x) => x.name.toLowerCase() === s) || file.sheets.find((x) => x.name.toLowerCase().includes(s)) || file.sheets[0];
+}
+
+function ensureRequirements(state) {
+  if (!state.forecast) throw new Error("no forecast is loaded yet: attach a file and load it, or use the sample day");
+  if (!state.requirements) state.requirements = computeRequirements(state.forecast, state.params);
+  return state.requirements;
+}
+
+function ensureStaffing(state) {
+  ensureRequirements(state);
+  if (!state.staffing) state.staffing = applyShrinkage(state.requirements, state.params.shrinkagePct);
+  return state.staffing;
+}
+
+function ensurePlan(state) {
+  const staffing = ensureStaffing(state);
+  if (!state.plan) {
+    state.plan = buildPlan(staffing, state.forecast, state.params);
+    state.evaluation = evaluatePlan(state.plan, staffing, state.forecast, state.params);
+  }
+  return state.plan;
+}
+
+function ensureEvaluation(state) {
+  ensurePlan(state);
+  if (!state.evaluation) state.evaluation = evaluatePlan(state.plan, ensureStaffing(state), state.forecast, state.params);
+  return state.evaluation;
+}
+
+// ------------------------------------------------------------------ tools
+
+export const TOOLS = [
+  {
+    name: "list_files",
+    description: "List the files the user has attached, with their sheets, row counts and columns.",
+    args: {},
+    run(state) {
+      if (!state.files.length) return { summary: { files: [] }, detail: { kind: "files", files: [] } };
+      const files = state.files.map((f) => ({
+        filename: f.filename,
+        sheets: f.sheets.map((s) => ({ name: s.name, rows: s.rowCount, columns: s.columns.map((c) => `${c.name}(${c.type})`) })),
+      }));
+      return { summary: { files }, detail: { kind: "files", files } };
+    },
+  },
+  {
+    name: "read_table",
+    description: "Read one sheet of an attached file: columns with their types, row count, first rows, and any date range.",
+    args: { file: "filename or index (optional)", sheet: "sheet name (optional)", limit: "rows to show, default 6" },
+    run(state, a) {
+      const file = resolveFile(state, a.file);
+      const sheet = resolveSheet(file, a.sheet);
+      const limit = Math.min(Number(a.limit) || 6, 30);
+      const stats = tableStats(sheet);
+      const guessed = detectColumns(sheet);
+      const summary = {
+        file: file.filename,
+        sheet: sheet.name,
+        rows: sheet.rowCount,
+        columns: sheet.columns,
+        preview: describeSheet(sheet, limit),
+        stats,
+        guessedMapping: guessed,
+      };
+      return { summary, detail: { kind: "table", file: file.filename, sheet } };
+    },
+  },
+  {
+    name: "table_stats",
+    description: "Summary statistics for every column in a sheet: sums, means, min/max, distinct counts, date range.",
+    args: { file: "optional", sheet: "optional" },
+    run(state, a) {
+      const file = resolveFile(state, a.file);
+      const sheet = resolveSheet(file, a.sheet);
+      return {
+        summary: { file: file.filename, sheet: sheet.name, stats: tableStats(sheet) },
+        detail: { kind: "table", file: file.filename, sheet },
+      };
+    },
+  },
+  {
+    name: "table_query",
+    description:
+      "Query a sheet: filter rows (column, op one of = != > >= < <= contains, value), optionally group by a column with an aggregate (sum/mean/min/max/count over a column), select columns, sort and limit. Use this to answer questions from the file's real numbers.",
+    args: {
+      file: "optional",
+      sheet: "optional",
+      filter: '{"column":"Day","op":"=","value":"Mon"} or an array of them',
+      groupBy: "column name",
+      aggregate: '{"column":"Volume","fn":"sum"}',
+      select: ["columns"],
+      sort: '{"column":"Volume","dir":"desc"}',
+      limit: "rows, default 20",
+    },
+    run(state, a) {
+      const file = resolveFile(state, a.file);
+      const sheet = resolveSheet(file, a.sheet);
+      const result = tableQuery(sheet, a);
+      return {
+        summary: { file: file.filename, sheet: sheet.name, ...result },
+        detail: { kind: "query", file: file.filename, sheet: sheet.name, result },
+      };
+    },
+  },
+  {
+    name: "load_forecast_from_file",
+    description:
+      "Load one sheet as the day's forecast and validate it. Columns are detected automatically unless you pass timeCol, volumeCol, ahtCol.",
+    args: {
+      file: "optional",
+      sheet: "optional",
+      timeCol: "column holding the interval start",
+      volumeCol: "column holding volume",
+      ahtCol: "column holding AHT in seconds",
+      dateCol: "optional date column",
+    },
+    run(state, a) {
+      const file = resolveFile(state, a.file);
+      const sheet = resolveSheet(file, a.sheet);
+      const input = forecastFromSheet(sheet, {
+        timeCol: a.timeCol,
+        volumeCol: a.volumeCol,
+        ahtCol: a.ahtCol,
+        dateCol: a.dateCol,
+        date: a.date || `${file.filename} / ${sheet.name}`,
+      });
+      state.forecast = normalizeForecast(input);
+      state.requirements = null;
+      state.staffing = null;
+      state.plan = null;
+      state.evaluation = null;
+      return {
+        summary: {
+          loaded: { file: file.filename, sheet: sheet.name, mapping: input.mapping },
+          ...state.forecast.summary,
+          notes: state.forecast.notes,
+          hourlyVolume: state.forecast.intervals.map((i) => `${fmtTime(i.startMin)}:${i.volume}`),
+        },
+        detail: { kind: "forecast", forecast: state.forecast },
+      };
+    },
+  },
+  {
+    name: "capacity_plan",
+    description:
+      "Build a capacity plan from a sheet: FTE needed per day, paid hours, workload hours and peak agents, using the file's own volumes and AHT.",
+    args: {
+      file: "optional",
+      sheet: "optional",
+      dateCol: "column holding the day (optional)",
+      volumeCol: "column holding volume",
+      ahtCol: "column holding AHT seconds",
+      timeCol: "column holding interval start (optional, enables peak agents)",
+      hoursPerFte: "paid hours one FTE delivers per day, default 7.5",
+    },
+    run(state, a) {
+      const file = resolveFile(state, a.file);
+      const sheet = resolveSheet(file, a.sheet);
+      const cap = capacityPlan(sheet, {
+        dateCol: a.dateCol,
+        timeCol: a.timeCol,
+        volumeCol: a.volumeCol,
+        ahtCol: a.ahtCol,
+        hoursPerFte: a.hoursPerFte,
+        shrinkagePct: state.params.shrinkagePct,
+        targetSL: state.params.targetSL,
+        targetAnswerSec: state.params.targetAnswerSec,
+        maxOccupancy: state.params.maxOccupancy,
+      });
+      state.capacity = cap;
+      state.capacitySource = { filename: file.filename, sheet: sheet.name };
+      state.report = composeCapacityReport(state);
+      return {
+        summary: { source: state.capacitySource, ...cap.summary, days: cap.days.slice(0, 31) },
+        detail: { kind: "capacity", capacity: cap, source: state.capacitySource },
+      };
+    },
+  },
+  {
+    name: "inspect_forecast",
+    description: "Validate the loaded forecast and report its shape, peaks and data problems.",
+    args: {},
+    run(state) {
+      if (!state.forecast) throw new Error("no forecast is loaded yet");
+      const f = state.forecast;
+      return {
+        summary: { ...f.summary, notes: f.notes },
+        detail: { kind: "forecast", forecast: f },
+      };
+    },
+  },
+  {
+    name: "compute_requirements",
+    description: "Erlang C: the productive agents needed in every interval. Options override the run settings.",
+    args: { targetSL: "0-1", targetAnswerSec: "seconds", maxOccupancy: "0-1" },
+    run(state, a) {
+      if (!state.forecast) throw new Error("no forecast is loaded yet");
+      const params = { ...state.params };
+      if (Number.isFinite(+a.targetSL)) params.targetSL = clamp(+a.targetSL, 0.1, 0.99);
+      if (Number.isFinite(+a.targetAnswerSec)) params.targetAnswerSec = clamp(+a.targetAnswerSec, 1, 600);
+      if (Number.isFinite(+a.maxOccupancy)) params.maxOccupancy = clamp(+a.maxOccupancy, 0.3, 0.99);
+      state.params = params;
+      state.requirements = computeRequirements(state.forecast, params);
+      state.staffing = applyShrinkage(state.requirements, params.shrinkagePct);
+      state.plan = null;
+      state.evaluation = null;
+      const s = state.requirements.summary;
+      return {
+        summary: {
+          targetSL: params.targetSL,
+          targetAnswerSec: params.targetAnswerSec,
+          maxOccupancy: params.maxOccupancy,
+          peakRequired: s.peakRequired,
+          peakTime: s.peakTime,
+          avgRequired: s.avgRequired,
+          requiredHours: s.requiredHours,
+          bindingCounts: s.bindingCounts,
+          cappedIntervals: s.cappedIntervals,
+          requiredByInterval: state.requirements.perInterval.map((i) => `${fmtTime(i.startMin)}:${i.required}`),
+        },
+        detail: { kind: "requirements", requirements: state.requirements, staffing: state.staffing },
+      };
+    },
+  },
+  {
+    name: "set_shrinkage",
+    description: "Set the shrinkage percentage and convert the productive requirement into paid headcount.",
+    args: { shrinkagePct: "0-90" },
+    run(state, a) {
+      const pct = Number(a.shrinkagePct ?? a.shrinkage ?? a.pct);
+      if (!Number.isFinite(pct)) throw new Error("set_shrinkage needs shrinkagePct");
+      state.params = { ...state.params, shrinkagePct: clamp(pct, 0, 90) };
+      state.staffing = applyShrinkage(ensureRequirements(state), state.params.shrinkagePct);
+      state.plan = null;
+      state.evaluation = null;
+      return { summary: state.staffing.summary, detail: { kind: "staffing", staffing: state.staffing } };
+    },
+  },
+  {
+    name: "build_shifts",
+    description: "Build a shift plan that covers the requirement. shiftLengths are paid hours per shift; startStepMin is how often a shift may start.",
+    args: { shiftLengths: "[4,6,8]", startStepMin: "15, 30 or 60" },
+    run(state, a) {
+      const staffing = ensureStaffing(state);
+      const lengths = Array.isArray(a.shiftLengths) && a.shiftLengths.length ? a.shiftLengths.map(Number).filter((n) => n >= 2 && n <= 12) : state.params.shiftLengths;
+      const step = Number(a.startStepMin) || state.params.startStepMin;
+      state.params = { ...state.params, shiftLengths: lengths.length ? lengths : [8], startStepMin: step };
+      state.plan = buildPlan(staffing, state.forecast, state.params);
+      state.evaluation = evaluatePlan(state.plan, staffing, state.forecast, state.params);
+      return {
+        summary: {
+          shiftLengths: state.params.shiftLengths,
+          startStepMin: state.params.startStepMin,
+          shiftCount: state.plan.shifts.length,
+          lines: state.plan.lines,
+          ...state.evaluation.metrics,
+        },
+        detail: { kind: "plan", plan: state.plan, evaluation: state.evaluation },
+      };
+    },
+  },
+  {
+    name: "evaluate_plan",
+    description: "Evaluate the current plan: coverage, gaps, surplus, occupancy, modelled service level, paid hours and cost.",
+    args: {},
+    run(state) {
+      ensurePlan(state);
+      state.evaluation = evaluatePlan(state.plan, ensureStaffing(state), state.forecast, state.params);
+      return { summary: state.evaluation.metrics, detail: { kind: "evaluation", evaluation: state.evaluation, plan: state.plan } };
+    },
+  },
+  {
+    name: "interval_detail",
+    description: 'Inspect one interval in detail, e.g. time "11:30".',
+    args: { time: "HH:MM" },
+    run(state, a) {
+      ensureEvaluation(state);
+      const detail = intervalDetail(state.evaluation, state.forecast, String(a.time || ""));
+      if (!detail) throw new Error(`no interval at ${a.time}`);
+      return { summary: detail, detail: { kind: "interval", interval: detail } };
+    },
+  },
+  {
+    name: "write_report",
+    description: "Write the report into the workspace panel. Omit markdown to use the generated one.",
+    args: { markdown: "optional markdown" },
+    run(state, a) {
+      if (!state.evaluation && !state.capacity) throw new Error("nothing to report yet: build a plan or a capacity plan first");
+      const generated = state.capacity && !state.evaluation ? composeCapacityReport(state) : composeReport(state);
+      const markdown = typeof a.markdown === "string" && a.markdown.trim().length > 80 ? a.markdown.trim() : generated;
+      state.report = markdown;
+      return { summary: { characters: markdown.length }, detail: { kind: "report", report: markdown } };
+    },
+  },
+  {
+    name: "answer",
+    description: "Reply to the user in chat. This ends the turn.",
+    args: { message: "the reply, in the user's language" },
+    run(state, a) {
+      const message = String(a.message || "").trim();
+      if (!message) throw new Error("answer needs a message");
+      return { summary: { replied: true }, detail: { kind: "answer", message }, terminal: true, message };
+    },
+  },
+];
+
+export const TOOL_NAMES = TOOLS.map((t) => t.name);
+const toolByName = (name) => TOOLS.find((t) => t.name === name);
+
+export function runTool(state, name, args = {}) {
+  const tool = toolByName(name);
+  if (!tool) throw new Error(`unknown tool ${name}`);
+  return tool.run(state, args && typeof args === "object" ? args : {});
+}
+
+// --------------------------------------------------------------- prompting
+
+const SYSTEM = `You are a workforce management (WFM) analyst and planning agent inside a web app used by a contact-centre planner.
+You chat with him and you do real work with tools: read his spreadsheets, compute Erlang C requirements, apply shrinkage, build shift plans, build capacity plans, and query the numbers.
+
+How you work:
+- You work in steps and call exactly one tool per step. Every reply is a single JSON object and nothing else:
+  {"thought":"one short sentence","tool":"<tool name>","args":{...}}
+- Use "answer" to reply to the user. That ends the turn. Keep it short: 2-5 sentences, the numbers that matter, what you did, and what you would do next. The workspace panel already shows the detail, so do not repeat tables in chat.
+- Language: reply in the language the user writes in. He usually writes Egyptian Arabic; answer in the same Arabic, keep numbers and column names in Latin script. If he writes English, answer in English.
+- Never invent a number. Every figure must come from a tool result in this conversation. If he asks about his data, call a tool before answering.
+- When a file is attached and you have not read it, call read_table first, then work from its real columns and values.
+- Coverage or schedule plan from a file: load_forecast_from_file, compute_requirements, set_shrinkage, build_shifts, evaluate_plan, write_report, then answer.
+- Capacity plan (FTE per day or week): capacity_plan, then write_report, then answer. It uses the file's own volumes.
+- Questions about the numbers ("total volume", "busiest day", "average AHT", "solve this"): table_stats or table_query, then answer with the computed result.
+- If the column mapping is genuinely ambiguous, ask one short question with "answer" instead of guessing.
+- Use at most 12 tool calls. Do not repeat a call with identical arguments.`;
+
+function stateBrief(state) {
+  const bits = [];
+  if (state.forecast) {
+    const f = state.forecast;
+    bits.push(`Loaded forecast: ${f.date || "day"}, ${f.summary.openClose}, ${f.intervalMin}-min intervals, volume ${f.summary.totalVolume}, AHT ${f.summary.avgAhtSec}s.`);
+  } else bits.push("No forecast loaded.");
+  if (state.files.length) {
+    bits.push(
+      `Attached files: ${state.files
+        .map((f) => `${f.filename} [${f.sheets.map((s) => `${s.name}: ${s.rowCount} rows, ${s.headers.join("/")}`).join("; ")}]`)
+        .join(" | ")}`,
+    );
+  } else bits.push("No files attached.");
+  const p = state.params;
+  bits.push(
+    `Settings: SL ${(p.targetSL * 100).toFixed(0)}% in ${p.targetAnswerSec}s, occupancy cap ${(p.maxOccupancy * 100).toFixed(0)}%, shrinkage ${p.shrinkagePct}%, shift lengths ${p.shiftLengths.join("/")}h, starts every ${p.startStepMin} min.`,
+  );
+  if (state.evaluation) bits.push(`Current plan: ${state.evaluation.metrics.shiftCount} shifts, ${state.evaluation.metrics.scheduledHours}h paid, coverage ${state.evaluation.metrics.coveragePct}%.`);
+  if (state.capacity) bits.push(`Current capacity plan: peak ${state.capacity.summary.peakFte} FTE, ${state.capacity.summary.totalPaidHours}h paid.`);
+  bits.push("");
+  bits.push("Tools:");
+  for (const t of TOOLS) bits.push(`- ${t.name}: ${t.description}${Object.keys(t.args).length ? ` Args: ${JSON.stringify(t.args)}` : ""}`);
+  return bits.join("\n");
+}
+
+function extractJson(text) {
+  if (!text) return null;
+  let s = String(text).trim().replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+  const start = s.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === "\\") esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === "{") depth++;
+    else if (c === "}") {
+      depth--;
+      if (depth === 0) {
+        const chunk = s.slice(start, i + 1);
+        try {
+          return JSON.parse(chunk);
+        } catch {
+          try {
+            return JSON.parse(chunk.replace(/,\s*([}\]])/g, "$1"));
+          } catch {
+            return null;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+const trim = (obj, limit = 2600) => {
+  const s = JSON.stringify(obj);
+  return s.length <= limit ? s : `${s.slice(0, limit)}… (truncated, ask for a narrower query)`;
+};
+
+// ------------------------------------------------------------------- loop
+
+export async function runAgent(state, { provider, key, model, onStep, signal, history = [], userMessage = "" } = {}) {
+  const emit = (step) => onStep && onStep(step, state);
+
+  if (provider === "local" || !PROVIDERS[provider]?.call) {
+    return runLocalLoop(state, emit, userMessage);
+  }
+
+  const messages = [];
+  for (const turn of history.slice(-8)) {
+    messages.push({ role: turn.role === "assistant" ? "assistant" : "user", content: String(turn.content).slice(0, 4000) });
+  }
+  messages.push({ role: "user", content: userMessage || "Build the plan for this day." });
+
+  let failures = 0;
+  for (let i = 0; i < 14; i++) {
+    if (signal?.aborted) throw new Error("stopped");
+    let raw;
+    try {
+      raw = await askModel({ provider, key, model, system: `${SYSTEM}\n\nCurrent state:\n${stateBrief(state)}`, messages });
+    } catch (err) {
+      emit({ type: "error", index: i + 1, message: `Model call failed: ${err.message}` });
+      break;
+    }
+    const parsed = extractJson(raw);
+    if (!parsed || !parsed.tool) {
+      failures++;
+      emit({ type: "note", index: i + 1, message: "The model reply was not a tool call.", raw: String(raw).slice(0, 400) });
+      messages.push({ role: "assistant", content: String(raw).slice(0, 2000) });
+      messages.push({ role: "user", content: 'Reply with one JSON object: {"thought":"...","tool":"<tool name>","args":{...}}' });
+      if (failures >= 2) break;
+      continue;
+    }
+    const toolName = String(parsed.tool);
+    const args = parsed.args && typeof parsed.args === "object" ? parsed.args : {};
+    if (!TOOL_NAMES.includes(toolName)) {
+      failures++;
+      emit({ type: "note", index: i + 1, message: `Unknown tool "${toolName}".` });
+      messages.push({ role: "assistant", content: JSON.stringify(parsed) });
+      messages.push({ role: "user", content: `Unknown tool. Use one of: ${TOOL_NAMES.join(", ")}.` });
+      if (failures >= 3) break;
+      continue;
+    }
+    let result;
+    try {
+      result = runTool(state, toolName, args);
+    } catch (err) {
+      emit({ type: "note", index: i + 1, tool: toolName, args, message: `Tool error: ${err.message}` });
+      messages.push({ role: "assistant", content: JSON.stringify(parsed) });
+      messages.push({ role: "user", content: `Tool ${toolName} failed: ${err.message}. Adjust and continue.` });
+      failures++;
+      if (failures >= 3) break;
+      continue;
+    }
+
+    emit({
+      type: "tool",
+      index: i + 1,
+      tool: toolName,
+      args,
+      thought: typeof parsed.thought === "string" ? parsed.thought : "",
+      summary: result.summary,
+      detail: result.detail,
+    });
+
+    if (result.terminal) return { reply: result.message, steps: i + 1 };
+
+    messages.push({ role: "assistant", content: JSON.stringify(parsed) });
+    messages.push({ role: "user", content: `Result of ${toolName}: ${trim(result.summary)}` });
+  }
+
+  emit({ type: "note", message: "The model did not finish on its own; the rule-based planner completed the run." });
+  return runLocalLoop(state, emit, userMessage, { resume: true });
+}
+
+function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
+  let index = 0;
+  const call = (tool, args, thought) => {
+    index++;
+    const result = runTool(state, tool, args);
+    emit({ type: "tool", index, tool, args, thought, summary: result.summary, detail: result.detail });
+    return result;
+  };
+
+  try {
+    if (!state.forecast && state.files.length) {
+      try {
+        call("load_forecast_from_file", {}, "Load the attached sheet as the day's forecast.");
+      } catch (err) {
+        emit({ type: "note", message: `No intraday forecast in that sheet (${err.message}).` });
+      }
+    }
+    if (state.forecast && !resume) {
+      call("inspect_forecast", {}, "Check the forecast before staffing to it.");
+      call("compute_requirements", {}, "Erlang C on every interval at the run settings.");
+      call("set_shrinkage", { shrinkagePct: state.params.shrinkagePct }, "Turn the productive requirement into paid headcount.");
+      call("build_shifts", { shiftLengths: state.params.shiftLengths, startStepMin: state.params.startStepMin }, "Build shifts to cover the requirement.");
+    }
+    if (state.forecast) {
+      call("evaluate_plan", {}, "Measure coverage, gaps and modelled service level.");
+      const m = state.evaluation.metrics;
+      if (m.coveragePct < 95 || m.overstaffHours > m.scheduledHours * 0.2) {
+        const better = [...new Set([...state.params.shiftLengths, 4, 6, 8])].sort((a, b) => a - b);
+        call("build_shifts", { shiftLengths: better, startStepMin: state.params.startStepMin }, `Coverage ${m.coveragePct}% with ${m.overstaffHours}h overstaffed: widen the shift mix to ${better.join("/")}h.`);
+        call("evaluate_plan", {}, "Re-measure the rebuilt plan.");
+      }
+      call("write_report", {}, "Write the report.");
+    } else if (state.files.length) {
+      call("capacity_plan", {}, "No intraday forecast, so build a capacity plan from the file.");
+    }
+  } catch (err) {
+    emit({ type: "note", message: `Planner stopped: ${err.message}` });
+  }
+
+  const m = state.evaluation?.metrics;
+  const cap = state.capacity?.summary;
+  let reply;
+  if (m) {
+    reply =
+      `Rule-based planner (no model key): peak requirement ${state.staffing.summary.peakGross} agents at ${state.staffing.summary.peakGrossTime} ` +
+      `after ${state.staffing.summary.shrinkagePct}% shrinkage; ${m.shiftCount} shifts, ${m.scheduledHours}h paid, coverage ${m.coveragePct}%, ` +
+      `modelled service level ${(m.estDaySL * 100).toFixed(1)}%. The full plan and report are in the workspace panel.`;
+  } else if (cap) {
+    reply =
+      `Rule-based planner (no model key): ${cap.dayCount} day(s), ${cap.totalWorkloadHours}h of work, ${cap.totalPaidHours}h paid, ` +
+      `peak ${cap.peakFte} FTE. The capacity table is in the workspace panel.`;
+  } else {
+    reply =
+      "I could not read anything to plan from yet. Attach a file with a time and a volume column, or load the sample day, then ask again.";
+  }
+  emit({ type: "answer", message: reply });
+  return { reply, steps: index };
+}
+
+export { composeReport, composeCapacityReport, round, cellText };
