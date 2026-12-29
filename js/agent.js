@@ -1329,10 +1329,25 @@ const trim = (obj, limit = 2600) => {
 
 // ------------------------------------------------------------------- loop
 
+// Does this message name something the rules already answer? A key must never
+// take the local answers away: the chips and every command the rules know are
+// answered locally, and the model is only for free text the rules do not match.
+export function localCommand(message, state) {
+  const text = String(message || "");
+  if (!text.trim()) return false;
+  if (adherenceQuestion(text)) return true;
+  if (headcountFrom(text)) return true;
+  if (state && teamQuestion(state, text)) return true;
+  return /coverage plan|capacity plan|what'?s in the file|what if|hiring plan|gap if|who is on|team by|missing shifts|evening pattern|forecast next week|reference|learning|sample day/i.test(
+    text,
+  );
+}
+
 export async function runAgent(state, { provider, key, model, onStep, signal, history = [], userMessage = "" } = {}) {
   const emit = (step) => onStep && onStep(step, state);
 
-  if (provider === "local" || !PROVIDERS[provider]?.call) {
+  // Rules first, key or no key.
+  if (provider === "local" || !PROVIDERS[provider]?.call || localCommand(userMessage, state)) {
     return runLocalLoop(state, emit, userMessage);
   }
 
@@ -1393,14 +1408,21 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
       detail: result.detail,
     });
 
-    if (result.terminal) return { reply: result.message, steps: i + 1 };
+    if (result.terminal) {
+      const message = String(result.message || "").trim();
+      // A terminal answer that says nothing useful is not an answer: fall back
+      // to the local planner rather than print a stub.
+      if (message.length >= 2 && !/^(done|ok|okay)\.?$/i.test(message)) return { reply: message, steps: i + 1 };
+      emit({ type: "note", index: i + 1, tool: toolName, message: "The model returned an empty answer; the local planner will answer." });
+      break;
+    }
 
     messages.push({ role: "assistant", content: JSON.stringify(parsed) });
     messages.push({ role: "user", content: `Result of ${toolName}: ${trim(result.summary)}` });
   }
 
   emit({ type: "note", message: "The model did not finish on its own; the rule-based planner completed the run." });
-  return runLocalLoop(state, emit, userMessage, { resume: true });
+  return runLocalLoop(state, emit, userMessage, { resume: true, modelFailed: true });
 }
 
 // "adherence for the week", "how was adherence last month", "adherence today":
@@ -1530,7 +1552,7 @@ export function teamAnswer(result) {
     `${s.matched ?? 0} matched by id, and a peak of ${s.peakHeads ?? 0} heads on the phone at ${s.peakAt ?? "—"}.`;
 }
 
-function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
+function runLocalLoop(state, emit, userMessage, { resume = false, modelFailed = false } = {}) {
   let index = 0;
   const call = (tool, args, thought) => {
     index++;
@@ -1628,8 +1650,11 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
   } else if (!state.files.length && !state.forecast && !state.team) {
     // Nothing to plan from and nothing understood: say what I can do, plainly,
     // instead of reading like a failure about a missing key.
+    const intro = modelFailed
+      ? "The model did not answer - check the key in Settings - so I answered from the commands I know. "
+      : "I work from a short list of commands rather than free text, so here is what I can do. ";
     reply =
-      "I work from a short list of commands rather than free text until a model key is set, so here is what I can do. " +
+      intro +
       "Attach a forecast or a plan file, or press Sample day, then try one of these: " +
       "adherence for the week, adherence for the month, coverage plan, capacity plan, what's in the file, what if AHT +10%, " +
       "what if SL 90%, gap if 40 agents, hiring plan, who is on at 15:00, team by site, missing shifts, evening patterns on, " +

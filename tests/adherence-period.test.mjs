@@ -205,3 +205,29 @@ console.log("adherence-period.test.mjs ok");
   assert.ok(!/short list of commands/.test(periodOut.reply));
   console.log("bare:", bareOut.reply.slice(0, 130));
 }
+
+// --- a key never takes the local answers away
+{
+  const { localCommand, createState, runTool, runAgent } = await import("../js/agent.js");
+  const { sampleForecast, DEFAULT_PARAMS } = await import("../js/engine.js");
+  const state = createState({ forecastInput: sampleForecast(30), params: DEFAULT_PARAMS });
+  runTool(state, "compute_requirements", {});
+  runTool(state, "build_shifts", {});
+  runTool(state, "evaluate_plan", {});
+
+  assert.ok(localCommand("adherence for the week", state), "a command the rules know stays local with a key set");
+  assert.ok(localCommand("I have 40 agent in the lob i want to make schedule for them", state));
+  assert.ok(localCommand("build the coverage plan", state));
+  assert.ok(!localCommand("please make it better", state), "free text the rules do not match may go to the model");
+
+  const steps = [];
+  const out = await runAgent(state, {
+    provider: "gemini",
+    key: "not-a-real-key",
+    userMessage: "adherence for the week",
+    onStep: (s) => steps.push(s),
+  });
+  assert.match(out.reply, /^\d+(\.\d)?% for the week at 85% target/, out.reply);
+  assert.ok(steps.some((s) => s.type === "tool" && s.tool === "adherence"));
+  console.log("key set, local answer:", out.reply.slice(0, 90));
+}

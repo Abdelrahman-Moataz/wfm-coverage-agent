@@ -385,6 +385,8 @@ els.chips.addEventListener("click", (e) => {
     const tool = chip.dataset.tool;
     const args = chip.dataset.args ? JSON.parse(chip.dataset.args) : {};
     try {
+      // A chip is a local command: it runs the tool itself and never goes
+      // through the model, whether or not a key is set.
       const summary = window.__wfm.runTool(tool, args);
       // The simple week is one line: the headline and nothing else.
       if (tool === "adherence" && summary.headline) {
@@ -1220,6 +1222,10 @@ function renderTable(block) {
 // A one-line, human summary for the chat - the raw arguments belong in the trace.
 function toolLine(tool, args, summary) {
   const s = summary || {};
+  // Adherence always answers with a real sentence, never a bare "done".
+  if (tool === "adherence") {
+    return s.headline || s.sentence || "Adherence measured.";
+  }
   if (tool === "hiring_plan") {
     const head = `Hiring plan: ${s.months || "?"} months at ${s.attritionPct}% attrition, ${s.totalHires} hires`;
     const fill = s.fill?.recommendation;
