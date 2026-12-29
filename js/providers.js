@@ -37,8 +37,13 @@ async function getJson(url, headers = {}) {
 
 export const GEMINI_DEFAULT_MODEL = "gemini-flash-latest";
 
+// The key travels in a header, never in the URL: a URL ends up in the browser's
+// history, in a proxy log, and in a Referer header. The header goes to Google and
+// nowhere else.
+const geminiHeaders = (key) => ({ "x-goog-api-key": key });
+
 async function geminiModels(key) {
-  const data = await getJson(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+  const data = await getJson("https://generativelanguage.googleapis.com/v1beta/models", geminiHeaders(key));
   return (data.models || [])
     .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
     .map((m) => String(m.name).replace(/^models\//, ""));
@@ -54,18 +59,17 @@ async function geminiCall({ key, model, system, messages }) {
     contents,
     generationConfig: { temperature: 0.2, maxOutputTokens: 3000, responseMimeType: "application/json" },
   };
-  const url = (m) =>
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`;
+  const url = (m) => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
   let data;
   try {
-    data = await postJson(url(model || GEMINI_DEFAULT_MODEL), body);
+    data = await postJson(url(model || GEMINI_DEFAULT_MODEL), body, geminiHeaders(key));
   } catch (err) {
     if (err.status !== 404 && err.status !== 400) throw err;
     // Model name may have moved on. Discover one that works.
     const list = await geminiModels(key);
     const pick = list.find((m) => /flash/i.test(m) && !/vision|thinking/.test(m)) || list[0];
     if (!pick) throw err;
-    data = await postJson(url(pick), body);
+    data = await postJson(url(pick), body, geminiHeaders(key));
   }
   const parts = data?.candidates?.[0]?.content?.parts || [];
   const text = parts.map((p) => p.text || "").join("");

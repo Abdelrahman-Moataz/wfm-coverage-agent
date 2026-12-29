@@ -424,3 +424,11 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
    table. The long explanation stays under the table. */
 .period-headline { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 4px 0 10px; }
 @media (max-width: 720px) { .period-headline { font-size: 17px; } }
+
+/* The key: one action, one link, one line about where it goes. */
+.key-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.key-cta .hint { flex-basis: 100%; margin: 0; }
+.key-link { color: var(--accent); font-size: 12px; text-decoration: underline; }
+.key-state { font-size: 12px; color: #6b7280; margin: -2px 0 8px; }
+.key-state.is-saved { color: var(--accent); font-weight: 600; }
+.key-saved-line { font-size: 12px; color: var(--accent); margin: 6px 0 0; font-weight: 600; }

@@ -38,13 +38,14 @@
         </div>
 
         <div class="settings" id="settings" hidden>
+          <label class="field" id="key-field">
+            <span>Model key <a class="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></span>
+            <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste it here" />
+          </label>
+          <p class="key-state" id="key-state">Stored in this browser only. It is sent to the model provider and nowhere else.</p>
           <label class="field">
             <span>Model provider</span>
             <select id="provider"></select>
-          </label>
-          <label class="field" id="key-field">
-            <span>API key</span>
-            <input id="api-key" type="password" autocomplete="off" placeholder="paste a free key" />
           </label>
           <label class="field">
             <span>Model <em>optional</em></span>

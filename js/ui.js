@@ -13,6 +13,7 @@ const els = {
   key: $("api-key"),
   model: $("model"),
   keyField: $("key-field"),
+  keyState: $("key-state"),
   hint: $("provider-hint"),
   settings: $("settings"),
   settingsToggle: $("settings-toggle"),
@@ -87,6 +88,43 @@ for (const [id, p] of Object.entries(PROVIDERS)) {
 }
 els.provider.value = localStorage.getItem("wfm.provider") || "gemini";
 
+// The key lives in this browser's localStorage and nowhere else. This line is
+// the only place the page says what happens to it.
+const KEY_LINE = "Stored in this browser only. It is sent to the model provider and nowhere else.";
+const KEY_SAVED = "Saved on this device. It is sent to the model provider and nowhere else.";
+
+function showKeyState() {
+  const has = !!(els.key && els.key.value.trim());
+  if (els.keyState) {
+    els.keyState.textContent = has ? KEY_SAVED : KEY_LINE;
+    els.keyState.classList.toggle("is-saved", has);
+  }
+  // The opening note's one action disappears once the key is in.
+  const cta = document.getElementById("key-cta");
+  const saved = document.getElementById("key-saved");
+  if (cta) cta.hidden = has;
+  if (saved) saved.hidden = !has;
+}
+
+// The first thing he sees. When there is no key it offers exactly one action:
+// open Settings at the key field, with the free-key link beside it and one line
+// saying where the key goes.
+function openingNote() {
+  const el = document.createElement("div");
+  el.className = "msg msg-note opening-note";
+  el.innerHTML = `<p>Attach a forecast or plan file (Excel or CSV), or press <strong>Sample day</strong>. Ask for a coverage plan, a capacity plan, or any question about the numbers.</p>
+    <div class="key-cta" id="key-cta">
+      <button class="btn btn-primary btn-sm" type="button" id="add-key">Add a free model key</button>
+      <a class="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
+      <p class="hint dim">Stored in this browser only. It is never sent anywhere but the model provider.</p>
+    </div>
+    <p class="key-saved-line" id="key-saved" hidden>Model key saved on this device.</p>`;
+  els.messages.appendChild(el);
+  const btn = el.querySelector("#add-key");
+  if (btn) btn.addEventListener("click", openKeySettings);
+  showKeyState();
+}
+
 function syncProvider() {
   const id = els.provider.value;
   const p = PROVIDERS[id];
@@ -96,11 +134,27 @@ function syncProvider() {
   els.model.placeholder = p.defaultModel || "not used";
   els.model.value = localStorage.getItem(`wfm.model.${id}`) || "";
   localStorage.setItem("wfm.provider", id);
+  showKeyState();
 }
 els.provider.addEventListener("change", syncProvider);
-els.key.addEventListener("input", () => localStorage.setItem(`wfm.key.${els.provider.value}`, els.key.value.trim()));
+els.key.addEventListener("input", () => {
+  localStorage.setItem(`wfm.key.${els.provider.value}`, els.key.value.trim());
+  showKeyState();
+});
 els.model.addEventListener("input", () => localStorage.setItem(`wfm.model.${els.provider.value}`, els.model.value.trim()));
 syncProvider();
+
+// One step to the key: open Settings, put the cursor in the field.
+export function openKeySettings() {
+  els.settings.hidden = false;
+  els.settingsToggle.setAttribute("aria-expanded", "true");
+  if (els.provider.value !== "gemini" && PROVIDERS[els.provider.value].needsKey === false) {
+    els.provider.value = "gemini";
+    syncProvider();
+  }
+  els.key.focus();
+  els.key.scrollIntoView({ block: "center" });
+}
 
 els.settingsToggle.addEventListener("click", () => {
   const open = els.settings.hidden;
@@ -1269,7 +1323,4 @@ window.__wfm = {
 };
 
 syncRole();
-addMessage(
-  "note",
-  "Attach a forecast or plan file (Excel or CSV), or press Sample day. Ask for a coverage plan, a capacity plan, or any question about the numbers.",
-);
+openingNote();
