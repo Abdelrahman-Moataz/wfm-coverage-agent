@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { requireFixture } from "./fixtures.mjs";
 import { createRequire } from "node:module";
 import { parseWorkbook, detectColumns, forecastFromSheet, tableQuery, tableStats, capacityPlan } from "../js/files.js";
 import { normalizeForecast, computeRequirements, DEFAULT_PARAMS } from "../js/engine.js";
@@ -8,7 +9,7 @@ const require = createRequire(import.meta.url);
 globalThis.XLSX = require("../vendor/xlsx.full.min.js");
 
 // --- intraday forecast workbook
-const dayBuf = fs.readFileSync("/tmp/forecast-day.xlsx");
+const dayBuf = requireFixture("forecast-day.xlsx");
 const day = parseWorkbook(dayBuf, "forecast-day.xlsx");
 assert.equal(day.sheets.length, 1);
 const sheet = day.sheets[0];
@@ -41,7 +42,7 @@ const req = computeRequirements(forecast, { ...DEFAULT_PARAMS });
 assert.equal(req.summary.peakRequired, 42, `peak ${req.summary.peakRequired}`);
 
 // --- weekly capacity workbook
-const weekBuf = fs.readFileSync("/tmp/weekly-capacity.xlsx");
+const weekBuf = requireFixture("weekly-capacity.xlsx");
 const week = parseWorkbook(weekBuf, "weekly-capacity.xlsx");
 const ws = week.sheets[0];
 assert.equal(ws.rowCount, 7);
@@ -81,7 +82,7 @@ assert.equal(csvInput.days[0].intervalMin, 30);
 
 // --- a week of intervals becomes seven days
 {
-  const weekFile = parseWorkbook(fs.readFileSync("/tmp/week-intervals.xlsx"), "week-intervals.xlsx");
+  const weekFile = parseWorkbook(requireFixture("week-intervals.xlsx"), "week-intervals.xlsx");
   const multi = forecastFromSheet(weekFile.sheets[0]);
   assert.equal(multi.days.length, 7, `days ${multi.days.length}`);
   assert.equal(multi.days[0].label, "2026-12-28");

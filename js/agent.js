@@ -27,7 +27,9 @@ import {
   capacityPlan,
   composeCapacityReport,
   cellText,
+  minutesOf,
 } from "./files.js";
+import { forecastAccuracy, accuracyLines } from "./forecast-accuracy.js";
 import { askModel, PROVIDERS } from "./providers.js";
 
 // ------------------------------------------------------------------ state
@@ -899,6 +901,65 @@ export const TOOLS = [
         }
       }
 
+      // Backtest: fit on all but the last few days, predict them, and score the
+      // forecast against what actually happened - the COPC way, difference as a
+      // percentage of the forecast, no target unless he supplies one.
+      const fitSeries = (rows) => {
+        const n2 = rows.length;
+        const xs2 = rows.map((_, i) => i);
+        const ys2 = rows.map((d) => d.volume);
+        const mx2 = xs2.reduce((s2, v) => s2 + v, 0) / n2;
+        const my2 = ys2.reduce((s2, v) => s2 + v, 0) / n2;
+        const cov2 = xs2.reduce((s2, x, i) => s2 + (x - mx2) * (ys2[i] - my2), 0);
+        const varx2 = xs2.reduce((s2, x) => s2 + (x - mx2) ** 2, 0);
+        const slope2 = varx2 ? cov2 / varx2 : 0;
+        const intercept2 = my2 - slope2 * mx2;
+        const dow2 = new Map();
+        rows.forEach((d, i) => {
+          const trend2 = intercept2 + slope2 * i;
+          const key = d.date.getUTCDay();
+          if (!dow2.has(key)) dow2.set(key, []);
+          if (trend2 > 0) dow2.get(key).push(d.volume / trend2);
+        });
+        const factors2 = {};
+        for (let k = 0; k < 7; k++) {
+          const vals = dow2.get(k) || [];
+          factors2[k] = vals.length ? vals.reduce((s2, v) => s2 + v, 0) / vals.length : 1;
+        }
+        return { slope: slope2, intercept: intercept2, factors: factors2, n: n2 };
+      };
+      const projectFrom = (rows, model, horizon) => {
+        const last2 = rows[rows.length - 1].date;
+        const out = [];
+        for (let h = 1; h <= horizon; h++) {
+          const d = new Date(last2.getTime() + h * 86400000);
+          const trend2 = Math.max(0, model.intercept + model.slope * (model.n - 1 + h));
+          out.push({ date: d.toISOString().slice(0, 10), volume: Math.round(trend2 * (model.factors[d.getUTCDay()] || 1)) });
+        }
+        return out;
+      };
+
+      let accuracy = null;
+      let accuracyNote = null;
+      // A backtest on three days of a five-day file says nothing: only score when
+      // there is enough history for the fit to mean something.
+      const backtestDays = n >= 10 ? 3 : 0;
+      if (!backtestDays) accuracyNote = `not enough history to backtest: ${n} day(s) in the file, at least 10 needed`;
+      if (backtestDays > 0) {
+        const train = series.slice(0, n - backtestDays);
+        const model = fitSeries(train);
+        const projected = projectFrom(train, model, backtestDays);
+        const pairs = projected.map((p, i) => {
+          const actual = series[n - backtestDays + i];
+          return {
+            forecast: { date: actual.label, volume: p.volume },
+            actual: { date: actual.label, volume: actual.volume },
+          };
+        });
+        accuracy = forecastAccuracy(pairs, { tolerancePct: Number(a.tolerancePct) || 5 });
+        state.forecastAccuracy = accuracy;
+      }
+
       const result = {
         historyDays: n,
         slopePerDay: round(slope, 1),
@@ -907,6 +968,9 @@ export const TOOLS = [
         projection,
         loadedDays: loaded,
         loadedIntervals: slots.length,
+        accuracy,
+        accuracyLines: accuracyLines(accuracy),
+        accuracyNote,
       };
       state.forecastProjection = result;
       return {

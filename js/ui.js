@@ -433,6 +433,18 @@ function renderForecastProjection(s) {
   els.forecastCard.hidden = !f;
   if (!f) return;
   els.forecastMeta.textContent = `${f.historyDays} days of history · trend ${f.trend} (${f.slopePerDay}/day)${f.loadedDays ? ` · ${f.loadedDays} projected days loaded` : ""}`;
+  // Forecast accuracy, the COPC way: difference as a share of the forecast, no
+  // verdict unless he supplies a target. Unavailable is said plainly, never 0%.
+  const acc = f.accuracy;
+  const accBlock = acc
+    ? `<div class="accuracy">
+        <h4 class="fill-head">Forecast accuracy</h4>
+        <ul class="accuracy-lines">${(f.accuracyLines || []).map((line) => `<li>${line}</li>`).join("")}</ul>
+        <p class="hint dim">Measured by backtest: the model is fitted on the history minus the last ${acc.days?.length || 0} day(s), then scored against what actually happened. Tolerance ${acc.tolerancePct}% of the forecast. No target is set here - that is the operation's call.</p>
+      </div>`
+    : f.accuracyNote
+      ? `<p class="hint dim">Forecast accuracy: unavailable - ${f.accuracyNote}.</p>`
+      : "";
   els.forecastBody.innerHTML = `
     <table>
       <thead><tr><th>Day</th><th class="num">Trend volume</th><th class="num">Weekday factor</th><th class="num">Forecast volume</th></tr></thead>
@@ -443,7 +455,8 @@ function renderForecastProjection(s) {
           .join("")}
       </tbody>
     </table>
-    <p class="hint dim">Trend fitted by least squares on daily volume; the weekday factor is the average of actual over trend for that weekday.${f.loadedIntervals ? ` Intraday shape from ${f.loadedIntervals} intervals.` : ""}</p>`;
+    <p class="hint dim">Trend fitted by least squares on daily volume; the weekday factor is the average of actual over trend for that weekday.${f.loadedIntervals ? ` Intraday shape from ${f.loadedIntervals} intervals.` : ""}</p>
+    ${accBlock}`;
 }
 
 // A team lead's workbook: what was read, and who is on the roster. Generic labels

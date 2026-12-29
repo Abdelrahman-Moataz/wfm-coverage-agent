@@ -160,7 +160,7 @@ export function cellText(v) {
   return String(v);
 }
 
-function minutesOf(v) {
+export function minutesOf(v) {
   if (isDate(v)) return v.getHours() * 60 + v.getMinutes();
   if (typeof v === "number") {
     if (v >= 0 && v < 1) return Math.round(v * 1440);

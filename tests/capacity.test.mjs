@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import fs from "node:fs";
+import { requireFixture } from "./fixtures.mjs";
 
 const require = createRequire(import.meta.url);
 globalThis.XLSX = require("../vendor/xlsx.full.min.js");
@@ -9,7 +10,7 @@ const { parseWorkbook, capacityPlan } = await import("../js/files.js");
 const { normalizeForecast, computeRequirements, applyShrinkage, buildPlan, evaluatePlan, sampleForecast, DEFAULT_PARAMS, fmtTime } = await import("../js/engine.js");
 
 // ---------------------------------------------------------------- capacity plan
-const wb = parseWorkbook(fs.readFileSync("/downloads/weekly-capacity.xlsx"), "weekly-capacity.xlsx");
+const wb = parseWorkbook(requireFixture("weekly-capacity.xlsx"), "weekly-capacity.xlsx");
 const sheet = wb.sheets[0];
 const noAbsence = capacityPlan(sheet, { shrinkagePct: 30, absencePct: 0 });
 const withAbsence = capacityPlan(sheet, { shrinkagePct: 30, absencePct: 5 });

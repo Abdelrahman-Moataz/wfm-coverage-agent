@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { requireFixture } from "./fixtures.mjs";
 import { createRequire } from "node:module";
 import { createState, runAgent, runTool } from "../js/agent.js";
 import { parseWorkbook } from "../js/files.js";
@@ -21,7 +22,7 @@ globalThis.XLSX = require("../vendor/xlsx.full.min.js");
 }
 
 {
-  const day = parseWorkbook(fs.readFileSync("/tmp/forecast-day.xlsx"), "forecast-day.xlsx");
+  const day = parseWorkbook(requireFixture("forecast-day.xlsx"), "forecast-day.xlsx");
   const state = createState({});
   state.files.push(day);
   const loaded = runTool(state, "load_forecast_from_file", {});
@@ -39,7 +40,7 @@ globalThis.XLSX = require("../vendor/xlsx.full.min.js");
   const report = runTool(state, "write_report", {});
   assert.ok(report.summary.characters > 400);
 
-  const week = parseWorkbook(fs.readFileSync("/tmp/weekly-capacity.xlsx"), "weekly-capacity.xlsx");
+  const week = parseWorkbook(requireFixture("weekly-capacity.xlsx"), "weekly-capacity.xlsx");
   state.files.push(week);
   const cap = runTool(state, "capacity_plan", { file: "weekly" });
   assert.equal(cap.summary.dayCount, 7);
