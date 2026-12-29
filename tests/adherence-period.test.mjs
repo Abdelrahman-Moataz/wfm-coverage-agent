@@ -115,4 +115,25 @@ console.log("adherence-period.test.mjs ok");
   assert.equal(state.adherence.period, "week");
   assert.equal(state.adherence.periodResult.days.length, 7);
   console.log("chat command:", out.reply.slice(0, 110));
+
+  // The forms he actually types, by voice and in Arabic, in any order.
+  for (const [message, period] of [
+    ["Adheres for the week", "week"],
+    ["adherence for the month", "month"],
+    ["weekly adherence please", "week"],
+    ["show adherence", "day"],
+    ["الالتزام الأسبوع", "week"],
+    ["الادهرنس الشهر ده", "month"],
+  ]) {
+    assert.equal(adherenceQuestion(message).period, period, message);
+  }
+
+  // Nothing understood and nothing to plan from: the reply says what it can do
+  // and lists the commands, rather than reading like a failure about a key.
+  const bare = createState({ params: DEFAULT_PARAMS });
+  const bareOut = await runAgent(bare, { provider: "local", userMessage: "please make it better", onStep: () => {} });
+  assert.match(bareOut.reply, /commands/i, bareOut.reply);
+  assert.match(bareOut.reply, /adherence for the week/, "the fallback must list the commands it understands");
+  assert.ok(!/No \w+ key in this browser/.test(bareOut.reply), "the fallback must not read like a missing-key error");
+  console.log("fallback:", bareOut.reply.slice(0, 120));
 }

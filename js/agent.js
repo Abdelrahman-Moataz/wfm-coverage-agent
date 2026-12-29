@@ -1406,10 +1406,14 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
 // message is not about adherence at all, so the planner carries on as before.
 export function adherenceQuestion(message) {
   const text = String(message || "").toLowerCase();
-  if (!/adheren|adher|التزام|الالتزام/.test(text)) return null;
+  // Any form of the word: adherence, adheres, adhere, adhered, adherence%. He
+  // types by voice and in Arabic, so the Arabic forms count too.
+  if (!/(^|[^a-z])adher|التزام|الالتزام|التزامات|ادهرنس|أدهرنس|ادرنس/.test(text)) return null;
+  // The period is its own word anywhere in the message: "for the week", "weekly
+  // adherence", "الشهر ده". No period word means the day.
   let period = "day";
-  if (/month|شهر|30 day/.test(text)) period = "month";
-  else if (/week|أسبوع|اسبوع|7 day|seven day/.test(text)) period = "week";
+  if (/month|monthly|شهر|30 day/.test(text)) period = "month";
+  else if (/week|weekly|أسبوع|اسبوع|الأسبوع|الاسبوع|7 day|seven day/.test(text)) period = "week";
   return {
     period,
     thought:
@@ -1541,9 +1545,18 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
     reply =
       `Rule-based planner (no model key): ${cap.dayCount} day(s), ${cap.totalWorkloadHours}h of work, ${cap.totalPaidHours}h paid, ` +
       `peak ${cap.peakFte} FTE. The capacity table is in the workspace panel.`;
+  } else if (!state.files.length && !state.forecast && !state.team) {
+    // Nothing to plan from and nothing understood: say what I can do, plainly,
+    // instead of reading like a failure about a missing key.
+    reply =
+      "I work from a short list of commands rather than free text until a model key is set, so here is what I can do. " +
+      "Attach a forecast or a plan file, or press Sample day, then try one of these: " +
+      "adherence for the week, adherence for the month, coverage plan, capacity plan, what's in the file, what if AHT +10%, " +
+      "what if SL 90%, gap if 40 agents, hiring plan, who is on at 15:00, team by site, missing shifts, evening patterns on, " +
+      "forecast next week, reference, learning, sample day. Nothing broke - that phrase just is not one of them.";
   } else {
     reply =
-      "I could not read anything to plan from yet. Attach a file with a time and a volume column, or load the sample day, then ask again.";
+      "I could not read anything to plan from yet. Attach a file with a time and a volume column, or press Sample day, then ask again.";
   }
   emit({ type: "answer", message: reply });
   return { reply, steps: index };

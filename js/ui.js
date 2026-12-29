@@ -233,7 +233,8 @@ async function send(text) {
     provider = "local";
     addMessage(
       "note",
-      `No ${label} key in this browser yet, so the rule-based planner answers. Open Settings and paste a free key (Gemini: aistudio.google.com/apikey, Groq: console.groq.com/keys) for the full agent.`,
+      `Rule-based planner: I answer the commands I know, in English or Arabic (for example "adherence for the week"). ` +
+        `Add a free ${label} key in Settings (Gemini: aistudio.google.com/apikey, Groq: console.groq.com/keys) to ask in your own words.`,
     );
   }
 
