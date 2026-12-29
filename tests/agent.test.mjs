@@ -104,13 +104,13 @@ console.log("agent tests passed");
 // --- roles
 {
   const state = createState({ forecastInput: sampleForecast(30) });
-  assert.equal(state.role, "planner");
+  assert.equal(state.role, "analyst");
   const r = runTool(state, "set_role", { role: "tutor" });
   assert.equal(state.role, "tutor");
   assert.equal(r.summary.label, "Tutor");
   assert.ok(r.summary.brief.length > 20);
   assert.throws(() => runTool(state, "set_role", { role: "wizard" }), /unknown role/);
-  for (const role of ["capacity_planner", "scheduler", "forecaster", "intraday_analyst", "analyst"]) {
+  for (const role of ["capacity_planner", "scheduler", "analyst"]) {
     assert.equal(runTool(state, "set_role", { role }).summary.role, role);
   }
   console.log("roles ok");

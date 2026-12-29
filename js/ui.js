@@ -100,9 +100,9 @@ function readParams() {
 // ------------------------------------------------------------------- chat
 
 function syncRole() {
-  const role = ROLES[state.role || "planner"];
+  const role = ROLES[state.role || "analyst"];
   els.roleChip.textContent = role.label;
-  els.roleChip.dataset.role = state.role || "planner";
+  els.roleChip.dataset.role = state.role || "analyst";
 }
 
 function setStatus(text, kind = "") {

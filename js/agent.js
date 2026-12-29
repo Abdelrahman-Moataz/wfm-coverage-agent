@@ -48,7 +48,7 @@ export function createState({ forecastInput = null, params = {}, files = [] } = 
     shiftPatterns: null,
     operatingHours: null,
     patternsAsked: false,
-    role: "planner",
+    role: "analyst",
   };
   if (forecastInput) addDay(state, normalizeForecast(forecastInput));
   return state;
@@ -162,35 +162,20 @@ function ensureEvaluation(state) {
 // The agent takes the role the moment calls for, not a fixed persona. Each
 // brief changes what it reaches for and what it hands back.
 export const ROLES = {
-  planner: {
-    label: "WFM planner",
+  analyst: {
+    label: "WFM analyst",
     brief:
-      "You plan coverage. Default to a day: forecast, Erlang C requirement, shrinkage and absence, a shift plan, and the interval view.",
+      "You are the WFM analyst. You plan coverage for a day, judge the forecast, read the numbers in his file, and say what they imply: Erlang C requirement, shrinkage and absence, coverage against commitment, and where the risk is. Default to a day unless he says otherwise.",
+  },
+  scheduler: {
+    label: "Scheduling",
+    brief:
+      "You build the roster. Shift patterns, start times, breaks, coverage per interval and the gaps. Ask for the LOB's patterns before you build, and report hours, headcount and where the plan is short.",
   },
   capacity_planner: {
     label: "Capacity planner",
     brief:
       "You plan capacity over a horizon (a week, a month, a quarter). Work from the file's own volumes: workload hours, paid hours, FTE per day and the peak, and say what headcount or hiring that implies. Do not schedule shifts unless asked.",
-  },
-  scheduler: {
-    label: "Scheduler",
-    brief:
-      "You build the roster. Shift patterns, start times, breaks, coverage per interval and the gaps. Ask for the LOB's patterns before you build, and report hours, headcount and where the plan is short.",
-  },
-  forecaster: {
-    label: "Forecaster",
-    brief:
-      "You judge the forecast, not the schedule. Check volume and AHT by interval, flag spikes, gaps, weekday effects and anything that looks like a data error, and say what the forecast implies for staffing.",
-  },
-  intraday_analyst: {
-    label: "Intraday analyst",
-    brief:
-      "You read the day as it runs. Where coverage is short or long right now, what to do about it (move a break, offer VTO, call someone in), and which intervals matter most.",
-  },
-  analyst: {
-    label: "Data analyst",
-    brief:
-      "You answer questions from the file's numbers. Use table_stats and table_query, show the figures you used, and never answer a data question from memory.",
   },
   tutor: {
     label: "Tutor",
@@ -636,7 +621,7 @@ export function runTool(state, name, args = {}) {
 // --------------------------------------------------------------- prompting
 
 const SYSTEM = (state) => `You are a workforce management (WFM) analyst and planning agent inside a web app used by a contact-centre planner.
-Right now your role is **${ROLES[state?.role || "planner"].label}**: ${ROLES[state?.role || "planner"].brief}
+Right now your role is **${ROLES[state?.role || "analyst"].label}**: ${ROLES[state?.role || "analyst"].brief}
 If the request changes what it needs from you (a capacity plan instead of a coverage plan, a forecast review, an intraday question, a data question, an exercise), call set_role first and then work in that role.
 You chat with him and you do real work with tools: read his spreadsheets, compute Erlang C requirements, apply shrinkage, build shift plans, build capacity plans, and query the numbers.
 
@@ -659,7 +644,7 @@ How you work:
 - Use at most 12 tool calls. Do not repeat a call with identical arguments.`;
 
 function stateBrief(state) {
-  const bits = [`Role: ${ROLES[state.role || "planner"].label}.`];
+  const bits = [`Role: ${ROLES[state.role || "analyst"].label}.`];
   if (state.forecast) {
     const f = state.forecast;
     bits.push(`Loaded forecast: ${f.date || "day"}, ${f.summary.openClose}, ${f.intervalMin}-min intervals, volume ${f.summary.totalVolume}, AHT ${f.summary.avgAhtSec}s.`);
