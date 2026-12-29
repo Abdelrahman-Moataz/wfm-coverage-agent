@@ -387,3 +387,8 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
 .learn-kpi { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; background: #f8fafc; }
 .learn-kpi span { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
 .learn-kpi strong { font-size: 20px; }
+
+/* action-plan variance grid */
+.factor-input { width: 64px; padding: 4px 6px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12.5px; text-align: right; }
+#variance-card .iv-legend { display: flex; gap: 14px; align-items: center; font-size: 12px; color: #4b5563; margin-bottom: 8px; }
+#variance-card .iv-grid tr.total th, #variance-card .iv-grid tr.total td { border-top: 2px solid #e5e7eb; font-weight: 600; }

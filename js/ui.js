@@ -1,6 +1,6 @@
 import { PROVIDERS } from "./providers.js";
 import { createState, runAgent, runTool, addDay, ROLES } from "./agent.js";
-import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid, combinedShrinkage } from "./engine.js";
+import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid, combinedShrinkage, varianceGrid } from "./engine.js";
 import { parseWorkbook } from "./files.js";
 import { referenceHtml, filterReference } from "./reference.js";
 import { buildFormulaWorkbook } from "./workbook.js";
@@ -21,6 +21,10 @@ const els = {
   file: $("file"),
   files: $("files"),
   chips: $("chips"),
+  varianceCard: $("variance-card"),
+  varianceGrid: $("variance-grid"),
+  varianceLegend: $("variance-legend"),
+  varianceFactor: $("variance-factor"),
   teamCard: $("team-card"),
   teamBody: $("team-body"),
   teamMeta: $("team-meta"),
@@ -471,6 +475,51 @@ function renderTeam(team) {
     <p class="hint dim">${s.agents > 25 ? `Showing the first 25 of ${s.agents}. ` : ""}Heads are counted minute by minute, with the 1-hour break inside a 9-hour shift split 15 + 15 + 30 and left out while it runs. The file stays in this browser: nothing is uploaded.</p>`;
 }
 
+// His action plan, in his layout: the variance against the commitment grossed up
+// by the shrinkage factor, intervals down, days across.
+function renderVariance(s) {
+  if (!els.varianceCard || !s.days?.length) return;
+  const pct = Number(els.varianceFactor?.value) || 110;
+  const grid = varianceGrid(s.days, { intervalMin: 30, factor: pct / 100 });
+  els.varianceCard.hidden = false;
+  els.varianceLegend.innerHTML = `
+    <span class="key"><i class="sw sw-over"></i>above the grossed-up commitment</span>
+    <span class="key"><i class="sw sw-under"></i>short of it</span>
+    <span class="muted">factor ${pct}% · ${grid.columns.length} day${grid.columns.length === 1 ? "" : "s"}</span>`;
+  const head = grid.columns
+    .map((c) => `<th class="iv-day">${escapeHtml(String(c.label).slice(0, 14))}</th>`)
+    .join("");
+  const body = grid.slots
+    .map((slot) => {
+      const cells = grid.columns
+        .map((c) => {
+          const cell = c.cells[slot];
+          if (!cell) return `<td class="iv-empty">·</td>`;
+          const v = cell.variance;
+          const cls = v >= 0 ? "iv-over" : "iv-under";
+          const tip = `${fmtTime(slot)} — heads ${cell.heads} · commitment ${cell.commitment} · grossed up ${cell.grossed} · variance ${v >= 0 ? "+" : ""}${v}`;
+          return `<td class="${cls}" title="${escapeHtml(tip)}">${v > 0 ? "+" : ""}${Math.round(v)}</td>`;
+        })
+        .join("");
+      return `<tr><th class="iv-time">${fmtTime(slot)}</th>${cells}</tr>`;
+    })
+    .join("");
+  const totals = grid.columns
+    .map((c) => `<td class="num ${c.summary.varianceHours < 0 ? "bad" : "good"}">${c.summary.varianceHours >= 0 ? "+" : ""}${c.summary.varianceHours}h</td>`)
+    .join("");
+  const shorts = grid.columns.map((c) => `<td class="num">${c.summary.short}</td>`).join("");
+  els.varianceGrid.innerHTML = `
+    <div class="iv-scroll">
+      <table class="iv-grid">
+        <thead><tr><th class="iv-time">Interval</th>${head}</tr></thead>
+        <tbody>${body}
+          <tr class="total"><th class="iv-time">Variance hours</th>${totals}</tr>
+          <tr class="total"><th class="iv-time">Intervals short</th>${shorts}</tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
 function renderHiring(s) {
   const h = s.hiringPlan;
   els.hiringCard.hidden = !h;
@@ -580,6 +629,7 @@ function renderSchedule(s) {
   els.chart.innerHTML = chartSvg(s);
 
   renderIntervalView(s);
+  renderVariance(s);
 
   els.tableCard.hidden = false;
   const pat = s.shiftPatterns
@@ -982,6 +1032,7 @@ els.exportXlsx?.addEventListener("click", () => {
 });
 
 els.exportPdf?.addEventListener("click", () => window.print());
+els.varianceFactor?.addEventListener("input", () => renderVariance(state));
 
 // The reference shelf: rendered once, filtered as he types.
 function paintReference(query = "") {

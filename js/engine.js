@@ -856,6 +856,49 @@ export function shortfallPlan(evaluation, forecast = {}, params = {}, opts = {})
   };
 }
 
+// The action-plan view: intervals down the side for the full 24 hours, one column
+// per day, and the variance measured against the commitment grossed up by the
+// shrinkage factor the sheet uses (110% by default) - so a day that looks covered
+// against the bare commitment still shows where the cushion is not there.
+export function varianceGrid(days, opts = {}) {
+  const intervalMin = opts.intervalMin || 30;
+  const factor = Number(opts.factor) || 1.1;
+  const slots = [];
+  for (let m = 0; m < 1440; m += intervalMin) slots.push(m);
+  const columns = (days || []).map((d) => {
+    const cells = {};
+    const st = d.staffing;
+    const ev = d.evaluation;
+    if (st) {
+      st.perInterval.forEach((i, idx) => {
+        const heads = ev ? ev.perInterval[idx].staffed : 0;
+        const grossed = round(i.commitment * factor, 2);
+        cells[i.startMin] = {
+          heads,
+          commitment: i.commitment,
+          grossed,
+          variance: round(heads - grossed, 2),
+        };
+      });
+    }
+    const all = Object.values(cells);
+    const worst = all.reduce((a, b) => (b.variance < a.variance ? b : a), all[0] || { variance: 0 });
+    return {
+      label: d.label,
+      cells,
+      summary: {
+        intervals: all.length,
+        short: all.filter((c) => c.variance < 0).length,
+        over: all.filter((c) => c.variance >= 0).length,
+        varianceHours: round(all.reduce((sum, c) => sum + c.variance, 0) * (intervalMin / 60), 1),
+        worst: worst.variance,
+        peakShort: round(-Math.min(0, worst.variance), 1),
+      },
+    };
+  });
+  return { slots, intervalMin, factor, columns };
+}
+
 export function composeReport(state) {
   const { forecast, params, staffing, plan, evaluation } = state;
   if (!forecast || !evaluation) return "";

@@ -166,6 +166,20 @@
           <div id="team-body"></div>
         </div>
 
+        <div class="card" id="variance-card" hidden>
+          <div class="card-head">
+            <h2>Variance — action plan</h2>
+            <div class="chat-actions">
+              <label class="muted" for="variance-factor">commitment ×</label>
+              <input id="variance-factor" type="number" min="100" max="200" step="5" value="110" class="factor-input" />
+              <span class="muted">%</span>
+            </div>
+          </div>
+          <div class="iv-legend" id="variance-legend"></div>
+          <div id="variance-grid"></div>
+          <p class="hint dim">Intervals down the side for the full 24 hours, one column per day, and each cell is the variance against the commitment grossed up by the factor above — the same measure as "Variance With Shrinkage 110%" in his own action plan. Green is heads above, red is heads short.</p>
+        </div>
+
         <div class="card" id="report-card" hidden>
           <div class="card-head">
             <h2>Report</h2>
