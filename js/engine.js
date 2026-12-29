@@ -326,14 +326,7 @@ export function buildPlan(staffing, forecast, params) {
   // Prune shifts that no longer earn their place.
   for (let idx = shifts.length - 1; idx >= 0; idx--) {
     const s = shifts[idx];
-    const { cov } = coverageVector(
-      { spanMin: s.endMin - s.startMin, paidMin: s.paidMin, unpaidMin: s.endMin - s.startMin - s.paidMin, paidBreaks: [] },
-      s.startMin,
-      staffing,
-      forecast,
-      0,
-    );
-    // Recompute with the shift's real breaks.
+    // Coverage this shift actually contributes, with its own breaks.
     const realCov = new Array(n).fill(0);
     for (let i = 0; i < n; i++) {
       const a = openMin + i * forecast.intervalMin;
@@ -342,7 +335,6 @@ export function buildPlan(staffing, forecast, params) {
       for (const br of s.breaks) working -= Math.max(0, Math.min(b, br.start + br.durMin) - Math.max(a, br.start));
       realCov[i] = Math.max(0, working) / forecast.intervalMin;
     }
-    void cov;
     const ok = need.every((v, i) => coverage[i] - realCov[i] >= v - 0.34);
     if (ok) {
       for (let i = 0; i < n; i++) coverage[i] -= realCov[i];
@@ -434,8 +426,6 @@ export function intervalDetail(evaluation, forecast, timeStr) {
   const row = evaluation.perInterval[idx];
   const before = evaluation.perInterval[idx - 1];
   const after = evaluation.perInterval[idx + 1];
-  const shiftsHere = (plan) => plan;
-  void shiftsHere;
   return {
     time: `${fmtTime(row.startMin)}-${fmtTime(row.endMin)}`,
     volume: row.volume,
