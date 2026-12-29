@@ -26,8 +26,9 @@ export const DEFAULT_PARAMS = {
   shrinkagePct: 30,
   hourlyCost: 0,
   minAgents: 1,
-  shiftLengths: [8],
+  shiftLengths: [9],
   shiftOverheadHours: 0,
+  startTimes: null,
   startStepMin: 30,
   maxShifts: 120,
 };
@@ -204,20 +205,21 @@ export function applyShrinkage(requirements, shrinkagePct) {
 
 // ------------------------------------------------------------------ shifts
 
-// A template is the shape of one shift: paid span, unpaid break that extends
-// the span, and paid breaks inside it.
-export function shiftTemplates(lengthsHours = [8]) {
+// A template is the shape of one shift, measured as hours at work.
+// A 9-hour shift carries a 1-hour unpaid break, so it is 8 paid hours; the
+// short paid breaks sit inside that hour rather than on top of it.
+export function shiftTemplates(lengthsHours = [9]) {
   return lengthsHours.map((h) => {
-    const paidMin = Math.round(h * 60);
-    const unpaidMin = paidMin >= 360 ? 30 : 0;
-    const paidBreaks = paidMin >= 480 ? [{ durMin: 15 }, { durMin: 15 }] : paidMin >= 360 ? [{ durMin: 15 }] : [];
+    const spanMin = Math.round(h * 60);
+    const unpaidMin = spanMin >= 540 ? 60 : spanMin >= 360 ? 30 : 0;
+    const paidMin = spanMin - unpaidMin;
     return {
       id: `${h}h`,
-      label: unpaidMin ? `${h}h + ${unpaidMin}m unpaid` : `${h}h`,
+      label: unpaidMin ? `${h}h at work (${paidMin / 60}h paid)` : `${h}h`,
       paidMin,
       unpaidMin,
-      spanMin: paidMin + unpaidMin,
-      paidBreaks,
+      spanMin,
+      paidBreaks: [],
       costHours: paidMin / 60,
     };
   });
@@ -282,6 +284,12 @@ function coverageVector(tpl, startMin, staffing, forecast, rotation) {
   return { cov, breaks };
 }
 
+const range = (from, to, step) => {
+  const out = [];
+  for (let v = from; v <= to; v += step) out.push(v);
+  return out;
+};
+
 export function buildPlan(staffing, forecast, params) {
   const templates = shiftTemplates(params.shiftLengths);
   const need = staffing.perInterval.map((i) => i.grossRequired);
@@ -298,8 +306,13 @@ export function buildPlan(staffing, forecast, params) {
     if (remaining.every((r) => r < 0.34)) break;
 
     let best = null;
+    const starts = Array.isArray(params.startTimes) && params.startTimes.length
+      ? params.startTimes.filter((t) => t >= openMin && t + Math.min(...templates.map((t2) => t2.spanMin)) <= closeMin + 120)
+      : null;
     for (const tpl of templates) {
-      for (let s = openMin; s + tpl.spanMin <= closeMin; s += step) {
+      const grid = starts && starts.length ? starts : range(openMin, closeMin - tpl.spanMin, step);
+      for (const s of grid) {
+        if (s + tpl.spanMin > closeMin + 120) continue;
         const { cov, breaks } = coverageVector(tpl, s, staffing, forecast, rotation);
         let marginal = 0;
         for (let i = 0; i < n; i++) marginal += Math.min(remaining[i], cov[i]);
@@ -318,9 +331,59 @@ export function buildPlan(staffing, forecast, params) {
       paidMin: best.tpl.paidMin,
       costHours: best.tpl.costHours,
       breaks: best.breaks,
+      cov: best.cov,
     });
     for (let i = 0; i < n; i++) coverage[i] += best.cov[i];
     rotation++;
+  }
+
+  // Local search: slide each shift to the start that leaves the least surplus
+  // without opening a gap. The greedy alone leaves long shifts covering hours
+  // nobody needs.
+  const surplusOf = (cov) => {
+    let total = 0;
+    for (let i = 0; i < n; i++) total += Math.max(0, cov[i] - need[i]);
+    return total;
+  };
+  const startGrid = (tpl) =>
+    Array.isArray(params.startTimes) && params.startTimes.length
+      ? params.startTimes.filter((t) => t + tpl.spanMin <= closeMin + 120)
+      : range(openMin, closeMin - tpl.spanMin, step);
+
+  for (let pass = 0; pass < 3; pass++) {
+    let improved = false;
+    for (const sh of shifts) {
+      const tpl = templates.find((t) => t.id === sh.templateId);
+      if (!tpl || !sh.cov) continue;
+      for (let i = 0; i < n; i++) coverage[i] -= sh.cov[i];
+      const base = surplusOf(coverage);
+      let best = { start: sh.startMin, cov: sh.cov, breaks: sh.breaks, surplus: base };
+      for (const start of startGrid(tpl)) {
+        if (start === sh.startMin) continue;
+        const { cov, breaks } = coverageVector(tpl, start, staffing, forecast, 0);
+        let fits = true;
+        const trial = new Array(n);
+        for (let i = 0; i < n; i++) {
+          trial[i] = coverage[i] + cov[i];
+          if (trial[i] < need[i] - 0.34) {
+            fits = false;
+            break;
+          }
+        }
+        if (!fits) continue;
+        const surplus = surplusOf(trial);
+        if (surplus < best.surplus - 0.01) best = { start, cov, breaks, surplus };
+      }
+      for (let i = 0; i < n; i++) coverage[i] += best.cov[i];
+      if (best.start !== sh.startMin) {
+        improved = true;
+        sh.startMin = best.start;
+        sh.endMin = best.start + tpl.spanMin;
+        sh.cov = best.cov;
+        sh.breaks = best.breaks;
+      }
+    }
+    if (!improved) break;
   }
 
   // Prune shifts that no longer earn their place.
@@ -507,6 +570,15 @@ export function composeReport(state) {
   lines.push("");
   lines.push("## Shift plan");
   lines.push("");
+  const pattern = params.shiftLengths.map((h) => `${h}h`).join(" / ");
+  lines.push(
+    `Built on ${pattern} shifts at work` +
+      (Array.isArray(params.startTimes) && params.startTimes.length
+        ? `, starting only at ${params.startTimes.map(fmtTime).join(", ")}`
+        : `, starting every ${params.startStepMin} minutes`) +
+      `. A 9-hour shift is 8 paid hours after its unpaid break.`,
+  );
+  lines.push("");
   lines.push("| Shift | Agents | Paid hours each |");
   lines.push("| --- | --- | --- |");
   for (const l of plan.lines) lines.push(`| ${l.label} | ${l.count} | ${l.paidHours} |`);
@@ -532,6 +604,24 @@ export function composeReport(state) {
     lines.push("");
     for (const n of forecast.notes) lines.push(`- ${n}`);
     lines.push("");
+  }
+  // What the chosen pattern costs against a mixed one. A single long shift
+  // cannot follow a spiky day, and the plan should say so plainly.
+  if (params.shiftLengths.length === 1) {
+    const ref = buildPlan(staffing, forecast, { ...params, shiftLengths: [4, 6, 8], startTimes: null });
+    const refEv = evaluatePlan(ref, staffing, forecast, { ...params, shiftLengths: [4, 6, 8], startTimes: null });
+    const saved = m.scheduledHours - refEv.metrics.scheduledHours;
+    if (saved > m.scheduledHours * 0.05) {
+      lines.push("## What the shift length costs");
+      lines.push("");
+      lines.push(
+        `${params.shiftLengths.join("/")}h shifts cannot follow this curve: the peak needs ${Math.max(...staffing.perInterval.map((i) => i.grossRequired))} agents for a short block, ` +
+          `and every shift that covers the peak also covers the quiet hours around it. The same coverage on a mixed 4/6/8h pattern takes ` +
+          `**${refEv.metrics.scheduledHours}h paid instead of ${m.scheduledHours}h**, a saving of ${round(saved, 0)}h, with ` +
+          `${refEv.metrics.shiftCount} shifts instead of ${m.shiftCount}. If the line of business allows part-time shifts, that is where the money is.`,
+      );
+      lines.push("");
+    }
   }
   lines.push("## Assumptions");
   lines.push("");

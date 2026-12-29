@@ -40,10 +40,30 @@ export function createState({ forecastInput = null, params = {}, files = [] } = 
     capacity: null,
     capacitySource: null,
     report: "",
+    // What the user told us about this line of business. The agent asks for
+    // these before it schedules; until it has them the plan rests on defaults.
+    shiftPatterns: null,
+    operatingHours: null,
+    patternsAsked: false,
   };
 }
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// "09:00" | "9" | "9am" -> minutes from midnight
+function parseTimeLoose(v) {
+  if (v == null) return null;
+  if (typeof v === "number") return v >= 0 && v <= 24 ? Math.round(v * 60) : null;
+  const t = String(v).trim().toLowerCase();
+  const m = t.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
+  if (!m) return null;
+  let h = Number(m[1]);
+  const mm = Number(m[2] || 0);
+  if (m[3] === "pm" && h < 12) h += 12;
+  if (m[3] === "am" && h === 12) h = 0;
+  if (h > 24 || mm > 59) return null;
+  return h * 60 + mm;
+}
 
 function resolveFile(state, ref) {
   if (!state.files || !state.files.length) throw new Error("no file is attached yet");
@@ -301,6 +321,68 @@ export const TOOLS = [
     },
   },
   {
+    name: "set_shift_patterns",
+    description:
+      "Record the line of business's own shift patterns before scheduling: the shift lengths they use, and the start times they actually run. Call this as soon as the user tells you.",
+    args: {
+      shiftLengths: "hours at work per shift, e.g. [9]",
+      startTimes: 'start times they run, e.g. ["09:00","11:00","13:00"] (optional)',
+      openTime: "operating hours open, HH:MM (optional)",
+      closeTime: "operating hours close, HH:MM (optional)",
+    },
+    run(state, a) {
+      const lengths = (Array.isArray(a.shiftLengths) ? a.shiftLengths : [a.shiftLengths])
+        .map(Number)
+        .filter((n) => n >= 2 && n <= 12);
+      const starts = (Array.isArray(a.startTimes) ? a.startTimes : a.startTimes ? [a.startTimes] : [])
+        .map((t) => (typeof t === "number" ? t : parseTimeLoose(t)))
+        .filter((n) => n != null);
+      if (!lengths.length && !starts.length) throw new Error("set_shift_patterns needs shiftLengths or startTimes");
+      const open = a.openTime != null ? parseTimeLoose(a.openTime) : state.operatingHours?.openMin;
+      const close = a.closeTime != null ? parseTimeLoose(a.closeTime) : state.operatingHours?.closeMin;
+      if (open != null && close != null) state.operatingHours = { openMin: open, closeMin: close };
+
+      state.shiftPatterns = {
+        shiftLengths: lengths.length ? lengths : state.params.shiftLengths,
+        startTimes: starts,
+        source: "user",
+      };
+      state.patternsAsked = true;
+      state.params = {
+        ...state.params,
+        shiftLengths: state.shiftPatterns.shiftLengths,
+        startTimes: starts.length ? starts : null,
+      };
+      state.plan = null;
+      state.evaluation = null;
+      return {
+        summary: {
+          recorded: state.shiftPatterns,
+          operatingHours: state.operatingHours ? `${fmtTime(state.operatingHours.openMin)}-${fmtTime(state.operatingHours.closeMin)}` : null,
+          note: "The schedule will now be built on these patterns only.",
+        },
+        detail: { kind: "patterns", patterns: state.shiftPatterns, operatingHours: state.operatingHours },
+      };
+    },
+  },
+  {
+    name: "set_operating_hours",
+    description: "Record the hours the line of business is open, e.g. 08:00 to 23:00. Shifts will start inside them.",
+    args: { open: "HH:MM", close: "HH:MM" },
+    run(state, a) {
+      const open = parseTimeLoose(a.open);
+      const close = parseTimeLoose(a.close);
+      if (open == null || close == null || close <= open) throw new Error("set_operating_hours needs open and close as HH:MM");
+      state.operatingHours = { openMin: open, closeMin: close };
+      state.plan = null;
+      state.evaluation = null;
+      return {
+        summary: { operatingHours: `${fmtTime(open)}-${fmtTime(close)}`, hours: round((close - open) / 60, 1) },
+        detail: { kind: "patterns", patterns: state.shiftPatterns, operatingHours: state.operatingHours },
+      };
+    },
+  },
+  {
     name: "build_shifts",
     description: "Build a shift plan that covers the requirement. shiftLengths are paid hours per shift; startStepMin is how often a shift may start.",
     args: { shiftLengths: "[4,6,8]", startStepMin: "15, 30 or 60" },
@@ -308,14 +390,21 @@ export const TOOLS = [
       const staffing = ensureStaffing(state);
       const lengths = Array.isArray(a.shiftLengths) && a.shiftLengths.length ? a.shiftLengths.map(Number).filter((n) => n >= 2 && n <= 12) : state.params.shiftLengths;
       const step = Number(a.startStepMin) || state.params.startStepMin;
-      state.params = { ...state.params, shiftLengths: lengths.length ? lengths : [8], startStepMin: step };
+      const startTimes = Array.isArray(a.startTimes) && a.startTimes.length
+        ? a.startTimes.map((t) => (typeof t === "number" ? t : parseTimeLoose(t))).filter((n) => n != null)
+        : state.params.startTimes;
+      state.params = { ...state.params, shiftLengths: lengths.length ? lengths : [9], startStepMin: step, startTimes: startTimes || null };
       state.plan = buildPlan(staffing, state.forecast, state.params);
       state.evaluation = evaluatePlan(state.plan, staffing, state.forecast, state.params);
       return {
         summary: {
           shiftLengths: state.params.shiftLengths,
-          startStepMin: state.params.startStepMin,
+          startTimes: state.params.startTimes ? state.params.startTimes.map((t) => fmtTime(t)) : "every " + state.params.startStepMin + " min",
           shiftCount: state.plan.shifts.length,
+          patternsFromUser: !!state.shiftPatterns,
+          warning: state.shiftPatterns
+            ? undefined
+            : "The user has not given the LOB's operating hours and shift patterns yet: this plan rests on defaults. Ask before presenting it as the schedule.",
           lines: state.plan.lines,
           ...state.evaluation.metrics,
         },
@@ -393,6 +482,8 @@ How you work:
 - Capacity plan (FTE per day or week): capacity_plan, then write_report, then answer. It uses the file's own volumes.
 - Questions about the numbers ("total volume", "busiest day", "average AHT", "solve this"): table_stats or table_query, then answer with the computed result.
 - If the column mapping is genuinely ambiguous, ask one short question with "answer" instead of guessing.
+- Before you build a schedule for the first time in a conversation, ask the user two things in one short message: the operating hours of the line of business, and the shift patterns it actually runs (shift length in hours at work, and the start times). Do not invent either. When he answers, call set_shift_patterns with exactly what he said, then schedule on that.
+- If he already gave them, or says to use your judgement, do not ask again: record what you have and say which assumption you filled. A 9-hour shift is 8 paid hours with a 1-hour unpaid break; say so if it matters to the numbers.
 - Use at most 12 tool calls. Do not repeat a call with identical arguments.`;
 
 function stateBrief(state) {
@@ -411,6 +502,11 @@ function stateBrief(state) {
   const p = state.params;
   bits.push(
     `Settings: SL ${(p.targetSL * 100).toFixed(0)}% in ${p.targetAnswerSec}s, occupancy cap ${(p.maxOccupancy * 100).toFixed(0)}%, shrinkage ${p.shrinkagePct}%, shift lengths ${p.shiftLengths.join("/")}h, starts every ${p.startStepMin} min.`,
+  );
+  bits.push(
+    state.shiftPatterns
+      ? `Shift patterns from the user: ${state.shiftPatterns.shiftLengths.join("/")}h${state.shiftPatterns.startTimes?.length ? `, starts ${state.shiftPatterns.startTimes.map(fmtTime).join(", ")}` : ""}${state.operatingHours ? `, open ${fmtTime(state.operatingHours.openMin)}-${fmtTime(state.operatingHours.closeMin)}` : ""}.`
+      : "Shift patterns and operating hours: not given by the user yet.",
   );
   if (state.evaluation) bits.push(`Current plan: ${state.evaluation.metrics.shiftCount} shifts, ${state.evaluation.metrics.scheduledHours}h paid, coverage ${state.evaluation.metrics.coveragePct}%.`);
   if (state.capacity) bits.push(`Current capacity plan: peak ${state.capacity.summary.peakFte} FTE, ${state.capacity.summary.totalPaidHours}h paid.`);
@@ -563,12 +659,6 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
     }
     if (state.forecast) {
       call("evaluate_plan", {}, "Measure coverage, gaps and modelled service level.");
-      const m = state.evaluation.metrics;
-      if (m.coveragePct < 95 || m.overstaffHours > m.scheduledHours * 0.2) {
-        const better = [...new Set([...state.params.shiftLengths, 4, 6, 8])].sort((a, b) => a - b);
-        call("build_shifts", { shiftLengths: better, startStepMin: state.params.startStepMin }, `Coverage ${m.coveragePct}% with ${m.overstaffHours}h overstaffed: widen the shift mix to ${better.join("/")}h.`);
-        call("evaluate_plan", {}, "Re-measure the rebuilt plan.");
-      }
       call("write_report", {}, "Write the report.");
     } else if (state.files.length) {
       call("capacity_plan", {}, "No intraday forecast, so build a capacity plan from the file.");
@@ -584,7 +674,11 @@ function runLocalLoop(state, emit, userMessage, { resume = false } = {}) {
     reply =
       `Rule-based planner (no model key): peak requirement ${state.staffing.summary.peakGross} agents at ${state.staffing.summary.peakGrossTime} ` +
       `after ${state.staffing.summary.shrinkagePct}% shrinkage; ${m.shiftCount} shifts, ${m.scheduledHours}h paid, coverage ${m.coveragePct}%, ` +
-      `modelled service level ${(m.estDaySL * 100).toFixed(1)}%. The full plan and report are in the workspace panel.`;
+      `modelled service level ${(m.estDaySL * 100).toFixed(1)}%. ` +
+      (state.shiftPatterns
+        ? `Built on your pattern: ${state.shiftPatterns.shiftLengths.join("/")}h shifts.`
+        : `Built on the default ${state.params.shiftLengths.join("/")}h shift pattern; tell me your operating hours and the shifts your line of business runs, and I will rebuild on those.`) +
+      ` The full plan and report are in the workspace panel.`;
   } else if (cap) {
     reply =
       `Rule-based planner (no model key): ${cap.dayCount} day(s), ${cap.totalWorkloadHours}h of work, ${cap.totalPaidHours}h paid, ` +

@@ -334,11 +334,14 @@ function renderSchedule(s) {
   els.chart.innerHTML = chartSvg(s);
 
   els.tableCard.hidden = false;
-  els.tableMeta.textContent = `${m.shiftCount} shifts · ${m.scheduledHours}h paid`;
+  const pat = s.shiftPatterns
+    ? ` · ${s.shiftPatterns.shiftLengths.join("/")}h${s.shiftPatterns.startTimes?.length ? ` from ${s.shiftPatterns.startTimes.map(fmtTime).join(", ")}` : ""} (yours)`
+    : ` · ${s.params.shiftLengths.join("/")}h (default)`;
+  els.tableMeta.textContent = `${m.shiftCount} shifts · ${m.scheduledHours}h paid${pat}`;
   const totalHours = s.plan.shifts.reduce((acc, x) => acc + x.paidMin / 60, 0);
   els.shiftTable.innerHTML = `
     <table>
-      <thead><tr><th>Shift</th><th class="num">Agents</th><th class="num">Paid each</th><th class="num">Total hours</th></tr></thead>
+      <thead><tr><th>Shift</th><th class="num">Agents</th><th class="num">Paid each</th><th class="num">Total paid hours</th></tr></thead>
       <tbody>
         ${s.plan.lines
           .map(

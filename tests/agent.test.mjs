@@ -63,3 +63,30 @@ globalThis.XLSX = require("../vendor/xlsx.full.min.js");
 }
 
 console.log("agent tests passed");
+
+// --- LOB shift patterns drive the schedule
+{
+  const state = createState({ forecastInput: sampleForecast(30) });
+  const built = runTool(state, "build_shifts", {});
+  assert.equal(built.summary.patternsFromUser, false);
+  assert.ok(/rests on defaults/.test(built.summary.warning || ""), "warns when patterns are missing");
+  assert.deepEqual(state.params.shiftLengths, [9], "default is a 9-hour shift");
+
+  const rec = runTool(state, "set_shift_patterns", { shiftLengths: [9], startTimes: ["09:00", "13:00"], openTime: "08:00", closeTime: "22:00" });
+  assert.equal(rec.summary.recorded.shiftLengths[0], 9);
+  assert.deepEqual(state.params.startTimes, [540, 780]);
+  assert.equal(state.operatingHours.openMin, 480);
+
+  const plan = runTool(state, "build_shifts", {});
+  assert.equal(plan.summary.patternsFromUser, true);
+  assert.equal(plan.summary.warning, undefined);
+  const starts = new Set(state.plan.shifts.map((s) => s.startMin));
+  assert.deepEqual([...starts].sort((a, b) => a - b), [540, 780], "only the LOB's start times");
+  assert.ok(state.plan.shifts.every((s) => s.paidMin === 480), "9h shift is 8 paid hours");
+  assert.equal(state.plan.shifts[0].endMin - state.plan.shifts[0].startMin, 540);
+
+  const oh = runTool(state, "set_operating_hours", { open: "09:00", close: "23:00" });
+  assert.equal(oh.summary.hours, 14);
+  assert.throws(() => runTool(state, "set_operating_hours", { open: "22:00", close: "08:00" }), /HH:MM/);
+  console.log("shift patterns ok");
+}

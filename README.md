@@ -16,8 +16,9 @@ thing that leaves the page is the chat text, and only when you connect a model.
 - Validates the forecast: missing intervals, missing AHT, volume spikes worth questioning.
 - Erlang C requirement per interval at your service-level target, with an occupancy cap.
 - Shrinkage uplift from productive requirement to paid headcount.
-- Shift construction: mixed shift lengths, staggered starts, breaks placed in the calmest interval inside each
-  shift's break window.
+- Shift construction on the line of business's own pattern: the agent asks for the operating hours and the shift
+  lengths and start times the LOB actually runs, records them, and builds only on those. A 9-hour shift is 8 paid
+  hours after its unpaid break.
 - Evaluation: coverage, gaps, surplus, occupancy, modelled service level, paid hours, cost.
 - A written report you can download as Markdown.
 
@@ -54,7 +55,9 @@ work rather than trust it.
 | `inspect_forecast` | Forecast shape, peaks and data problems |
 | `compute_requirements` | Erlang C per interval at the run settings |
 | `set_shrinkage` | Productive requirement to paid headcount |
-| `build_shifts` | Shift plan covering the requirement |
+| `set_shift_patterns` | Records the LOB's shift lengths and start times, and the operating hours |
+| `set_operating_hours` | Records when the line of business is open |
+| `build_shifts` | Shift plan covering the requirement, on the recorded pattern |
 | `evaluate_plan` | Coverage, gaps, surplus, occupancy, service level, cost |
 | `interval_detail` | One interval, with its neighbours |
 | `write_report` | The report in the workspace panel |
