@@ -401,3 +401,11 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
 .period-switch { display: inline-flex; gap: 4px; }
 .period-switch .btn { border: 1px solid #d8dde3; border-radius: 6px; }
 .period-switch .btn.is-on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; }
+
+/* The adherence tables carry seven columns, which is more than a phone holds:
+   the card body scrolls sideways instead of clipping the last columns. */
+#adherence-body { overflow-x: auto; }
+#adherence-body table { min-width: 560px; }
+@media (max-width: 720px) {
+  #adherence-body table { min-width: 620px; }
+}
