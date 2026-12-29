@@ -49,6 +49,31 @@ Tutor for the exercise-solving case.
 It also takes his facts over its defaults: if he says the data covers a month, or that a named sheet holds the
 numbers, it works from that sheet and that grain and says what it took.
 
+## Learning from your data (no server)
+
+Three steps, all free, nothing hosted, nothing uploaded:
+
+1. **Export the training table.** The *Learning* card writes a CSV: one row per interval with the date, day of week,
+   interval time, volume, AHT, heads, shrinkage and absence. It is built from the plan loaded in the page, or from
+   the built-in synthetic sample when nothing is loaded.
+2. **Train in Colab.** `colab/train_volume_model.ipynb` takes that CSV, holds out the last 20% of days, trains a
+   16-input, 12-unit model on log volume, prints MAE, WAPE, R squared and the bias, and downloads `model.json`
+   (~5 KB). Numpy only, CPU, a few seconds. The same trainer runs from the command line:
+   `python3 scripts/train_model.py --csv training-table.csv --out model.json`.
+3. **Load the model back.** Press *Load model.json* on the card. It runs in the tab: it scores itself on the plan in
+   the page, draws actual against predicted for a day, and lists the intervals where it is furthest off.
+
+The model predicts interval volume from day of week, time of day, AHT and the two shrinkage parts. Planned heads are
+exported in the table but are not an input: in a plan they are derived from the volume, so using them would leak the
+answer and make the score look far better than it is.
+
+On the committed synthetic sample (four weeks of made-up 30-minute intervals) it scores **3.4% WAPE** on the six
+days it never trained on, MAE 4.4 calls per interval, R squared 0.993. That number describes the sample, not your
+operation: run it on your own export and read the number it gives you.
+
+Everything in `samples/` and `models/` is synthetic. Real workbooks stay on the machine they came from, and
+`.gitignore` keeps spreadsheets and exported CSVs out of the repository.
+
 ## How the agent works
 
 It is a tool loop, not a prompt. Each turn the model replies with one JSON object:

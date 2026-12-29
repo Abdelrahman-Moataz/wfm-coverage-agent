@@ -88,6 +88,7 @@
             <button class="chip" type="button" data-tool="hiring_plan" data-args='{"fte":40,"attritionPct":25,"months":6}'>Gap if 40 agents</button>
             <button class="chip" type="button" data-scroll="reference-card">Reference</button>
             <button class="chip" type="button" data-tool="forecast_forward" data-args='{"horizonDays":7}'>Forecast next week</button>
+            <button class="chip" type="button" data-scroll="learn-card">Learning</button>
             <button class="chip" type="button" id="sample-chip">Sample day</button>
           </div>
           <div class="files" id="files"></div>
@@ -177,6 +178,14 @@
           <article class="report" id="report"></article>
         </div>
 
+        <div class="card" id="learn-card">
+          <div class="card-head">
+            <h2>Learning from your data</h2>
+            <span class="muted" id="learn-meta">no server, nothing uploaded</span>
+          </div>
+          <div id="learn-body"></div>
+        </div>
+
         <div class="card" id="reference-card">
           <div class="card-head">
             <h2>Reference</h2>
@@ -209,5 +218,6 @@
     </footer>
 
     <script type="module" src="js/ui.js"></script>
+    <script type="module" src="js/learn-ui.js"></script>
   </body>
 </html>

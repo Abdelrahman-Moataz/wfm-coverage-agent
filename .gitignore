@@ -6,4 +6,5 @@ node_modules/
 *.xlsx
 *.xls
 *.csv
+!samples/synthetic-training.csv
 data/
