@@ -70,7 +70,10 @@ console.log("agent tests passed");
   const built = runTool(state, "build_shifts", {});
   assert.equal(built.summary.patternsFromUser, false);
   assert.ok(/rests on defaults/.test(built.summary.warning || ""), "warns when patterns are missing");
-  assert.deepEqual(state.params.shiftLengths, [9], "default is a 9-hour shift");
+  // 9 is the default and comes first; the set he uses is 8, 9, 10 and 11 - no 12.
+  assert.equal(state.params.shiftLengths[0], 9, "default is a 9-hour shift");
+  assert.deepEqual([...state.params.shiftLengths].sort((a, b) => a - b), [8, 9, 10, 11]);
+  assert.ok(!state.params.shiftLengths.includes(12), "there is no 12-hour shift");
 
   const rec = runTool(state, "set_shift_patterns", { shiftLengths: [9], startTimes: ["09:00", "13:00"], openTime: "08:00", closeTime: "22:00" });
   assert.equal(rec.summary.recorded.shiftLengths[0], 9);

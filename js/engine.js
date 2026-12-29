@@ -29,7 +29,7 @@ export const DEFAULT_PARAMS = {
   shrinkParts: { breaks: 10, meetings: 5, training: 3, coaching: 2 },
   hourlyCost: 0,
   minAgents: 1,
-  shiftLengths: [9],
+  shiftLengths: [9, 8, 10, 11],
   shiftOverheadHours: 0,
   startTimes: null,
   startStepMin: 30,
@@ -181,9 +181,11 @@ export function computeRequirements(forecast, params) {
 // Several shrinkage drivers compound: what is left of an hour after each of
 // them, not the sum of the percentages.
 export function combinedShrinkage(parts = {}) {
-  let keep = 1;
-  for (const v of Object.values(parts)) keep *= 1 - Math.min(95, Math.max(0, Number(v) || 0)) / 100;
-  return round((1 - keep) * 100, 2);
+  // Each part is a share of scheduled time - breaks 10%, meetings 5%, training 3%
+  // - so they add. Compounding them would understate the time off the phone.
+  let total = 0;
+  for (const v of Object.values(parts)) total += Math.min(95, Math.max(0, Number(v) || 0));
+  return round(Math.min(95, total), 2);
 }
 
 // How many hours each driver costs, measured by taking it out and re-running.
@@ -376,11 +378,9 @@ function coverageVector(tpl, startMin, staffing, forecast, rotation) {
     const b = a + step;
     const overlap = Math.max(0, Math.min(b, startMin + tpl.spanMin) - Math.max(a, startMin));
     if (!overlap) continue;
-    let working = overlap;
-    for (const br of breaks) {
-      working -= Math.max(0, Math.min(b, br.start + br.durMin) - Math.max(a, br.start));
-    }
-    cov[i] = Math.max(0, working) / step;
+    // A shift covers its whole span. The commitment already carries shrinkage,
+    // breaks included, so subtracting breaks here as well counts them twice.
+    cov[i] = overlap / step;
   }
   return { cov, breaks };
 }
@@ -400,110 +400,251 @@ export function buildPlan(staffing, forecast, params) {
   const step = params.startStepMin || forecast.intervalMin;
   const openMin = forecast.openMin;
   const closeMin = forecast.closeMin;
+  const intervalMin = forecast.intervalMin;
+
+  // A shift covers its whole span: the commitment already carries shrinkage,
+  // breaks included.
+  const covFor = (tpl, start) => {
+    const cov = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) {
+      const a = openMin + i * intervalMin;
+      const b = a + intervalMin;
+      const overlap = Math.max(0, Math.min(b, start + tpl.spanMin) - Math.max(a, start));
+      if (overlap) cov[i] = overlap / intervalMin;
+    }
+    return cov;
+  };
+  const startsFor = (tpl) =>
+    Array.isArray(params.startTimes) && params.startTimes.length
+      ? params.startTimes.filter((t) => t + tpl.spanMin <= closeMin + 120)
+      : range(openMin, closeMin - tpl.spanMin, step);
+
+  const surplusOf = (cov, base) => {
+    let total = 0;
+    for (let i = 0; i < n; i++) {
+      const over = Math.max(0, (base ? base[i] : 0) + cov[i] - need[i]);
+      total += over * over;
+    }
+    return total;
+  };
+  const fits = (cov, base) => {
+    for (let i = 0; i < n; i++) if ((base ? base[i] : 0) + cov[i] < need[i] - 0.34) return false;
+    return true;
+  };
+
+  // Place one shift at a time, always at the earliest interval that is still
+  // short, choosing the length and start that close that gap with the least
+  // surplus. This keeps the roster on the commitment's curve instead of stacking
+  // every shift over the same afternoon.
   let rotation = 0;
-
-  for (let guard = 0; guard < (params.maxShifts || 120) * 4; guard++) {
-    const remaining = need.map((v, i) => Math.max(0, v - coverage[i]));
-    if (remaining.every((r) => r < 0.34)) break;
-
-    let best = null;
-    const starts = Array.isArray(params.startTimes) && params.startTimes.length
-      ? params.startTimes.filter((t) => t >= openMin && t + Math.min(...templates.map((t2) => t2.spanMin)) <= closeMin + 120)
-      : null;
-    for (const tpl of templates) {
-      const grid = starts && starts.length ? starts : range(openMin, closeMin - tpl.spanMin, step);
-      for (const s of grid) {
-        if (s + tpl.spanMin > closeMin + 120) continue;
-        const { cov, breaks } = coverageVector(tpl, s, staffing, forecast, rotation);
-        let marginal = 0;
-        for (let i = 0; i < n; i++) marginal += Math.min(remaining[i], cov[i]);
-        if (marginal < 0.34) continue;
-        // Fixed cost per shift (admin, recruitment, handover) keeps the plan
-        // from fragmenting the day into nothing but part-time shifts.
-        const score = marginal / (tpl.costHours + (params.shiftOverheadHours ?? 1));
-        if (!best || score > best.score + 1e-9) best = { tpl, start: s, cov, breaks, marginal, score };
+  const uncoverable = [];
+  for (let guard = 0; guard < (params.maxShifts || 400) * 4; guard++) {
+    let first = -1;
+    for (let i = 0; i < n; i++) {
+      if (need[i] - coverage[i] > 0.34) {
+        first = i;
+        break;
       }
     }
-    if (!best) break;
+    if (first === -1) break;
+    const target = openMin + first * intervalMin;
+
+    let best = null;
+    for (const tpl of templates) {
+      // The latest start that still reaches this interval: as late as the
+      // deficit allows, so the hours land where the work is.
+      const starts = startsFor(tpl);
+      let chosen = null;
+      for (let k = starts.length - 1; k >= 0; k--) {
+        const s = starts[k];
+        if (s <= target && s + tpl.spanMin > target) {
+          chosen = s;
+          break;
+        }
+      }
+      if (chosen == null) continue;
+      for (const s of [chosen]) {
+        const cov = covFor(tpl, s);
+        let gained = 0;
+        for (let i = 0; i < n; i++) gained += Math.min(Math.max(0, need[i] - coverage[i]), cov[i]);
+        if (gained < 0.34) continue;
+        const surplus = surplusOf(cov, coverage);
+        const score = gained / (Math.sqrt(surplus) + 0.5 * tpl.costHours);
+        if (!best || score > best.score + 1e-9) best = { tpl, start: s, cov, score };
+      }
+    }
+    if (!best) {
+      uncoverable.push(first);
+      coverage[first] = need[first];
+      continue;
+    }
+    const breaks = placeBreaks(best.tpl, best.start, staffing, forecast, rotation);
     shifts.push({
       templateId: best.tpl.id,
       startMin: best.start,
       endMin: best.start + best.tpl.spanMin,
       paidMin: best.tpl.paidMin,
       costHours: best.tpl.costHours,
-      breaks: best.breaks,
+      breaks,
       cov: best.cov,
     });
     for (let i = 0; i < n; i++) coverage[i] += best.cov[i];
     rotation++;
   }
 
-  // Local search: slide each shift to the start that leaves the least surplus
-  // without opening a gap. The greedy alone leaves long shifts covering hours
-  // nobody needs.
-  const surplusOf = (cov) => {
-    let total = 0;
-    for (let i = 0; i < n; i++) total += Math.max(0, cov[i] - need[i]);
-    return total;
-  };
-  const startGrid = (tpl) =>
-    Array.isArray(params.startTimes) && params.startTimes.length
-      ? params.startTimes.filter((t) => t + tpl.spanMin <= closeMin + 120)
-      : range(openMin, closeMin - tpl.spanMin, step);
-
+  // Trade shifts down: if a shorter shift or a later start still holds the
+  // commitment, take it, so the day is not padded with hours nobody needs.
   for (let pass = 0; pass < 3; pass++) {
     let improved = false;
     for (const sh of shifts) {
-      const tpl = templates.find((t) => t.id === sh.templateId);
-      if (!tpl || !sh.cov) continue;
       for (let i = 0; i < n; i++) coverage[i] -= sh.cov[i];
-      const base = surplusOf(coverage);
-      let best = { start: sh.startMin, cov: sh.cov, breaks: sh.breaks, surplus: base };
-      for (const start of startGrid(tpl)) {
-        if (start === sh.startMin) continue;
-        const { cov, breaks } = coverageVector(tpl, start, staffing, forecast, 0);
-        let fits = true;
-        const trial = new Array(n);
-        for (let i = 0; i < n; i++) {
-          trial[i] = coverage[i] + cov[i];
-          if (trial[i] < need[i] - 0.34) {
-            fits = false;
-            break;
+      const current = templates.find((t) => t.id === sh.templateId) || templates[0];
+      let best = { tpl: current, start: sh.startMin, cov: sh.cov };
+      let bestSurplus = surplusOf(sh.cov, coverage);
+      for (const tpl of templates) {
+        for (const s of startsFor(tpl)) {
+          const cov = covFor(tpl, s);
+          if (!fits(cov, coverage)) continue;
+          const surplus = surplusOf(cov, coverage);
+          const shorter = tpl.costHours < best.tpl.costHours - 1e-9;
+          let maxAfter = 0;
+          let maxBefore = 0;
+          let poursIntoCovered = false;
+          for (let i = 0; i < n; i++) {
+            const overAfter = Math.max(0, coverage[i] + cov[i] - need[i]);
+            const overBefore = Math.max(0, coverage[i] + sh.cov[i] - need[i]);
+            if (overAfter > maxAfter) maxAfter = overAfter;
+            if (overBefore > maxBefore) maxBefore = overBefore;
+            // Never pour heads into an interval that is already over: that is
+            // what pushed shifts onto the opening and closing hours.
+            if (overAfter > overBefore + 0.01 && overBefore > 1) poursIntoCovered = true;
+          }
+          if (poursIntoCovered) continue;
+          if (maxAfter > maxBefore + 0.01) continue;
+          if (surplus < bestSurplus - 0.01 || (Math.abs(surplus - bestSurplus) <= 0.01 && shorter)) {
+            best = { tpl, start: s, cov };
+            bestSurplus = surplus;
           }
         }
-        if (!fits) continue;
-        const surplus = surplusOf(trial);
-        if (surplus < best.surplus - 0.01) best = { start, cov, breaks, surplus };
       }
       for (let i = 0; i < n; i++) coverage[i] += best.cov[i];
-      if (best.start !== sh.startMin) {
+      if (best.start !== sh.startMin || best.tpl.id !== sh.templateId) {
         improved = true;
+        sh.templateId = best.tpl.id;
         sh.startMin = best.start;
-        sh.endMin = best.start + tpl.spanMin;
+        sh.endMin = best.start + best.tpl.spanMin;
+        sh.paidMin = best.tpl.paidMin;
+        sh.costHours = best.tpl.costHours;
         sh.cov = best.cov;
-        sh.breaks = best.breaks;
+        sh.breaks = placeBreaks(best.tpl, best.start, staffing, forecast, 0);
       }
     }
     if (!improved) break;
   }
 
-  // Prune shifts that no longer earn their place.
+  // Remove and re-patch. Sliding shifts cannot fix an over-covered stretch, so
+  // drop the shift that helps least and, only if that opens a gap, put one shift
+  // back where the gap is. Repeat while it improves the worst over-coverage.
+  const totalsOf = (list) => {
+    const cov = new Array(n).fill(0);
+    for (const s of list) for (let i = 0; i < n; i++) cov[i] += s.cov[i];
+    return cov;
+  };
+  const paidOf = (list) => list.reduce((sum, s) => sum + s.costHours, 0);
+  const maxOverOf = (cov) => {
+    let worst = 0;
+    for (let i = 0; i < n; i++) worst = Math.max(worst, cov[i] - need[i]);
+    return worst;
+  };
+  const feasible = (cov) => {
+    for (let i = 0; i < n; i++) if (cov[i] < need[i] - 0.34) return false;
+    return true;
+  };
+  const bestShiftFor = (interval, cov) => {
+    const target = openMin + interval * intervalMin;
+    let best = null;
+    for (const tpl of templates) {
+      const starts = startsFor(tpl);
+      let chosen = null;
+      for (let k = starts.length - 1; k >= 0; k--) {
+        const s = starts[k];
+        if (s <= target && s + tpl.spanMin > target) {
+          chosen = s;
+          break;
+        }
+      }
+      if (chosen == null) continue;
+      const cand = covFor(tpl, chosen);
+      let gained = 0;
+      for (let i = 0; i < n; i++) gained += Math.min(Math.max(0, need[i] - cov[i]), cand[i]);
+      if (gained < 0.34) continue;
+      let surplus = 0;
+      for (let i = 0; i < n; i++) {
+        const over = Math.max(0, cov[i] + cand[i] - need[i]);
+        surplus += over * over;
+      }
+      const score = gained / (Math.sqrt(surplus) + 0.5 * tpl.costHours);
+      if (!best || score > best.score + 1e-9) best = { tpl, start: chosen, cov: cand, score };
+    }
+    return best;
+  };
+  const makeShift = (cand) => ({
+    templateId: cand.tpl.id,
+    startMin: cand.start,
+    endMin: cand.start + cand.tpl.spanMin,
+    paidMin: cand.tpl.paidMin,
+    costHours: cand.tpl.costHours,
+    breaks: placeBreaks(cand.tpl, cand.start, staffing, forecast, 0),
+    cov: cand.cov,
+  });
+
+  for (let pass = 0; pass < 6; pass++) {
+    let improved = false;
+    // One attempt per shift, worst-offender first.
+    const order = shifts.map((s, i) => ({ s, i })).sort((a, b) => a.s.startMin - b.s.startMin);
+    for (const { s: victim } of order) {
+      if (!shifts.includes(victim)) continue;
+      const without = shifts.filter((x) => x !== victim);
+      const cov = totalsOf(without);
+      let patch = null;
+      if (!feasible(cov)) {
+        let gap = -1;
+        for (let i = 0; i < n; i++) {
+          if (cov[i] < need[i] - 0.34) {
+            gap = i;
+            break;
+          }
+        }
+        if (gap === -1) continue;
+        const cand = bestShiftFor(gap, cov);
+        if (!cand) continue;
+        patch = makeShift(cand);
+      }
+      const candidate = patch ? [...without, patch] : without;
+      const covAfter = totalsOf(candidate);
+      if (!feasible(covAfter)) continue;
+      const before = { paid: paidOf(shifts), maxOver: maxOverOf(totalsOf(shifts)) };
+      const after = { paid: paidOf(candidate), maxOver: maxOverOf(covAfter) };
+      const better =
+        after.paid < before.paid - 1e-9 || (after.maxOver < before.maxOver - 0.01 && after.paid <= before.paid + 1e-9);
+      if (better) {
+        shifts.length = 0;
+        shifts.push(...candidate);
+        improved = true;
+      }
+    }
+    if (!improved) break;
+  }
+  // The coverage array must describe the shifts that survived.
+  for (let i = 0; i < n; i++) coverage[i] = 0;
+  for (const s of shifts) for (let i = 0; i < n; i++) coverage[i] += s.cov[i];
+
+  // Drop shifts that no longer earn their place.
   for (let idx = shifts.length - 1; idx >= 0; idx--) {
-    const s = shifts[idx];
-    // Coverage this shift actually contributes, with its own breaks.
-    const realCov = new Array(n).fill(0);
-    for (let i = 0; i < n; i++) {
-      const a = openMin + i * forecast.intervalMin;
-      const b = a + forecast.intervalMin;
-      let working = Math.max(0, Math.min(b, s.endMin) - Math.max(a, s.startMin));
-      for (const br of s.breaks) working -= Math.max(0, Math.min(b, br.start + br.durMin) - Math.max(a, br.start));
-      realCov[i] = Math.max(0, working) / forecast.intervalMin;
-    }
-    const ok = need.every((v, i) => coverage[i] - realCov[i] >= v - 0.34);
-    if (ok) {
-      for (let i = 0; i < n; i++) coverage[i] -= realCov[i];
-      shifts.splice(idx, 1);
-    }
+    const sh = shifts[idx];
+    for (let i = 0; i < n; i++) coverage[i] -= sh.cov[i];
+    if (fits(new Array(n).fill(0), coverage)) shifts.splice(idx, 1);
+    else for (let i = 0; i < n; i++) coverage[i] += sh.cov[i];
   }
 
   shifts.sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);

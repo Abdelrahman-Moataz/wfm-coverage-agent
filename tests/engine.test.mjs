@@ -67,10 +67,7 @@ for (let i = 0; i < forecast.intervals.length; i++) {
   const b = a + step;
   let sum = 0;
   for (const s of plan.shifts) {
-    let working = Math.max(0, Math.min(b, s.endMin) - Math.max(a, s.startMin));
-    for (const br of s.breaks) {
-      working -= Math.max(0, Math.min(b, br.start + br.durMin) - Math.max(a, br.start));
-    }
+    const working = Math.max(0, Math.min(b, s.endMin) - Math.max(a, s.startMin));
     sum += Math.max(0, working) / step;
   }
   assert.ok(Math.abs(sum - plan.coverage[i]) < 1e-6, `coverage mismatch at ${fmtTime(a)}: ${sum} vs ${plan.coverage[i]}`);
