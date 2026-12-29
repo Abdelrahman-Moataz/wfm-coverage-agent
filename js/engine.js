@@ -24,6 +24,7 @@ export const DEFAULT_PARAMS = {
   targetAnswerSec: 20,
   maxOccupancy: 0.85,
   shrinkagePct: 30,
+  absencePct: 5,
   hourlyCost: 0,
   minAgents: 1,
   shiftLengths: [9],
@@ -175,51 +176,122 @@ export function computeRequirements(forecast, params) {
   };
 }
 
-// Shrinkage turns productive requirement into paid headcount.
-export function applyShrinkage(requirements, shrinkagePct) {
-  const factor = 1 - Math.min(95, Math.max(0, shrinkagePct)) / 100;
+// Shrinkage (breaks, meetings, training) and absence (sick, no-show) are
+// separate deductions. Together they turn the productive requirement into the
+// headcount we commit to put on the roster for that interval.
+export function applyShrinkage(requirements, shrinkagePct, absencePct = 0) {
+  const shrink = 1 - Math.min(95, Math.max(0, shrinkagePct)) / 100;
+  const present = 1 - Math.min(95, Math.max(0, absencePct)) / 100;
+  const factor = shrink * present;
   const perInterval = requirements.perInterval.map((i) => {
-    const gross = Math.ceil(i.required / factor);
-    return { ...i, grossRequired: gross, shrinkageAgents: gross - i.required };
+    const afterShrink = i.required / shrink;
+    const commitment = Math.ceil(afterShrink / present);
+    return {
+      ...i,
+      grossRequired: commitment,
+      commitment,
+      afterShrink: round(afterShrink, 2),
+      shrinkageAgents: round(afterShrink - i.required, 2),
+      absenceAgents: round(commitment - afterShrink, 2),
+    };
   });
-  const grossHours = perInterval.reduce(
-    (s, i) => s + (i.grossRequired * (i.endMin - i.startMin)) / 60,
-    0,
-  );
+  const grossHours = perInterval.reduce((s, i) => s + (i.grossRequired * (i.endMin - i.startMin)) / 60, 0);
+  const shrinkHours = perInterval.reduce((s, i) => s + (i.shrinkageAgents * (i.endMin - i.startMin)) / 60, 0);
+  const absHours = perInterval.reduce((s, i) => s + (i.absenceAgents * (i.endMin - i.startMin)) / 60, 0);
   const peak = perInterval.reduce((a, b) => (b.grossRequired > a.grossRequired ? b : a), perInterval[0] || {});
+  void factor;
   return {
     shrinkagePct,
+    absencePct,
     perInterval,
     summary: {
       shrinkagePct,
+      absencePct,
       peakGross: peak.grossRequired || 0,
       peakGrossTime: peak.startMin != null ? fmtTime(peak.startMin) : "-",
       grossHours: round(grossHours, 1),
       productiveHours: requirements.summary.requiredHours,
-      shrinkageHours: round(grossHours - requirements.summary.requiredHours, 1),
+      shrinkageHours: round(shrinkHours, 1),
+      absenceHours: round(absHours, 1),
+      shrinkagePlusAbsenceHours: round(grossHours - requirements.summary.requiredHours, 1),
       bindingCounts: requirements.summary.bindingCounts,
       cappedIntervals: requirements.summary.cappedIntervals,
     },
   };
 }
 
+// The interval view a planner reads at a glance: what we committed to, what we
+// put on the roster, and where the two disagree.
+export function intervalView(staffing, evaluation, forecast) {
+  const rows = staffing.perInterval.map((i, idx) => {
+    const heads = evaluation ? evaluation.perInterval[idx].staffed : 0;
+    const variance = round(heads - i.commitment, 2);
+    return {
+      time: fmtTime(i.startMin),
+      endTime: fmtTime(i.endMin),
+      volume: i.volume,
+      ahtSec: i.ahtSec,
+      load: i.load,
+      required: i.required,
+      shrinkageAgents: i.shrinkageAgents,
+      absenceAgents: i.absenceAgents,
+      commitment: i.commitment,
+      heads,
+      onFloor: round(heads * (1 - staffing.absencePct / 100), 2),
+      variance,
+      status: variance >= 0 ? "over" : "under",
+    };
+  });
+  const committed = rows.reduce((s, r) => s + r.commitment, 0);
+  const headsTotal = rows.reduce((s, r) => s + r.heads, 0);
+  const varianceTotal = rows.reduce((s, r) => s + r.variance, 0);
+  const under = rows.filter((r) => r.variance < 0);
+  return {
+    rows,
+    summary: {
+      intervals: rows.length,
+      underIntervals: under.length,
+      overIntervals: rows.length - under.length,
+      commitmentHours: round((committed * forecast.intervalMin) / 60, 1),
+      headsHours: round((headsTotal * forecast.intervalMin) / 60, 1),
+      varianceHours: round((varianceTotal * forecast.intervalMin) / 60, 1),
+      worst: under.length ? under.reduce((a, b) => (b.variance < a.variance ? b : a)) : null,
+      greenPct: round(((rows.length - under.length) / rows.length) * 100, 1),
+      shrinkagePct: staffing.shrinkagePct,
+      absencePct: staffing.absencePct,
+    },
+  };
+}
+
 // ------------------------------------------------------------------ shifts
 
-// A template is the shape of one shift, measured as hours at work.
-// A 9-hour shift carries a 1-hour unpaid break, so it is 8 paid hours; the
-// short paid breaks sit inside that hour rather than on top of it.
+// A template is the shape of one shift. A 9-hour shift is 9 hours at work:
+// 8 hours on the phone and a 1-hour break split 15 + 15 + 30. The half hour is
+// unpaid, so the shift is 8.5 paid hours.
 export function shiftTemplates(lengthsHours = [9]) {
   return lengthsHours.map((h) => {
     const spanMin = Math.round(h * 60);
-    const unpaidMin = spanMin >= 540 ? 60 : spanMin >= 360 ? 30 : 0;
+    let unpaidMin = 0;
+    let paidBreaks = [];
+    if (spanMin >= 540) {
+      unpaidMin = 30;
+      paidBreaks = [{ durMin: 15 }, { durMin: 15 }];
+    } else if (spanMin >= 480) {
+      paidBreaks = [{ durMin: 15 }, { durMin: 15 }];
+    } else if (spanMin >= 360) {
+      paidBreaks = [{ durMin: 15 }];
+    }
+    const breakMin = unpaidMin + paidBreaks.reduce((s, b) => s + b.durMin, 0);
     const paidMin = spanMin - unpaidMin;
     return {
       id: `${h}h`,
-      label: unpaidMin ? `${h}h at work (${paidMin / 60}h paid)` : `${h}h`,
-      paidMin,
-      unpaidMin,
+      label: `${h}h`,
       spanMin,
-      paidBreaks: [],
+      unpaidMin,
+      paidMin,
+      paidBreaks,
+      breakMin,
+      onFloorMin: spanMin - breakMin,
       costHours: paidMin / 60,
     };
   });
@@ -260,7 +332,10 @@ function placeBreaks(tpl, shiftStart, staffing, forecast, rotation) {
       return { s, score };
     });
     scored.sort((a, b) => a.score - b.score || a.s - b.s);
-    const pick = scored[Math.min(rotation + idx, scored.length - 1)];
+    // Never stack two breaks of the same shift on top of each other.
+    const free = scored.filter((c) => !breaks.some((b) => c.s < b.start + b.durMin && c.s + spec.durMin > b.start));
+    const pool = free.length ? free : scored;
+    const pick = pool[Math.min(rotation + idx, pool.length - 1)];
     breaks.push({ start: pick.s, durMin: spec.durMin, paid: !(idx === 0 && tpl.unpaidMin) });
   });
   return breaks;
@@ -550,8 +625,21 @@ export function composeReport(state) {
   lines.push("");
   lines.push(
     `Erlang C at ${(params.targetSL * 100).toFixed(0)}% in ${params.targetAnswerSec}s with occupancy capped at ${(params.maxOccupancy * 100).toFixed(0)}%. ` +
-      `Productive requirement ${s.productiveHours}h; at ${s.shrinkagePct}% shrinkage that is ${s.grossHours}h paid (${s.shrinkageHours}h of shrinkage).`,
+      `On-phone requirement ${s.productiveHours}h. Planned shrinkage ${s.shrinkagePct}% (${s.shrinkageHours}h) and absence ${s.absencePct}% (${s.absenceHours}h) ` +
+      `take the committed roster to ${s.grossHours}h.`,
   );
+  const view = intervalView(staffing, evaluation, forecast);
+  if (view.summary.underIntervals) {
+    lines.push("");
+    lines.push(
+      `**${view.summary.underIntervals} of ${view.summary.intervals} intervals are short of the commitment**, ` +
+        `worst ${view.summary.worst.time} at ${view.summary.worst.variance} heads. The day as a whole is ${view.summary.varianceHours >= 0 ? "over" : "short"} by ` +
+        `${Math.abs(view.summary.varianceHours)}h of roster time.`,
+    );
+  } else {
+    lines.push("");
+    lines.push(`No interval is short of its commitment; the plan is ${view.summary.varianceHours}h over across the day.`);
+  }
   const binding = Object.entries(staffing.summary.bindingCounts || {});
   if (binding.length) {
     lines.push("");
@@ -576,7 +664,7 @@ export function composeReport(state) {
       (Array.isArray(params.startTimes) && params.startTimes.length
         ? `, starting only at ${params.startTimes.map(fmtTime).join(", ")}`
         : `, starting every ${params.startStepMin} minutes`) +
-      `. A 9-hour shift is 8 paid hours after its unpaid break.`,
+      `. A 9-hour shift is 9 hours at work: 8 hours on the phone, a 1-hour break split 15 + 15 + 30, and 8.5 paid hours.`,
   );
   lines.push("");
   lines.push("| Shift | Agents | Paid hours each |");
@@ -626,7 +714,7 @@ export function composeReport(state) {
   lines.push("## Assumptions");
   lines.push("");
   lines.push("- Erlang C (no abandonment), single skill group, forecast taken as given.");
-  lines.push(`- Shrinkage ${s.shrinkagePct}% applied to the productive requirement.`);
+  lines.push(`- Planned shrinkage ${s.shrinkagePct}% and unplanned absence ${s.absencePct}% are applied separately to the productive requirement.`);
   lines.push("- Breaks are placed in the calmest intervals inside each shift's break window.");
   lines.push("- Volumes and AHT are interval averages; a real forecast would carry a variance band.");
   return lines.join("\n");

@@ -82,7 +82,17 @@ console.log("agent tests passed");
   assert.equal(plan.summary.warning, undefined);
   const starts = new Set(state.plan.shifts.map((s) => s.startMin));
   assert.deepEqual([...starts].sort((a, b) => a - b), [540, 780], "only the LOB's start times");
-  assert.ok(state.plan.shifts.every((s) => s.paidMin === 480), "9h shift is 8 paid hours");
+  // 9 hours at work: 8 on the phone, 1 hour of breaks (15 + 15 + 30), 8.5 paid.
+  assert.ok(state.plan.shifts.every((s) => s.paidMin === 510), "9h shift is 8.5 paid hours");
+  for (const sh of state.plan.shifts) {
+    const breakMin = sh.breaks.reduce((acc, b) => acc + b.durMin, 0);
+    assert.equal(breakMin, 60, "one hour of breaks inside a 9-hour shift");
+    assert.equal(sh.endMin - sh.startMin, 540);
+    const sorted = [...sh.breaks].sort((a, b) => a.start - b.start);
+    for (let i = 1; i < sorted.length; i++) {
+      assert.ok(sorted[i].start >= sorted[i - 1].start + sorted[i - 1].durMin, "breaks do not overlap");
+    }
+  }
   assert.equal(state.plan.shifts[0].endMin - state.plan.shifts[0].startMin, 540);
 
   const oh = runTool(state, "set_operating_hours", { open: "09:00", close: "23:00" });

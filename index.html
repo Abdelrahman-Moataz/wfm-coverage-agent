@@ -53,6 +53,7 @@
             <label class="field"><span>Answer in (s)</span><input id="answer" type="number" min="1" max="600" step="1" value="20" /></label>
             <label class="field"><span>Occupancy cap %</span><input id="occ" type="number" min="30" max="99" step="1" value="85" /></label>
             <label class="field"><span>Shrinkage %</span><input id="shrink" type="number" min="0" max="90" step="1" value="30" /></label>
+            <label class="field"><span>Absence %</span><input id="absence" type="number" min="0" max="40" step="0.5" value="5" /></label>
             <label class="field"><span>Cost per hour</span><input id="cost" type="number" min="0" step="1" value="0" placeholder="optional" /></label>
             <label class="field"><span>Start step (min)</span><input id="step" type="number" min="5" max="60" step="5" value="30" /></label>
           </div>
@@ -115,6 +116,16 @@
         <div class="card" id="capacity-card" hidden>
           <div class="card-head"><h2>Capacity plan</h2><span class="muted" id="capacity-meta"></span></div>
           <div id="capacity-table"></div>
+        </div>
+
+        <div class="card" id="interval-card" hidden>
+          <div class="card-head">
+            <h2>Interval view</h2>
+            <div class="legend" id="interval-legend"></div>
+          </div>
+          <div id="interval-strip"></div>
+          <div id="interval-axis"></div>
+          <div id="interval-table"></div>
         </div>
 
         <div class="card" id="table-card" hidden>

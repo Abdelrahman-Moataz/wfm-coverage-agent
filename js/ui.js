@@ -1,6 +1,6 @@
 import { PROVIDERS } from "./providers.js";
-import { createState, runAgent } from "./agent.js";
-import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast } from "./engine.js";
+import { createState, runAgent, runTool } from "./agent.js";
+import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView } from "./engine.js";
 import { parseWorkbook } from "./files.js";
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +32,11 @@ const els = {
   shiftTable: $("shift-table"),
   reportCard: $("report-card"),
   report: $("report"),
+  intervalCard: $("interval-card"),
+  intervalStrip: $("interval-strip"),
+  intervalTable: $("interval-table"),
+  intervalLegend: $("interval-legend"),
+  intervalAxis: $("interval-axis"),
   download: $("download"),
   statusText: $("status-text"),
   statusDot: $("status-dot"),
@@ -85,6 +90,7 @@ function readParams() {
     targetAnswerSec: num("answer", 20),
     maxOccupancy: num("occ", 85) / 100,
     shrinkagePct: num("shrink", 30),
+    absencePct: num("absence", 5),
     hourlyCost: num("cost", 0),
     startStepMin: num("step", 30),
     shiftLengths: lengths.length ? lengths : [8],
@@ -333,6 +339,8 @@ function renderSchedule(s) {
   els.chartCard.hidden = false;
   els.chart.innerHTML = chartSvg(s);
 
+  renderIntervalView(s);
+
   els.tableCard.hidden = false;
   const pat = s.shiftPatterns
     ? ` · ${s.shiftPatterns.shiftLengths.join("/")}h${s.shiftPatterns.startTimes?.length ? ` from ${s.shiftPatterns.startTimes.map(fmtTime).join(", ")}` : ""} (yours)`
@@ -352,6 +360,61 @@ function renderSchedule(s) {
         <tr class="total"><td>Total</td><td class="num">${m.shiftCount}</td><td></td><td class="num">${totalHours.toFixed(1)}</td></tr>
       </tbody>
     </table>`;
+}
+
+function renderIntervalView(s) {
+  const view = intervalView(s.staffing, s.evaluation, s.forecast);
+  const sm = view.summary;
+  els.intervalCard.hidden = false;
+  els.intervalLegend.innerHTML = `
+    <span class="key"><i class="sw sw-over"></i>heads above commitment</span>
+    <span class="key"><i class="sw sw-under"></i>heads short</span>`;
+
+  const maxAbs = Math.max(1, ...view.rows.map((r) => Math.abs(r.variance)));
+  els.intervalStrip.innerHTML = view.rows
+    .map((r) => {
+      const intensity = Math.min(1, Math.abs(r.variance) / maxAbs);
+      const bg = r.variance >= 0
+        ? `rgba(22,163,74,${(0.18 + 0.5 * intensity).toFixed(2)})`
+        : `rgba(220,38,38,${(0.18 + 0.5 * intensity).toFixed(2)})`;
+      return `<div class="iv-cell" style="background:${bg}" title="${r.time} · commitment ${r.commitment} · heads ${r.heads} · variance ${r.variance >= 0 ? "+" : ""}${r.variance}">
+        <span>${r.variance >= 0 ? "+" : ""}${Math.round(r.variance)}</span></div>`;
+    })
+    .join("");
+
+  const every = Math.max(1, Math.round(view.rows.length / 8));
+  els.intervalAxis.innerHTML = view.rows
+    .map((r, i) => `<span>${i % every === 0 ? r.time.slice(0, 5) : ""}</span>`)
+    .join("");
+
+  els.intervalTable.innerHTML = `
+    <table>
+      <thead><tr><th>Interval</th><th class="num">Vol</th><th class="num">Erlangs</th><th class="num">On-phone req</th>
+      <th class="num">+ shrink</th><th class="num">+ abs</th><th class="num">Commitment</th><th class="num">Heads</th>
+      <th class="num">On floor</th><th class="num">Variance</th></tr></thead>
+      <tbody>
+        ${view.rows
+          .map(
+            (r) => `<tr>
+          <td class="mono">${r.time}</td>
+          <td class="num">${r.volume}</td>
+          <td class="num">${r.load}</td>
+          <td class="num">${r.required}</td>
+          <td class="num">${r.shrinkageAgents}</td>
+          <td class="num">${r.absenceAgents}</td>
+          <td class="num">${r.commitment}</td>
+          <td class="num">${r.heads}</td>
+          <td class="num">${r.onFloor}</td>
+          <td class="num ${r.variance >= 0 ? "var-over" : "var-under"}">${r.variance >= 0 ? "+" : ""}${r.variance}</td>
+        </tr>`,
+          )
+          .join("")}
+        <tr class="total"><td>Total</td><td></td><td></td><td></td><td></td><td></td>
+          <td class="num">${sm.commitmentHours}h</td><td class="num">${sm.headsHours}h</td><td></td>
+          <td class="num ${sm.varianceHours >= 0 ? "var-over" : "var-under"}">${sm.varianceHours >= 0 ? "+" : ""}${sm.varianceHours}h</td></tr>
+      </tbody>
+    </table>
+    <p class="hint dim">Commitment is the roster headcount for the interval: on-phone requirement, plus ${sm.shrinkagePct}% planned shrinkage, plus ${sm.absencePct}% absence. Heads is what the plan puts on the roster; on floor is heads after absence.</p>`;
 }
 
 function renderCapacity(s) {
@@ -576,6 +639,17 @@ els.download.addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(a.href);
 });
+
+// A small hook for tests and for anyone poking at the page from the console.
+window.__wfm = {
+  state: () => state,
+  runTool: (name, args) => {
+    const result = runTool(state, name, args);
+    renderWorkspace(state);
+    return result.summary;
+  },
+  render: () => renderWorkspace(state),
+};
 
 addMessage(
   "note",

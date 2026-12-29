@@ -7,6 +7,7 @@ import {
   evaluatePlan,
   composeReport,
   intervalDetail,
+  intervalView,
   sampleForecast,
   DEFAULT_PARAMS,
   parseTime,
@@ -122,3 +123,29 @@ console.log(
   ),
 );
 console.log(plan.lines.map((l) => `${l.label} x${l.count}`).join("\n"));
+
+// 8. Absence is its own input, on top of planned shrinkage.
+{
+  const withAbs = applyShrinkage(req, 30, 5);
+  for (const i of withAbs.perInterval) {
+    assert.equal(i.commitment, Math.ceil(i.required / 0.7 / 0.95), `commitment at ${i.startMin}`);
+    assert.ok(i.commitment >= i.afterShrink);
+    assert.ok(i.absenceAgents >= 0 && i.shrinkageAgents >= 0);
+  }
+  assert.equal(withAbs.absencePct, 5);
+  assert.ok(withAbs.summary.absenceHours > 0);
+  assert.ok(withAbs.summary.grossHours > applyShrinkage(req, 30, 0).summary.grossHours);
+
+  const planAbs = buildPlan(withAbs, forecast, params);
+  const evAbs = evaluatePlan(planAbs, withAbs, forecast, params);
+  const view = intervalView(withAbs, evAbs, forecast);
+  assert.equal(view.rows.length, forecast.intervals.length);
+  for (const r of view.rows) {
+    assert.equal(r.variance, Math.round((r.heads - r.commitment) * 100) / 100, `variance at ${r.time}`);
+    assert.equal(r.status, r.variance >= 0 ? "over" : "under");
+  }
+  const under = view.rows.filter((r) => r.variance < 0).length;
+  assert.equal(view.summary.underIntervals, under);
+  assert.equal(view.summary.overIntervals, view.rows.length - under);
+  assert.ok(view.summary.commitmentHours > 0 && view.summary.headsHours > 0);
+}

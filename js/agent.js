@@ -9,6 +9,7 @@ import {
   buildPlan,
   evaluatePlan,
   intervalDetail,
+  intervalView,
   composeReport,
   DEFAULT_PARAMS,
   fmtTime,
@@ -92,7 +93,7 @@ function ensureRequirements(state) {
 
 function ensureStaffing(state) {
   ensureRequirements(state);
-  if (!state.staffing) state.staffing = applyShrinkage(state.requirements, state.params.shrinkagePct);
+  if (!state.staffing) state.staffing = applyShrinkage(state.requirements, state.params.shrinkagePct, state.params.absencePct);
   return state.staffing;
 }
 
@@ -285,7 +286,7 @@ export const TOOLS = [
       if (Number.isFinite(+a.maxOccupancy)) params.maxOccupancy = clamp(+a.maxOccupancy, 0.3, 0.99);
       state.params = params;
       state.requirements = computeRequirements(state.forecast, params);
-      state.staffing = applyShrinkage(state.requirements, params.shrinkagePct);
+      state.staffing = applyShrinkage(state.requirements, params.shrinkagePct, params.absencePct);
       state.plan = null;
       state.evaluation = null;
       const s = state.requirements.summary;
@@ -308,13 +309,19 @@ export const TOOLS = [
   },
   {
     name: "set_shrinkage",
-    description: "Set the shrinkage percentage and convert the productive requirement into paid headcount.",
-    args: { shrinkagePct: "0-90" },
+    description:
+      "Set planned shrinkage (breaks, meetings, training) and unplanned absence as two separate percentages, then convert the productive requirement into the headcount committed per interval.",
+    args: { shrinkagePct: "0-90", absencePct: "0-40" },
     run(state, a) {
       const pct = Number(a.shrinkagePct ?? a.shrinkage ?? a.pct);
-      if (!Number.isFinite(pct)) throw new Error("set_shrinkage needs shrinkagePct");
-      state.params = { ...state.params, shrinkagePct: clamp(pct, 0, 90) };
-      state.staffing = applyShrinkage(ensureRequirements(state), state.params.shrinkagePct);
+      const abs = a.absencePct ?? a.absence ?? a.abs;
+      if (!Number.isFinite(pct) && abs == null) throw new Error("set_shrinkage needs shrinkagePct or absencePct");
+      state.params = {
+        ...state.params,
+        shrinkagePct: Number.isFinite(pct) ? clamp(pct, 0, 90) : state.params.shrinkagePct,
+        absencePct: abs != null && Number.isFinite(Number(abs)) ? clamp(Number(abs), 0, 40) : state.params.absencePct,
+      };
+      state.staffing = applyShrinkage(ensureRequirements(state), state.params.shrinkagePct, state.params.absencePct);
       state.plan = null;
       state.evaluation = null;
       return { summary: state.staffing.summary, detail: { kind: "staffing", staffing: state.staffing } };
@@ -434,6 +441,24 @@ export const TOOLS = [
     },
   },
   {
+    name: "interval_view",
+    description:
+      "The interval-by-interval view: commitment, heads on the roster, shrinkage and absence inside each interval, and the variance. Use it to show where the plan is short (red) or over (green).",
+    args: {},
+    run(state) {
+      ensureEvaluation(state);
+      const view = intervalView(state.staffing, state.evaluation, state.forecast);
+      state.intervalView = view;
+      return {
+        summary: {
+          ...view.summary,
+          rows: view.rows.map((r) => `${r.time} c${r.commitment} h${r.heads} ${r.variance >= 0 ? "+" : ""}${r.variance}`),
+        },
+        detail: { kind: "intervalView", view },
+      };
+    },
+  },
+  {
     name: "write_report",
     description: "Write the report into the workspace panel. Omit markdown to use the generated one.",
     args: { markdown: "optional markdown" },
@@ -484,6 +509,8 @@ How you work:
 - If the column mapping is genuinely ambiguous, ask one short question with "answer" instead of guessing.
 - Before you build a schedule for the first time in a conversation, ask the user two things in one short message: the operating hours of the line of business, and the shift patterns it actually runs (shift length in hours at work, and the start times). Do not invent either. When he answers, call set_shift_patterns with exactly what he said, then schedule on that.
 - If he already gave them, or says to use your judgement, do not ask again: record what you have and say which assumption you filled. A 9-hour shift is 8 paid hours with a 1-hour unpaid break; say so if it matters to the numbers.
+- Shrinkage (breaks, meetings, training) and absence (sick, no-show) are separate inputs. Never fold absence into shrinkage: ask for both when he is setting up a plan.
+- When he asks where the plan is short or over, use interval_view and describe the red intervals by time, not the whole table.
 - Use at most 12 tool calls. Do not repeat a call with identical arguments.`;
 
 function stateBrief(state) {
@@ -501,7 +528,7 @@ function stateBrief(state) {
   } else bits.push("No files attached.");
   const p = state.params;
   bits.push(
-    `Settings: SL ${(p.targetSL * 100).toFixed(0)}% in ${p.targetAnswerSec}s, occupancy cap ${(p.maxOccupancy * 100).toFixed(0)}%, shrinkage ${p.shrinkagePct}%, shift lengths ${p.shiftLengths.join("/")}h, starts every ${p.startStepMin} min.`,
+    `Settings: SL ${(p.targetSL * 100).toFixed(0)}% in ${p.targetAnswerSec}s, occupancy cap ${(p.maxOccupancy * 100).toFixed(0)}%, planned shrinkage ${p.shrinkagePct}%, absence ${p.absencePct}%, shift lengths ${p.shiftLengths.join("/")}h.`,
   );
   bits.push(
     state.shiftPatterns

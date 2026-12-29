@@ -273,3 +273,33 @@ tr.total td { font-weight: 650; border-top: 1px solid var(--line); }
   .panel-chat { height: auto; max-height: calc(100vh - 96px); }
   .messages { max-height: 40vh; }
 }
+
+/* ------------------------------------------------------ interval view */
+.sw-over { background: #16a34a; }
+.sw-under { background: #dc2626; }
+#interval-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+.iv-cell {
+  border-radius: 4px;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.1;
+  overflow: hidden;
+}
+.iv-cell em { font-style: normal; font-weight: 400; font-size: 8px; opacity: 0.8; }
+#interval-axis { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; margin: -8px 0 12px; }
+#interval-axis span { font-size: 9px; color: var(--ink-3); text-align: center; white-space: nowrap; }
+td.var-over { color: #15803d; font-weight: 650; }
+td.var-under { color: #b91c1c; font-weight: 650; }

@@ -17,8 +17,9 @@ thing that leaves the page is the chat text, and only when you connect a model.
 - Erlang C requirement per interval at your service-level target, with an occupancy cap.
 - Shrinkage uplift from productive requirement to paid headcount.
 - Shift construction on the line of business's own pattern: the agent asks for the operating hours and the shift
-  lengths and start times the LOB actually runs, records them, and builds only on those. A 9-hour shift is 8 paid
-  hours after its unpaid break.
+  lengths and start times the LOB actually runs, records them, and builds only on those. A 9-hour shift is
+  9 hours at work: 8 hours on the phone plus a 1-hour break split 15 + 15 + 30, with the half hour unpaid, so
+  8.5 paid hours.
 - Evaluation: coverage, gaps, surplus, occupancy, modelled service level, paid hours, cost.
 - A written report you can download as Markdown.
 
