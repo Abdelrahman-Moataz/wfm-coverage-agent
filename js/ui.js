@@ -178,12 +178,12 @@ els.file.addEventListener("change", async (e) => {
       const parsed = parseWorkbook(buf, file.name);
       state.files.push(parsed);
       renderFiles();
-      // A workforce workbook (Intelcia HC / Insert / Restriction) is read as a team file.
+      // A workforce workbook (register, shift input, restrictions) is read as a team file.
       try {
         const team = rosterFromSheets(parsed.sheets);
         if (team.shape.readable.length) {
           state.team = team;
-          renderTeam(team, file.name);
+          renderTeam(team);
         }
       } catch (err) {
         addMessage("note", `The team sheets could not be read: ${err.message}`);
@@ -422,13 +422,15 @@ function renderForecastProjection(s) {
     <p class="hint dim">Trend fitted by least squares on daily volume; the weekday factor is the average of actual over trend for that weekday.${f.loadedIntervals ? ` Intraday shape from ${f.loadedIntervals} intervals.` : ""}</p>`;
 }
 
-// A team lead's workbook: what was recognised, what was read, who is on the roster.
-function renderTeam(team, filename) {
+// A team lead's workbook: what was read, and who is on the roster. Generic labels
+// only - no sheet names, no employer or site names, nothing from his file beyond
+// the people on it.
+function renderTeam(team) {
   if (!els.teamCard) return;
   const s = team.summary;
   const shape = team.shape;
   els.teamCard.hidden = false;
-  els.teamMeta.textContent = `${filename} · ${s.agents} agents · ${s.shiftRowsWithStart} shifts with a start time`;
+  els.teamMeta.textContent = `team file · ${s.agents} agents · ${s.shiftRowsWithStart} shifts with a start time`;
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
   const agents = (team.master?.agents || []).slice(0, 25);
   const shiftById = new Map((team.shifts?.shifts || []).map((x) => [x.id, x]));
@@ -436,16 +438,11 @@ function renderTeam(team, filename) {
     <table class="fill-options">
       <thead><tr><th>Sheet</th><th>What it is</th><th>Rows</th></tr></thead>
       <tbody>
-        ${Object.entries(shape.recognised)
-          .map(([k, v]) =>
-            v
-              ? `<tr><td><strong>${v.sheet}</strong></td><td>${
-                  { master: "agent register", shifts: "shift input", restrictions: "restrictions and register", schedulerView: "computed roster view (formulas, nothing to read)", actionPlanView: "computed variance view (formulas, nothing to read)", people: "formula echo of IDs", leavers: "leavers register", breakdown: "per-agent breakdown" }[k] || k
-                }</td><td class="num">${v.rows ?? ""}</td></tr>`
-              : "",
-          )
+        ${shape.readableLabels
+          .map((r) => `<tr><td><strong>${r.label}</strong></td><td>${r.label}</td><td class="num">${r.rows ?? ""}</td></tr>`)
           .join("")}
-        ${shape.unknown.length ? `<tr><td colspan="3" class="why">Not used: ${shape.unknown.join(", ")}</td></tr>` : ""}
+        ${shape.viewsOnly ? `<tr><td colspan="3" class="why">${shape.viewsOnly} computed sheet${shape.viewsOnly === 1 ? "" : "s"} hold formulas with no stored results, so there is nothing to read from them.</td></tr>` : ""}
+        ${shape.unused.length ? `<tr><td colspan="3" class="why">${shape.unused.length} other sheet${shape.unused.length === 1 ? "" : "s"} not used.</td></tr>` : ""}
       </tbody>
     </table>
     <h4 class="fill-head">What was read</h4>
@@ -455,18 +452,18 @@ function renderTeam(team, filename) {
       ${row("Shift rows that could not be used", s.shiftProblems)}
       ${row("Shifts matched to the register by ID", s.matchedToRegister)}
       ${row("Restriction entries", s.restrictionRows)}
-      ${row("Register rows on the restriction sheet", s.registerRows)}
+      ${row("Register rows on the restrictions sheet", s.registerRows)}
       ${row("Peak heads on the phone", `${s.peakHeads} at ${s.peakAt ?? "-"}`)}
     </tbody></table>
     <h4 class="fill-head">Agents</h4>
     <table class="fill-weeks">
-      <thead><tr><th>ID</th><th>Name</th><th>TL</th><th>Site</th><th>LOB</th><th>Status</th><th>Start</th><th class="num">Hours</th></tr></thead>
+      <thead><tr><th>ID</th><th>Name</th><th>Team lead</th><th>Site</th><th>Line of business</th><th>Status</th><th>Start</th><th class="num">Shift h</th></tr></thead>
       <tbody>
         ${agents
           .map((a) => {
             const sh = shiftById.get(a.id);
             const start = sh && sh.startMin != null ? `${String(Math.floor(sh.startMin / 60)).padStart(2, "0")}:${String(sh.startMin % 60).padStart(2, "0")}` : "—";
-            return `<tr><td>${a.id}</td><td>${a.name}</td><td>${a.tl}</td><td>${a.site}</td><td>${a.lob}</td><td>${a.status}</td><td>${start}</td><td class="num">${sh?.hours ?? "—"}</td></tr>`;
+            return `<tr><td>${a.id}</td><td>${a.name}</td><td>${a.tl}</td><td>${a.site}</td><td>${a.lob}</td><td>${a.status}</td><td>${start}</td><td class="num">${sh?.spanHours ?? sh?.hours ?? "—"}</td></tr>`;
           })
           .join("")}
       </tbody>

@@ -1,12 +1,12 @@
 // Reading the real workbook shape: registers, shifts, restrictions, interval heads.
 import assert from "node:assert/strict";
-import { parseMaster, parseShifts, parseRestrictions, intervalHeads, breakPlan, toMinutes, parseModule, readWorkbookShape } from "../js/roster.js";
+import { parseMaster, parseShifts, parseRestrictions, intervalHeads, breakPlan, toMinutes, parseModule, readWorkbookShape, rosterFromSheets } from "../js/roster.js";
 
 // Synthetic rows with the real headers - no real data in the repository.
 const master = [
-  ["Intelcia ID", "EWFMID", "NetworkID", "Full Name", "TL Name", "Site", "LOB", "Status", "Module", "Road Number", "Site/LOB", "DST Shift Bag"],
-  ["E31439", "N149304", "ZSAYEDKA", "Sayed K", "Marco E", "Cairo", "Virtual-CSR-Eng", "Production", "OFF (2) - W (5) - OFF (2)", "-", "Cairo V", "WFM-EG_(DST)"],
-  ["E30688", "N084694", "MSAEEDRA", "Saeed R", "Seifeldin H", "Alex", "OPT-Retention", "Production", "OFF (3) - W (4)", "-", "Alex OPT", "WFM-EG_(DST)"],
+  ["ID", "ExternalID", "NetworkID", "Full Name", "TL Name", "Site", "LOB", "Status", "Module", "Road Number", "Site/LOB", "DST Shift Bag"],
+  ["E31439", "X1001", "ZSAYEDKA", "Sayed K", "Marco E", "Site A", "Support-A", "Production", "OFF (2) - W (5) - OFF (2)", "-", "Site A", "BAG_A"],
+  ["E30688", "X1002", "MSAEEDRA", "Saeed R", "Seifeldin H", "Site B", "Sales-B", "Production", "OFF (3) - W (4)", "-", "Site B", "BAG_A"],
   ["", "", "", "", "", "", "", "", "", "", "", ""],
   ["Total", "", "", "", "", "", "", "", "", "", "", ""],
 ];
@@ -14,13 +14,13 @@ const m = parseMaster(master);
 assert.equal(m.agents.length, 2, "blank and total rows are dropped");
 assert.equal(m.agents[0].id, "E31439");
 assert.equal(m.agents[0].tl, "Marco E");
-assert.equal(m.agents[1].lob, "OPT-Retention");
+assert.equal(m.agents[1].lob, "Sales-B");
 
 const shiftsRows = [
-  ["Intelcia ID", "Site", "Module", "Hours", "", "", "", "", "", "EST", "CLT", "Shift Bag"],
-  ["E31439", "Alex", "OFF (3) - W (4)", 36, "", "", "", "", "", "06:00:00", "13:00:00", "EG_1PM_CLT"],
-  ["E30688", "Alex", "OFF (2) - W (5)", 40, "", "", "", "", "", "14:00:00", "23:00:00", "EG_3PM_CLT"],
-  ["E00000", "Alex", "OFF (2) - W (5)", "", "", "", "", "", "", "", "", ""],
+  ["ID", "Site", "Module", "Hours", "", "", "", "", "", "EST", "CLT", "Shift Bag"],
+  ["E31439", "Site B", "OFF (3) - W (4)", 36, "", "", "", "", "", "06:00:00", "13:00:00", "SHIFT_A"],
+  ["E30688", "Site B", "OFF (2) - W (5)", 40, "", "", "", "", "", "14:00:00", "23:00:00", "SHIFT_B"],
+  ["E00000", "Site B", "OFF (2) - W (5)", "", "", "", "", "", "", "", "", ""],
 ];
 const sh = parseShifts(shiftsRows);
 assert.equal(sh.shifts.length, 2, "the row with no start and no hours is reported, not parsed");
@@ -29,9 +29,9 @@ assert.equal(sh.shifts[0].startMin, 360, "06:00 is minute 360");
 assert.equal(sh.shifts[1].startMin, 840);
 
 const restrictionRows = [
-  ["LEAVES", "SHIFTS", "OFF", "Restrictions", "", "", "", "", "", "", "ID", "EWFM", "Name", "TL", "LOB", "Site"],
-  ["annual 12/12", "pref morning", "Fri", "", "", "", "", "", "", "", "E31439", "N149304", "Sayed K", "Marco E", "Virtual-CSR-Eng", "Cairo"],
-  ["", "", "", "no nights", "", "", "", "", "", "", "E30688", "N084694", "Saeed R", "-", "OPT-Retention", "Alex"],
+  ["LEAVES", "SHIFTS", "OFF", "Restrictions", "", "", "", "", "", "", "ID", "ExtRef", "Name", "TL", "LOB", "Site"],
+  ["annual 12/12", "pref morning", "Fri", "", "", "", "", "", "", "", "E31439", "X1001", "Sayed K", "Marco E", "Support-A", "Site A"],
+  ["", "", "", "no nights", "", "", "", "", "", "", "E30688", "X1002", "Saeed R", "-", "Sales-B", "Site B"],
 ];
 const r = parseRestrictions(restrictionRows);
 assert.equal(r.leaves.length, 1);
@@ -70,15 +70,53 @@ assert.equal(toMinutes("06:00:00"), 360);
 assert.equal(toMinutes(0.25), 360);
 assert.equal(toMinutes(""), null);
 
-// Sheet recognition on the real workbook's sheet list.
-const shape = readWorkbookShape(
-  ["Macros", "Scheduler", "Restriction", "TL", "Action Plan", "TO SCH", "To Report", "Teleopti-People", "Intelcia HC", "Insert", "Days OFF BD", "CSR Breakdown", "Intelcia Leavers", "MM Login", "Dont Touch"],
-  { "Intelcia HC": 2082, Insert: 457, Restriction: 225 },
-);
-assert.equal(shape.recognised.master.sheet, "Intelcia HC");
-assert.equal(shape.recognised.master.rows, 2082);
-assert.equal(shape.recognised.shifts.sheet, "Insert");
-assert.deepEqual(shape.readable, ["master", "shifts", "restrictions"]);
-assert.deepEqual(shape.viewsOnly, ["schedulerView", "actionPlanView"]);
-assert.ok(shape.unknown.includes("Dont Touch"));
+// Sheet recognition is structural: names are never matched and never printed.
+const mk = (name, headers, rows) => ({ name, headers, rows, rowCount: rows.length });
+const regHeaders = ["ID", "Full Name", "TL Name", "Site", "LOB", "Status", "Module"];
+const shiftHeaders = ["ID", "Site", "Module", "Hours", "EST", "CLT"];
+const resHeaders = ["LEAVES", "SHIFTS", "OFF", "Restrictions", "ID", "Name", "TL"];
+const sheets = [
+  mk("anything", ["Interval", "Variance With Shrinkage"], []),
+  mk("whatever", regHeaders, [
+    { ID: "P1", "Full Name": "Agent One", "TL Name": "Lead A", Site: "Site A", LOB: "Support-A", Status: "Production", Module: "OFF (2) - W (5)" },
+    { ID: "P2", "Full Name": "Agent Two", "TL Name": "Lead A", Site: "Site B", LOB: "Sales-B", Status: "Production", Module: "OFF (3) - W (4)" },
+  ]),
+  mk("other name", shiftHeaders, [
+    { ID: "P1", Site: "Site A", Module: "OFF (2) - W (5)", Hours: 9, EST: "06:00:00", CLT: "15:00:00" },
+    { ID: "P2", Site: "Site B", Module: "OFF (3) - W (4)", Hours: 8, EST: "14:00:00", CLT: "22:00:00" },
+  ]),
+  mk("third name", resHeaders, [
+    { LEAVES: "annual", SHIFTS: "morning", OFF: "Fri", Restrictions: "", ID: "P1", Name: "Agent One", TL: "Lead A" },
+  ]),
+  mk("noise", ["a", "b"], [{ a: 1, b: 2 }]),
+];
+const shape = readWorkbookShape(sheets);
+assert.equal(shape.roles.master.rows, 2, "register found by its columns");
+assert.equal(shape.roles.shifts.rows, 2, "shift input found by its columns");
+assert.equal(shape.roles.restrictions.rows, 1, "restrictions found by their columns");
+assert.deepEqual(shape.readableLabels.map((r) => r.label), ["agent register", "shift input", "restrictions and register"]);
+assert.equal(shape.viewsOnly, 1, "a formula-only sheet is counted as a view");
+assert.equal(shape.unused.length, 1);
+const printed = JSON.stringify(shape);
+for (const name of ["anything", "whatever", "other name", "third name", "noise"]) {
+  assert.ok(!printed.includes(name), `the shape must not carry the sheet name ${name}`);
+}
+// Everything it prints is either a generic label or "Sheet n" - nothing else.
+const printedLabels = [
+  ...shape.readableLabels.map((r) => r.label),
+  ...shape.views.map((v) => v.label),
+  ...shape.unused.map((u) => u.label),
+];
+const generic = ["agent register", "shift input", "restrictions and register"];
+for (const label of printedLabels) {
+  assert.ok(generic.includes(label) || /^Sheet \d+$/.test(label), `unexpected label: ${label}`);
+}
+
+// The whole workbook read end to end; the summary carries no names either.
+const team = rosterFromSheets(sheets);
+assert.equal(team.summary.agents, 2);
+assert.equal(team.summary.shiftRowsWithStart, 2);
+assert.equal(team.summary.matchedToRegister, 2);
+assert.equal(team.summary.peakHeads > 0, true);
+assert.equal(team.summary.agents, 2);
 console.log("roster.test.mjs ok");

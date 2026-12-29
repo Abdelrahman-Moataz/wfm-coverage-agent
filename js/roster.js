@@ -1,21 +1,18 @@
-// Reading the real workforce workbook, as it actually is.
+// Reading a workforce workbook by its structure.
 //
-// The workbook he works in (EG Virtual-CSR-Eng) is a live spreadsheet, not a data
-// export: Scheduler and Action Plan are computed views whose cells are formulas
-// with no stored results, so nothing can read them. The inputs that do carry
-// values are:
+// The workbook he works in is a live spreadsheet, not a data export: the roster
+// and the action plan are computed views whose cells are formulas with no stored
+// results, so nothing can read them. What does carry values is a register of
+// agents, a shift input, and a restrictions sheet - wherever they sit and
+// whatever they are called.
 //
-//   Intelcia HC    - the master register: ID, EWFM, NetworkID, name, TL, site,
-//                    LOB, status, module (off/work pattern), shift bag.
-//   Insert         - the shift input: ID, site, module, hours, EST (start),
-//                    CLT (end), shift bag.
-//   Restriction    - LEAVES / SHIFTS / OFF / Restrictions columns plus the
-//                    ID / EWFM / Name / TL register.
+// So nothing here is matched by sheet name or by an employer's vocabulary: a
+// sheet is recognised by the columns it has, and the page prints generic labels
+// (agent register, shift input, restrictions, scheduler, action plan) plus
+// "Sheet 1..n". No company name, no site name, no line-of-business code from his
+// file is stored in this repository or printed on the public page.
 //
-// So this module reads those three, and the interval heads are computed from the
-// start times and the module pattern rather than read from Scheduler.
-//
-// Everything here runs in the browser, on his machine. Nothing is uploaded.
+// Everything runs in the browser, on his machine. Nothing is uploaded.
 
 const norm = (v) => (v == null ? "" : String(v).trim());
 const normKey = (v) => norm(v).toLowerCase().replace(/[\s_]+/g, "");
@@ -73,20 +70,35 @@ function headerRowIndex(rows, wanted, limit = 8) {
 }
 
 // ---------------------------------------------------------------- the register
+// The agent id column: the first column when it reads as an id, otherwise the
+// id-shaped column nearest to the left of the name.
+function findIdColumn(header) {
+  const keys = header.map(normKey);
+  if (keys[0] && /id$/.test(keys[0])) return 0;
+  const exact = keys.indexOf("id");
+  if (exact !== -1) return exact;
+  const nameCol = keys.findIndex((h) => h === "fullname" || h === "name");
+  let best = -1;
+  for (let i = 0; i < keys.length; i++) {
+    if (!/id$/.test(keys[i])) continue;
+    if (best === -1) best = i;
+    else if (nameCol >= 0 && Math.abs(nameCol - i) < Math.abs(nameCol - best)) best = i;
+  }
+  return best;
+}
+
 export function parseMaster(rows) {
-  const h = headerRowIndex(rows, ["Intelcia ID", "Full Name", "TL Name"]);
+  const h = headerRowIndex(rows, ["Full Name", "TL Name"]);
   const header = rows[h] || [];
   const c = {
-    id: findCol(header, ["Intelcia ID", "ID"]),
-    ewfm: findCol(header, ["EWFMID", "EWFM"]),
-    networkId: findCol(header, ["NetworkID", "Network ID"]),
+    id: findIdColumn(header),
     name: findCol(header, ["Full Name", "Name"]),
     tl: findCol(header, ["TL Name", "TL"]),
     site: findCol(header, ["Site"]),
     lob: findCol(header, ["LOB", "Site/LOB"]),
     status: findCol(header, ["Status"]),
     module: findCol(header, ["Module"]),
-    shiftBag: findCol(header, ["DST Shift Bag", "Shift Bag"]),
+    shiftBag: findCol(header, ["Shift Bag"]),
   };
   const agents = [];
   for (let r = h + 1; r < rows.length; r++) {
@@ -95,8 +107,6 @@ export function parseMaster(rows) {
     if (!id || /^total/i.test(id)) continue;
     agents.push({
       id,
-      ewfm: c.ewfm >= 0 ? norm(row[c.ewfm]) : "",
-      networkId: c.networkId >= 0 ? norm(row[c.networkId]) : "",
       name: c.name >= 0 ? norm(row[c.name]) : "",
       tl: c.tl >= 0 ? norm(row[c.tl]) : "",
       site: c.site >= 0 ? norm(row[c.site]) : "",
@@ -112,10 +122,10 @@ export function parseMaster(rows) {
 
 // ---------------------------------------------------------------- the shifts
 export function parseShifts(rows) {
-  const h = headerRowIndex(rows, ["Intelcia ID", "EST"]);
+  const h = headerRowIndex(rows, ["EST", "Hours"]);
   const header = rows[h] || [];
   const c = {
-    id: findCol(header, ["Intelcia ID", "ID"]),
+    id: findIdColumn(header),
     site: findCol(header, ["Site"]),
     module: findCol(header, ["Module"]),
     hours: findCol(header, ["Hours"]),
@@ -136,11 +146,20 @@ export function parseShifts(rows) {
       problems.push({ id, row: r + 1, reason: "no start time and no hours" });
       continue;
     }
+    // The hours column in a roster is often contracted hours a week, not the
+    // length of one shift: the shift length comes from the start and end times.
+    let spanHours = null;
+    if (startMin != null && endMin != null) {
+      const span = ((endMin - startMin + 1440) % 1440) / 60;
+      spanHours = span > 0 ? span : 24;
+    }
+    if (spanHours == null && Number.isFinite(hours) && hours > 0 && hours <= 16) spanHours = hours;
     shifts.push({
       id,
       site: c.site >= 0 ? norm(row[c.site]) : "",
       module: c.module >= 0 ? norm(row[c.module]) : "",
       hours: Number.isFinite(hours) ? hours : null,
+      spanHours,
       startMin,
       endMin,
       shiftBag: c.shiftBag >= 0 ? norm(row[c.shiftBag]) : "",
@@ -161,7 +180,6 @@ export function parseRestrictions(rows) {
     off: findCol(header, ["OFF"]),
     restrictions: findCol(header, ["Restrictions"]),
     id: findCol(header, ["ID"]),
-    ewfm: findCol(header, ["EWFM"]),
     name: findCol(header, ["Name"]),
     tl: findCol(header, ["TL"]),
     lob: findCol(header, ["LOB"]),
@@ -184,7 +202,6 @@ export function parseRestrictions(rows) {
       if (!id || /^id$/i.test(id)) continue;
       register.push({
         id,
-        ewfm: cols.ewfm >= 0 ? norm(row[cols.ewfm]) : "",
         name: cols.name >= 0 ? norm(row[cols.name]) : "",
         tl: cols.tl >= 0 ? norm(row[cols.tl]) : "",
         lob: cols.lob >= 0 ? norm(row[cols.lob]) : "",
@@ -243,7 +260,7 @@ export function intervalHeads(shifts, opts = {}) {
   const breaks = [];
 
   for (const s of shifts) {
-    const hours = s.hours || (s.startMin != null && s.endMin != null ? ((s.endMin - s.startMin + dayMin) % dayMin) / 60 : null);
+    const hours = s.spanHours || s.hours || (s.startMin != null && s.endMin != null ? ((s.endMin - s.startMin + dayMin) % dayMin) / 60 : null);
     if (s.startMin == null || !(hours > 0)) {
       skipped.push({ id: s.id, reason: "no start time or hours" });
       continue;
@@ -271,29 +288,62 @@ export function intervalHeads(shifts, opts = {}) {
   return { intervalMin, heads, placed, skipped, slots, breaks, breakMinutes };
 }
 
-// Which sheets this workbook actually has, and whether each one is readable.
-export function readWorkbookShape(sheetNames, sheetRowCounts = {}) {
-  const wanted = {
-    master: ["Intelcia HC"],
-    shifts: ["Insert"],
-    restrictions: ["Restriction"],
-    schedulerView: ["Scheduler"],
-    actionPlanView: ["Action Plan"],
-    people: ["Teleopti-People"],
-    leavers: ["Intelcia Leavers"],
-    breakdown: ["CSR Breakdown"],
-  };
-  const recognised = {};
-  for (const [key, names] of Object.entries(wanted)) {
-    const found = names.find((n) => sheetNames.includes(n));
-    recognised[key] = found ? { sheet: found, rows: sheetRowCounts[found] ?? null } : null;
-  }
-  const unknown = sheetNames.filter((n) => !Object.values(recognised).some((r) => r && r.sheet === n));
+// Which sheets carry values, and what each one is - worked out from its columns.
+// Nothing is matched by sheet name, and no sheet name is returned: the page only
+// ever sees generic labels and positions.
+const ROLE_LABEL = {
+  master: "agent register",
+  shifts: "shift input",
+  restrictions: "restrictions and register",
+};
+
+function headerKeys(sheet) {
+  return (sheet.headers || []).map(normKey);
+}
+
+export function scoreSheet(sheet) {
+  const h = headerKeys(sheet);
+  const has = (...names) => names.some((n) => h.includes(normKey(n)));
+  const restrictions = has("LEAVES") || has("Restrictions") || (has("SHIFTS") && has("OFF")) ? 2 : 0;
+  const shifts = (has("EST") || has("Start")) && (has("Hours") || has("CLT") || has("End")) ? 2 : 0;
+  const master = (has("Full Name") || has("Name")) && (has("TL Name") || has("TL")) ? 2 : 0;
+  return { restrictions, shifts, master };
+}
+
+// The internal classification: which sheet plays which role. Sheet objects stay
+// here; only labels and positions leave.
+function classifySheets(sheets) {
+  const roles = { master: null, shifts: null, restrictions: null };
+  const views = [];
+  const unused = [];
+  sheets.forEach((sheet, idx) => {
+    const label = `Sheet ${idx + 1}`;
+    const rows = sheet.rowCount || 0;
+    const s = scoreSheet(sheet);
+    const role = s.restrictions === 2 ? "restrictions" : s.shifts === 2 ? "shifts" : s.master === 2 ? "master" : null;
+    if (role) {
+      const prev = roles[role];
+      if (!prev || rows > prev.rows) roles[role] = { label, rows, sheet };
+    } else if (rows > 0) unused.push({ label, rows });
+    else views.push({ label, rows });
+  });
+  return { roles, views, unused };
+}
+
+// The public shape: positions and generic labels, never a sheet name.
+export function readWorkbookShape(sheets) {
+  const { roles, views, unused } = classifySheets(sheets);
+  const readable = Object.keys(ROLE_LABEL).filter((k) => roles[k]);
+  const clean = {};
+  for (const k of Object.keys(roles)) if (roles[k]) clean[k] = { label: roles[k].label, rows: roles[k].rows };
   return {
-    recognised,
-    unknown,
-    readable: ["master", "shifts", "restrictions"].filter((k) => recognised[k]),
-    viewsOnly: ["schedulerView", "actionPlanView"].filter((k) => recognised[k]),
+    roles: clean,
+    views,
+    unused,
+    readable,
+    readableLabels: readable.map((k) => ({ role: k, label: ROLE_LABEL[k], rows: roles[k].rows })),
+    viewsOnly: views.length,
+    sheetCount: sheets.length,
   };
 }
 
@@ -306,13 +356,11 @@ function sheetRows(sheet) {
 }
 
 export function rosterFromSheets(sheets) {
-  const names = sheets.map((s) => s.name);
-  const counts = Object.fromEntries(sheets.map((s) => [s.name, s.rowCount]));
-  const shape = readWorkbookShape(names, counts);
-  const byName = (n) => sheets.find((s) => s.name === n);
-  const masterSheet = shape.recognised.master && byName(shape.recognised.master.sheet);
-  const shiftSheet = shape.recognised.shifts && byName(shape.recognised.shifts.sheet);
-  const restrictionSheet = shape.recognised.restrictions && byName(shape.recognised.restrictions.sheet);
+  const classified = classifySheets(sheets);
+  const shape = readWorkbookShape(sheets);
+  const masterSheet = classified.roles.master?.sheet;
+  const shiftSheet = classified.roles.shifts?.sheet;
+  const restrictionSheet = classified.roles.restrictions?.sheet;
 
   const master = masterSheet ? parseMaster(sheetRows(masterSheet)) : null;
   const shifts = shiftSheet ? parseShifts(sheetRows(shiftSheet)) : null;
@@ -321,7 +369,7 @@ export function rosterFromSheets(sheets) {
   const ids = new Set((master?.agents || []).map((a) => a.id));
   const matched = (shifts?.shifts || []).filter((s) => ids.has(s.id)).length;
   const unmatched = (shifts?.shifts || []).filter((s) => !ids.has(s.id)).map((s) => s.id);
-  const withStart = (shifts?.shifts || []).filter((s) => s.startMin != null && (s.hours || s.endMin != null)).length;
+  const withStart = (shifts?.shifts || []).filter((s) => s.startMin != null && s.spanHours != null).length;
 
   const heads = withStart ? intervalHeads(shifts.shifts, { intervalMin: 30 }) : null;
   const peak = heads ? heads.heads.reduce((best, v, i) => (v > best.heads ? { heads: v, slot: i } : best), { heads: 0, slot: 0 }) : null;
