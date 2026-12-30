@@ -478,3 +478,16 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
 .step-answer ul { margin: 3px 0 6px; padding-left: 16px; }
 .step-answer li { margin: 1px 0; }
 .step-answer strong { font-weight: 650; }
+
+/* an answer computed from his own file: the same place, a different kind of
+   source, so it never reads like a document */
+.msg-data-src {
+  align-self: flex-start; max-width: 100%; font-size: 11.5px; color: var(--ink-2);
+  border-left: 2px solid #0f766e; padding: 2px 0 2px 9px; margin-top: -4px;
+}
+.msg-data-src .src-head { color: #0f766e; }
+.msg-data-src .src-list { list-style: none; padding-left: 0; }
+.msg-data-src .src-list li { margin: 2px 0; }
+.data-label { color: var(--ink-3); }
+.data-where { margin: 0 0 3px; font-weight: 600; color: var(--ink-2); }
+.data-note { margin: 4px 0 0; color: var(--ink-3); font-size: 11px; }

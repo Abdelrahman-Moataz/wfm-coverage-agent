@@ -233,7 +233,29 @@ function addSources(passages) {
       (p) => `<li><a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(p.title)}</a><span class="src-section"> · ${escapeHtml(p.section)}</span><details><summary>read the passage</summary><p>${escapeHtml(p.text)}</p></details></li>`,
     )
     .join("");
-  el.innerHTML = `<p class="src-head">Answered from</p><ul class="src-list">${items}</ul>`;
+  el.innerHTML = `<p class="src-head">Answered from the knowledge base</p><ul class="src-list">${items}</ul>`;
+  els.messages.appendChild(el);
+  els.messages.scrollTop = els.messages.scrollHeight;
+  return el;
+}
+
+// The other kind of answer: figures computed on this page from the file he
+// loaded. It is not a document, so it is not shown like one - the file is named
+// and the figures the answer rests on are listed.
+function addDataSources(used) {
+  if (!used || !used.figures || !used.figures.length) return null;
+  const el = document.createElement("div");
+  el.className = "msg msg-data-src";
+  const where = `${escapeHtml(used.file)}${used.sheet ? ` · ${escapeHtml(used.sheet)}` : ""}`;
+  const items = used.figures
+    .slice(0, 6)
+    .map((f) => `<li><span class="data-label">${escapeHtml(f.label)}</span> <strong>${escapeHtml(f.value)}</strong></li>`)
+    .join("");
+  el.innerHTML =
+    `<p class="src-head">Answered from your file</p>` +
+    `<p class="data-where">${where}${used.sample ? " · the made-up sample day" : ""}</p>` +
+    `<ul class="src-list">${items}</ul>` +
+    `<p class="data-note">Computed here from the sheet's own numbers, not from the knowledge base.</p>`;
   els.messages.appendChild(el);
   els.messages.scrollTop = els.messages.scrollHeight;
   return el;
@@ -350,6 +372,7 @@ async function send(text) {
       },
     });
     addMessage("agent", res.reply || "(no reply)");
+    if (state.dataUsed) addDataSources(state.dataUsed);
     addSources(state.kbUsed);
     pushHistory("assistant", res.reply || "");
     setStatus(`Done in ${((Date.now() - started) / 1000).toFixed(1)}s · ${els.trace.querySelectorAll(".step").length} steps`, "done");
@@ -384,6 +407,7 @@ els.chips.addEventListener("click", (e) => {
     state.days = [];
     state.selectedDay = 0;
     addDay(state, normalizeForecast(sampleForecast(30)));
+    state.forecastSource = { file: "Sample day", sheet: "support line", sample: true };
     state.capacity = null;
     addMessage("note", "Sample day loaded: a support line, 08:00-22:00, 30-minute intervals, 28 intervals.");
     send("Build the coverage plan for this day.");

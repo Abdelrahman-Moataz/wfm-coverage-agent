@@ -45,6 +45,7 @@ import {
 import { askModel, PROVIDERS } from "./providers.js";
 import { search as kbSearch, passagesForPrompt, passagesForPage, loadKnowledgeBase, shelfSummary } from "./kb.js";
 import { composeAnswer, renderAnswer } from "./kb-answer.js";
+import { dataBrief, dataQuestion, classifyDataQuestion, answerDataQuestion, dataUsedFor, hasArabic } from "./data-answers.js";
 
 // ------------------------------------------------------------------ state
 
@@ -77,6 +78,12 @@ export function createState({ forecastInput = null, params = {}, files = [] } = 
     kbError: null,
     kbUsed: [],
     kb: null,
+    // Which file the loaded numbers came from, and the figures the last answer
+    // was computed from. An answer about his data is not a shelf answer: the
+    // page shows which one it is looking at.
+    forecastSource: null,
+    dataUsed: null,
+    dataAnswer: null,
   };
   if (forecastInput) addDay(state, normalizeForecast(forecastInput));
   return state;
@@ -332,6 +339,7 @@ export const TOOLS = [
         const forecast = normalizeForecast(d);
         return { label: d.label, forecast, requirements: null, staffing: null, plan: null, evaluation: null };
       });
+      state.forecastSource = { file: file.filename, sheet: sheet.name, mapping: input.mapping, sample: Boolean(file.sample) };
       state.selectedDay = 0;
       syncActive(state);
       const day = state.days[0];
@@ -1240,6 +1248,60 @@ export const TOOLS = [
     },
   },
   {
+    name: "ask_data",
+    description:
+      "Answer a question about the file he loaded, from the file's own numbers: the totals, the peak interval or day, the requirement at a time, where and by how much the plan falls short, which shifts are missing, what changes if AHT or service level changes, a column's statistics. Computes with the page's own engine and returns the figures - use them as given, do not recompute them.",
+    args: { question: "the user's question, in his own words" },
+    run(state, a) {
+      const question = String(a.question || "");
+      if (!state.forecast && !state.files.length) {
+        return {
+          summary: {
+            covered: false,
+            reason: "No file is loaded, so there are no numbers to answer from. Ask him to attach a forecast sheet, or offer the sample day.",
+          },
+          detail: { kind: "dataAnswer", data: { covered: false } },
+        };
+      }
+      if (!state.forecast && state.files.length) {
+        try {
+          runTool(state, "load_forecast_from_file", {});
+        } catch (err) {
+          return {
+            summary: {
+              covered: false,
+              reason: `The attached file is not an intraday forecast (${err.message}). Use read_table, table_stats or table_query on its columns instead.`,
+            },
+            detail: { kind: "dataAnswer", data: { covered: false } },
+          };
+        }
+      }
+      const answer = dataQuestion(state, question);
+      if (!answer) {
+        return {
+          summary: {
+            covered: false,
+            reason:
+              "That question does not map to a figure this page computes. The loaded series, totals, peak, requirement and gaps are in the state brief; use table_query or table_stats for a column question, and say so plainly if the file does not hold it.",
+          },
+          detail: { kind: "dataAnswer", data: { covered: false } },
+        };
+      }
+      if (answer.covered) state.dataUsed = dataUsedFor(answer);
+      return {
+        summary: {
+          covered: answer.covered,
+          kind: answer.intent?.kind,
+          source: answer.source,
+          headline: answer.headline,
+          figures: answer.figures,
+          reason: answer.reason,
+        },
+        detail: { kind: "dataAnswer", data: answer },
+      };
+    },
+  },
+  {
     name: "answer",
     description: "Reply to the user in chat. This ends the turn.",
     args: { message: "the reply, in the user's language" },
@@ -1346,10 +1408,13 @@ How you work:
 - Questions about the practice rather than his data (what shrinkage is, how Erlang C works, how forecast accuracy should be measured, occupancy against utilization, which shift patterns exist, how adherence is calculated): the page ships a knowledge base of real sources, and the passages retrieved for this question are below under "Retrieved from the knowledge base". Answer from those passages in your own words and name the source in a last line: "Source: <document> - <section>." Never name a document or section that is not in the passages you were given.
 - If the passages do not answer it, say plainly that it is not in the knowledge base, then answer only what they do support. Do not fill the gap with a plausible number, a benchmark or a rule you cannot point to. Call search_knowledge with different words first; if that still misses, say so.
 - Shape of an answer about the practice, whether or not he asked for it in parts: the first line answers the question in one sentence, in plain words. Then the detail - what it is, how it works, how it differs from the thing it is usually confused with, and what it means in practice - as a few short bullets. Then one example with real numbers where numbers apply. Then a single short source line: "Source: <document> - <section>." Answer every part of the question; where the passages do not support a part, say that part is not covered rather than padding it. No jargon without saying what it means in the same breath.
+- Questions about his own data (the sheet he loaded and the plan built from it): call ask_data with his question in his own words. It computes with the page's own functions and hands you the figures; quote those figures as given and never do your own arithmetic on the series. The loaded file's totals, peak, requirement, gaps and interval series are in the state brief below, so you can also answer directly from it - but any number you state must come from there or from a tool result.
+- If ask_data says the file does not hold what he asked (no such interval, no such column, nothing recorded), say that plainly and name what the file does hold. Never invent an interval, a column or a number to fill the hole.
+- An answer about his data is not a knowledge-base answer: do not cite a document for a figure that came from his file, and do not hand him a passage as if it measured his numbers. When one answer mixes both, say which part is the file and which part is the source.
 - When a file is attached and you have not read it, call read_table first, then work from its real columns and values.
 - Coverage or schedule plan from a file: load_forecast_from_file, compute_requirements, set_shrinkage, build_shifts, evaluate_plan, write_report, then answer.
 - Capacity plan (FTE per day or week): capacity_plan, then write_report, then answer. It uses the file's own volumes.
-- Questions about the numbers ("total volume", "busiest day", "average AHT", "solve this"): table_stats or table_query, then answer with the computed result.
+- Questions about the numbers ("total volume", "busiest day", "average AHT", "solve this"): ask_data first, and table_stats or table_query for a column-level or filtered question it does not cover. Then answer with the computed result.
 - If the column mapping is genuinely ambiguous, ask one short question with "answer" instead of guessing.
 - Before you build a schedule for the first time in a conversation, ask the user two things in one short message: the operating hours of the line of business, and the shift patterns it actually runs (shift length in hours at work, and the start times). Do not invent either. When he answers, call set_shift_patterns with exactly what he said, then schedule on that.
 - If he already gave them, or says to use your judgement, do not ask again: record what you have and say which assumption you filled. A 9-hour shift is 8 paid hours with a 1-hour unpaid break; say so if it matters to the numbers.
@@ -1386,6 +1451,17 @@ function stateBrief(state) {
     bits.push(`Knowledge base: ${shelf.documents} documents, ${shelf.passages} passages, loaded.`);
   } else if (state.kbError) bits.push(`Knowledge base: did not load (${state.kbError}). Say so if a question needs it.`);
   bits.push("");
+  const brief = dataBrief(state);
+  if (brief) bits.push(brief, "");
+  if (state.dataAnswer) {
+    const a = state.dataAnswer;
+    bits.push(
+      a.covered
+        ? `Computed answer to this question from the file (use these figures exactly): ${a.headline}`
+        : `This question was checked against the file and the file does not answer it: ${a.reason}`,
+      "",
+    );
+  }
   const knowledge = knowledgeContext(state);
   if (knowledge) bits.push(knowledge, "");
   bits.push("Tools:");
@@ -1454,9 +1530,12 @@ export function localCommand(message, state) {
 export async function runAgent(state, { provider, key, model, onStep, signal, history = [], userMessage = "" } = {}) {
   const emit = (step) => onStep && onStep(step, state);
 
-  // A fresh turn: the passages shown under the answer belong to this question.
+  // A fresh turn: the passages shown under the answer belong to this question,
+  // and so do the figures taken from his file.
   state.kbUsed = [];
   state.kb = null;
+  state.dataUsed = null;
+  state.dataAnswer = null;
 
   // Rules first, key or no key.
   if (provider === "local" || !PROVIDERS[provider]?.call || localCommand(userMessage, state)) {
@@ -1466,7 +1545,25 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
   // Before the model sees the question, retrieve for it: the first reply is then
   // already grounded in passages that are in its context, rather than something
   // it has to think to go looking for.
-  if (state.kbIndex && userMessage) {
+  //
+  // A question about the file he loaded is different: it is answered from the
+  // file, so it is computed here with the page's own functions, the figures are
+  // put in front of the model, and no shelf passage is offered for the same word.
+  const dataIntent = userMessage && state.forecast ? classifyDataQuestion(state, userMessage) : null;
+  if (dataIntent) {
+    dataIntent.ar = hasArabic(userMessage);
+    if (!state.evaluation && ["shortfall", "gap_size", "missing_shifts", "plan_health", "requirement_at"].includes(dataIntent.kind)) {
+      try {
+        runTool(state, "compute_requirements", {});
+        runTool(state, "build_shifts", {});
+        runTool(state, "evaluate_plan", {});
+      } catch {
+        /* the answer says what is missing instead of guessing */
+      }
+    }
+    state.dataAnswer = answerDataQuestion(state, dataIntent);
+    if (state.dataAnswer.covered) state.dataUsed = dataUsedFor(state.dataAnswer);
+  } else if (state.kbIndex && userMessage) {
     const res = kbSearch(state.kbIndex, userMessage, { k: 6 });
     if (res.hits.length) recordKnowledge(state, userMessage, res);
   }
@@ -1754,6 +1851,33 @@ function runLocalLoop(state, emit, userMessage, { resume = false, modelFailed = 
       const reply = teamAnswer(res);
       emit({ type: "answer", message: reply });
       return { reply, steps: index };
+    }
+    // A question about the file he loaded is answered from the file's own
+    // numbers, computed here. It is not a shelf passage about the same word, and
+    // it is not a request to rebuild the plan.
+    if (!state.forecast && state.files.length) {
+      try {
+        runTool(state, "load_forecast_from_file", {});
+      } catch {
+        /* not an intraday forecast: a table question, handled below */
+      }
+    }
+    if (state.forecast) {
+      const intent = classifyDataQuestion(state, userMessage);
+      if (intent) {
+        if (!state.requirements) call("compute_requirements", {}, "Erlang C on every interval before answering from the numbers.");
+        if (!state.plan && ["shortfall", "gap_size", "missing_shifts", "plan_health", "requirement_at"].includes(intent.kind)) {
+          call("build_shifts", {}, "Build the plan the question is about.");
+          call("evaluate_plan", {}, "Measure it, so the answer is a measurement and not a guess.");
+        }
+        const res = call("ask_data", { question: userMessage }, "Answer from the file's own numbers.");
+        const s = res.summary;
+        const reply = s.covered ? s.headline : s.reason;
+        if (reply) {
+          emit({ type: "answer", message: reply });
+          return { reply, steps: index };
+        }
+      }
     }
     // A question in his own words that the shelf covers is answered from the
     // shelf, plan loaded or not: it is not a request to rebuild the plan.

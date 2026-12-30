@@ -30,8 +30,22 @@ average FTE, weekly FTE, and peak concurrent agents when the file has an intrada
 
 **Questions about the file**
 
-Column statistics, filters, group-bys and aggregates (`sum`, `mean`, `min`, `max`, `count`). The model reads
-the results and answers; it is not allowed to invent a number.
+Ask about the sheet in your own words, in English or Arabic, and the answer is computed from it - not written
+from a summary the model half-read:
+
+- Where the shortfall is, and how much the plan misses by (the blocks, the worst interval, the agent-hours).
+- The peak interval, and the busiest day when the file holds several.
+- The requirement at a given time: "what is the requirement at 15:00", "محتاج كام واحد الساعة 3".
+- What changes if AHT or the service level moves: "what if AHT goes up 10%".
+- Which shifts are missing, and which fix the shape of the day.
+- Totals, the window the file covers, and any column's statistics.
+
+Every figure comes from `js/data-answers.js`, which calls the same engine functions the planner uses; the
+model is handed the computed result and is not allowed to do its own arithmetic on the series. An answer about
+the file is labelled **Answered from your file** under the reply, with the file, the sheet and the figures it
+rested on - a different label from **Answered from the knowledge base**, so a measurement of your numbers never
+reads like a document. When the file does not hold what was asked (an interval outside its window, a column it
+does not have), the reply says so and names what the file does hold instead of inventing a number.
 
 ## Roles
 
@@ -148,13 +162,14 @@ work rather than trust it.
 | `build_shifts` | Shift plan covering the requirement, on the recorded pattern |
 | `evaluate_plan` | Coverage, gaps, surplus, occupancy, service level, cost |
 | `interval_detail` | One interval, with its neighbours |
+| `ask_data` | A question about the loaded file, computed with the page's own functions: peak, requirement at a time, shortfall, what-if, missing shifts, column statistics |
 | `search_knowledge` | The knowledge base: the passages that match a question, with their document and section |
 | `write_report` | The report in the workspace panel |
 | `answer` | Reply in chat and end the turn |
 
 **No model key?** A rule-based planner drives the same tools in a fixed order and reports the same numbers. The
-chat reasoning and the file questions need a model; the plans do not, and neither does the knowledge base - with
-no key it answers a question with the passage and its source.
+chat reasoning needs a model; the plans do not, the file questions do not - they are computed on the page - and
+neither does the knowledge base: with no key it answers a question with the passage and its source.
 
 ## The maths, and its limits
 
@@ -236,6 +251,7 @@ node tests/agent.test.mjs    # tool loop, tool guards, reports
 node tests/providers.test.mjs # provider request shapes, missing-key guard
 node tests/kb.test.mjs        # the shelf: retrieval, citations, and the refusal
 node tests/kb-answer.test.mjs # the written answer: shape, both languages, the refusals
+node tests/data-answers.test.mjs # questions about the loaded file: peak, requirement, gap, what-if, refusals
 ```
 
 `tests/files.test.mjs` and `tests/agent.test.mjs` build their sample workbooks with the vendored reader, so they
