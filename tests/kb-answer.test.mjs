@@ -75,8 +75,10 @@ console.log("\noccupancy against utilization, in Arabic");
   const out = ask("إيه الفرق بين occupancy وutilization؟");
   checkShape("occupancy/utilization", out.reply, { lang: "ar" });
   ok("occupancy/utilization: explains both terms", /\*\*Occupancy:\*\*/.test(out.reply) && /\*\*Utilization:\*\*/.test(out.reply));
-  ok("occupancy/utilization: says which one is higher", /أعلى|higher/i.test(out.reply));
-  ok("occupancy/utilization: the example has both percentages", /85%/.test(out.reply) && /70%/.test(out.reply));
+  ok("occupancy/utilization: does not claim either is always higher", !/دايماً أعلى|always the (higher|larger)/i.test(out.reply));
+  ok("occupancy/utilization: gives a case where occupancy is higher", /91%/.test(out.reply) && /occupancy أعلى|occupancy is higher/i.test(out.reply));
+  ok("occupancy/utilization: gives a case where utilization is higher", /86%/.test(out.reply) && /utilization أعلى|utilization is higher/i.test(out.reply));
+  ok("occupancy/utilization: both figures appear in the example", /75%/.test(out.reply) && /72%/.test(out.reply));
   console.log(out.reply);
 }
 

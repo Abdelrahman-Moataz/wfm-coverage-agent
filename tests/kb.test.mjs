@@ -36,6 +36,18 @@ ok("the worked examples say they are the tool's own arithmetic", /arithmetic/i.t
 ok("no passage is a stub", index.chunks.every((c) => c.text.length > 120), `${Math.min(...index.chunks.map((c) => c.text.length))}`);
 ok("the shelf summary counts both", shelfSummary(index).documents === index.documents.length && shelfSummary(index).passages === index.size);
 
+console.log("claims that must not be in the shelf");
+{
+  // Occupancy and utilization divide by different things, so neither is above the
+  // other by definition. The shelf must never say one of them always is.
+  const sentences = JSON.stringify(KB)
+    .split(/(?<=[.!?])\s+/)
+    .filter((line) => /always the (higher|larger)|دايماً أعلى|is always the higher/i.test(line));
+  const offenders = sentences.filter((line) => !/neither|not |never|no one/i.test(line));
+  ok("no unqualified claim that one of them is always the higher figure", offenders.length === 0, offenders.slice(0, 2).join(" | "));
+  ok("the corrected wording is present", /neither is always the larger/i.test(JSON.stringify(KB)));
+}
+
 console.log("tokenising");
 ok("plurals fold", stem("agents") === stem("agent"));
 ok("verb forms fold", stem("forecasting") === stem("forecast"));

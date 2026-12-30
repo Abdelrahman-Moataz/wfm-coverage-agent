@@ -260,11 +260,11 @@
     },
     {
      "section": "Utilization",
-     "text": "Utilization is (handle time + available time) divided by paid onsite time. It counts both the handling and the ready-and-waiting time as utilized, and it is measured against paid hours onsite, excluding paid time off and unpaid breaks. The standard's benchmark table lists CSS utilization with a best-practice target of 86%. Because the denominator is paid time and the numerator includes idle-but-ready time, utilization is always the higher of the two figures for the same interval."
+     "text": "Utilization is (handle time + available time) divided by paid onsite time. It counts both the handling and the ready-and-waiting time as utilized, and it is measured against paid hours onsite, excluding paid time off and unpaid breaks. The standard's benchmark table lists CSS utilization with a best-practice target of 86%. Because it divides by paid onsite time rather than by on-queue time, it is a different number from occupancy and not a bigger one by definition: whichever is larger depends on how much paid time sits off the queue."
     },
     {
      "section": "The difference between them",
-     "text": "The gap between occupancy and utilization is the non-queue time inside the paid day: breaks, coaching, meetings, training, and anything else that is paid but not on the phones. A team can show 85% utilization and 70% occupancy at the same time, and both numbers are correct - they answer different questions. Reporting one and calling it the other is one of the easiest ways to make a plan look better than it is."
+     "text": "The two measures divide by different things, so neither is above the other by definition: occupancy divides handle time by handle time plus available time, while utilization divides handle time plus available time by paid hours onsite. Which one comes out larger depends on how much paid time is off the queue altogether. With 68 hours of handling and 7 hours available on 100 paid hours, utilization is 75% and occupancy is 91% - occupancy is the higher figure. With 62 hours of handling and 24 hours available on the same 100 paid hours, utilization is 86% and occupancy is 72% - now utilization is the higher one. Reporting one and calling it the other is one of the easiest ways to make a plan look better than it is."
     },
     {
      "section": "Why occupancy should not be a target on its own",
@@ -509,10 +509,10 @@
     "ar": "الـ utilization هو نسبة الوقت المدفوع اللي بيتصرف على الاتصالات أو على الاستعداد لها، فبيحسب وقت الانتظار وأنت جاهز كأنه مستغل.",
     "doc": "copc-wfm",
     "section": "Utilization",
-    "exampleEn": "The same team can show 85% utilization and 70% occupancy at once, and both numbers are correct.",
-    "exampleAr": "نفس الفريق ممكن يبان عليه 85% utilization و70% occupancy في نفس الوقت، والرقمين صح.",
-    "practiceEn": "The gap between utilization and occupancy is paid time that is not on the queue at all: breaks, coaching, meetings, training.",
-    "practiceAr": "الفرق بين الـ utilization والـ occupancy هو وقت مدفوع مش على الطابور خالص: بريكات، كوتشينج، اجتماعات، تدريب.",
+    "exampleEn": "68 hours handling and 7 hours available on 100 paid hours is 75% utilization and 91% occupancy; 62 handling and 24 available on 100 paid is 86% utilization and 72% occupancy.",
+    "exampleAr": "68 ساعة شغل و7 ساعات انتظار على 100 ساعة مدفوعة = 75% utilization و91% occupancy؛ و62 ساعة شغل و24 انتظار على 100 ساعة مدفوعة = 86% utilization و72% occupancy.",
+    "practiceEn": "The two divide by different things: the gap between them is paid time that is not on the queue at all - breaks, coaching, meetings, training - and either can come out the larger figure.",
+    "practiceAr": "الاثنين بيقسموا على حاجة مختلفة: الفرق بينهم هو وقت مدفوع مش على الطابور خالص (بريك، كوتشينج، اجتماعات، تدريب)، وأي واحد فيهم ممكن يطلع أكبر من التاني.",
     "label": "Utilization"
    },
    {
@@ -764,12 +764,12 @@
     "id": "occupancy-utilization",
     "a": "occupancy",
     "b": "utilization",
-    "en": "Occupancy is handle time against handle time plus ready-and-waiting time; utilization also counts the rest of the paid day, so it is always the higher number. The gap between them is paid time that is not on the queue at all - breaks, coaching, meetings, training.",
-    "ar": "الـ occupancy بيقيس وقت الشغل على الاتصالات بالنسبة لوقت الشغل + وقت الانتظار وأنت جاهز؛ والـ utilization بيحسب كمان باقي اليوم المدفوع، فدايماً أعلى. والفرق بينهم هو وقت مدفوع مش على الطابور خالص: بريكات، كوتشينج، اجتماعات، تدريب.",
+    "en": "Occupancy is handle time divided by handle time plus ready-and-waiting time; utilization is handle time plus ready-and-waiting time divided by paid hours onsite. They divide by different things, so neither is always the larger: the gap between them is the paid time that is not on the queue at all - breaks, coaching, meetings, training - and whether that gap is bigger or smaller than the ready-and-waiting time decides which figure comes out higher.",
+    "ar": "الـ occupancy هو وقت الشغل مقسوم على وقت الشغل + وقت الانتظار وأنت جاهز؛ والـ utilization هو وقت الشغل + وقت الانتظار مقسوم على الساعات المدفوعة اللي أنت فيها onsite. كل واحد بيقسم على حاجة مختلفة، فمفيش واحد فيهم دايماً أكبر: الفرق بينهم هو الوقت المدفوع اللي مش على الطابور خالص (بريك، كوتشينج، اجتماعات، تدريب)، وكبر الفرق ده أو صغره بالنسبة لوقت الانتظار هو اللي بيحدد مين فيهم يطلع أعلى.",
     "doc": "occupancy",
     "section": "The difference between them",
-    "exampleEn": "The same team can show 85% utilization and 70% occupancy at the same time, and both numbers are correct.",
-    "exampleAr": "نفس الفريق ممكن يبان عليه 85% utilization و70% occupancy في نفس الوقت، والرقمين صح.",
+    "exampleEn": "68 hours handling and 7 hours available on 100 paid hours: utilization 75%, occupancy 91%, so occupancy is higher. 62 handling and 24 available on the same 100 paid hours: utilization 86%, occupancy 72%, so utilization is higher.",
+    "exampleAr": "68 ساعة شغل و7 ساعات انتظار على 100 ساعة مدفوعة: utilization 75% وoccupancy 91%، يعني الـ occupancy أعلى. و62 ساعة شغل و24 انتظار على نفس الـ 100 ساعة: utilization 86% وoccupancy 72%، يعني الـ utilization أعلى.",
     "exampleDoc": "occupancy",
     "exampleSection": "The difference between them"
    },

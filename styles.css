@@ -470,3 +470,11 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
 .src-list summary { display: inline; cursor: pointer; color: var(--ink-3); font-size: 11px; }
 .src-list li { margin: 2px 0 3px; }
 .src-list details p { margin: 4px 0 6px; color: var(--ink-2); line-height: 1.5; }
+
+/* the answer, in the trace panel, rendered the same way as in the chat */
+.step-answer { font-size: 12.5px; color: var(--ink); line-height: 1.5; }
+.step-answer p { margin: 0 0 5px; }
+.step-answer p:last-child { margin-bottom: 0; }
+.step-answer ul { margin: 3px 0 6px; padding-left: 16px; }
+.step-answer li { margin: 1px 0; }
+.step-answer strong { font-weight: 650; }

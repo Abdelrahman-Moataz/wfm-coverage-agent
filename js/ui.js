@@ -454,7 +454,7 @@ function renderStep(step) {
     card.className = `step ${step.type}`;
     card.innerHTML = `
       <div class="step-head"><span class="step-n">${step.type === "answer" ? "✓" : "!"}</span><span class="step-tool">${escapeHtml(step.type)}</span></div>
-      <p class="step-thought">${escapeHtml(step.message || "")}</p>`;
+      <div class="step-answer" dir="auto">${renderMarkdown(step.message || "")}</div>`;
   }
   els.trace.appendChild(card);
   els.trace.scrollTop = els.trace.scrollHeight;
