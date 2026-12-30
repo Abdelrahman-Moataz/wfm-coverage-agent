@@ -44,6 +44,7 @@ import {
 } from "./adherence-asa.js";
 import { askModel, PROVIDERS } from "./providers.js";
 import { search as kbSearch, passagesForPrompt, passagesForPage, loadKnowledgeBase, shelfSummary } from "./kb.js";
+import { composeAnswer, renderAnswer } from "./kb-answer.js";
 
 // ------------------------------------------------------------------ state
 
@@ -1309,7 +1310,7 @@ export async function ensureKnowledge(state, url) {
 // It is a quote rather than a written answer, and the reply says so.
 export function knowledgeAnswer(state, message) {
   if (!state.kbIndex) return null;
-  const res = kbSearch(state.kbIndex, message, { k: 3 });
+  const res = kbSearch(state.kbIndex, message, { k: 5 });
   const shelf = shelfSummary(state.kbIndex);
   const refusal =
     `That is not in the knowledge base: nothing in it covers enough of the question to answer it without guessing. ` +
@@ -1322,16 +1323,9 @@ export function knowledgeAnswer(state, message) {
     return { covered: false, passages: [], reply: refusal };
   }
   recordKnowledge(state, message, res);
-  const first = res.hits[0].chunk;
-  const second = res.hits[1]?.chunk;
-  const reply =
-    `${first.text}\n\nSource: ${first.docTitle} - ${first.section}.` +
-    (second && second.section !== first.section && second.docId !== first.docId
-      ? `\n\nAlso ${second.docTitle} - ${second.section}.`
-      : second && second.section !== first.section
-        ? `\n\nAlso in the same document: ${second.section}.`
-        : "") +
-    `\n\nThat is the passage in its own words. Add a model key in Settings and I will write the answer out and apply it to your numbers.`;
+  const composed = composeAnswer(state.kbIndex, state.kbIndex.glossary, message, res.hits);
+  if (!composed) return { covered: false, passages: [], reply: refusal };
+  const reply = renderAnswer(composed);
   return { covered: true, passages: state.kb.passages, reply };
 }
 
@@ -1351,6 +1345,7 @@ How you work:
 - His facts beat your defaults. If he says the data covers a month, a week, a quarter, or that a named sheet holds the numbers, use exactly that: read that sheet, respect the grain he named, and say what you took from it. If a needed input is missing, say what is required and which assumption you are filling instead of quietly inventing it.
 - Questions about the practice rather than his data (what shrinkage is, how Erlang C works, how forecast accuracy should be measured, occupancy against utilization, which shift patterns exist, how adherence is calculated): the page ships a knowledge base of real sources, and the passages retrieved for this question are below under "Retrieved from the knowledge base". Answer from those passages in your own words and name the source in a last line: "Source: <document> - <section>." Never name a document or section that is not in the passages you were given.
 - If the passages do not answer it, say plainly that it is not in the knowledge base, then answer only what they do support. Do not fill the gap with a plausible number, a benchmark or a rule you cannot point to. Call search_knowledge with different words first; if that still misses, say so.
+- Shape of an answer about the practice, whether or not he asked for it in parts: the first line answers the question in one sentence, in plain words. Then the detail - what it is, how it works, how it differs from the thing it is usually confused with, and what it means in practice - as a few short bullets. Then one example with real numbers where numbers apply. Then a single short source line: "Source: <document> - <section>." Answer every part of the question; where the passages do not support a part, say that part is not covered rather than padding it. No jargon without saying what it means in the same breath.
 - When a file is attached and you have not read it, call read_table first, then work from its real columns and values.
 - Coverage or schedule plan from a file: load_forecast_from_file, compute_requirements, set_shrinkage, build_shifts, evaluate_plan, write_report, then answer.
 - Capacity plan (FTE per day or week): capacity_plan, then write_report, then answer. It uses the file's own volumes.

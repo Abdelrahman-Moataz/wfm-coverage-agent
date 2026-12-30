@@ -93,9 +93,10 @@ before it answers from anything else:
 | Intraday and real-time management | What the day's control function does, the levers inside the day, reforecasting, escalation thresholds |
 | Capacity planning and hiring | Workload hours to FTE, average against peak, lag time, attrition in the hiring plan, the grain of the plan |
 | Worked examples | Volume to load, load to headcount, the shrinkage uplift, workload hours to FTE, ASA from the queue, reading a coverage gap |
+| Glossary (English and Arabic) | 17 terms with a one-line definition, a practical line and a worked example each, and four contrasts (ASA against service level, shrinkage against absence, occupancy against utilization, adherence against conformance and attainment), every entry naming the passage it comes from |
 | The contact centre | What the operation is, what the channels change for planning, how automation is moving the work |
 
-Thirteen documents, eighty-one passages, about 45 KB of JSON - fetched once, lazily, the first time a question
+Thirteen documents, eighty-two passages and a bilingual glossary, about 69 KB of JSON - fetched once, lazily, the first time a question
 needs it, so the page still opens fast on a phone.
 
 **How an answer is found.** `js/kb.js` builds a BM25 index over the passages in the browser (a light stemmer, a
@@ -234,6 +235,7 @@ node tests/files.test.mjs    # workbook and CSV parsing, column detection, capac
 node tests/agent.test.mjs    # tool loop, tool guards, reports
 node tests/providers.test.mjs # provider request shapes, missing-key guard
 node tests/kb.test.mjs        # the shelf: retrieval, citations, and the refusal
+node tests/kb-answer.test.mjs # the written answer: shape, both languages, the refusals
 ```
 
 `tests/files.test.mjs` and `tests/agent.test.mjs` build their sample workbooks with the vendored reader, so they
@@ -249,6 +251,7 @@ js/engine.js        forecast validation, requirements, shrinkage, shifts, evalua
 js/files.js         workbook parsing, column typing, table queries, capacity plan
 js/agent.js         tool registry and the loop (model-driven and rule-based)
 js/kb.js            the knowledge base: index, retrieval, citation
+js/kb-answer.js     the written answer with no model: lead, detail, example, source
 js/kb-ui.js         the knowledge card: search the shelf, browse the documents
 kb/kb.json          the shelf itself, chunked, with every source named
 js/providers.js     Gemini and Groq calls

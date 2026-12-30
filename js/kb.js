@@ -60,7 +60,7 @@ function bigrams(tokens) {
 // ---------------------------------------------------------------- index
 
 // documents: [{id, title, publisher, url, note?, chunks:[{section, text}]}]
-export function buildIndex(documents) {
+export function buildIndex(documents, glossary = null) {
   const chunks = [];
   const docs = [];
   for (const doc of documents || []) {
@@ -95,7 +95,7 @@ export function buildIndex(documents) {
     for (const term of new Set([...c.tokens, ...c.head])) df.set(term, (df.get(term) || 0) + 1);
   }
   const avgLen = chunks.reduce((s, c) => s + c.len, 0) / (chunks.length || 1);
-  return { documents: docs, chunks, df, avgLen, size: chunks.length };
+  return { documents: docs, chunks, df, avgLen, size: chunks.length, glossary: glossary || { terms: [], contrasts: [] } };
 }
 
 const idf = (index, term) => {
@@ -199,7 +199,7 @@ export async function loadKnowledgeBase(url = "kb/kb.json", fetchImpl = typeof f
     const res = await fetchImpl(url, { cache: "force-cache" });
     if (!res.ok) throw new Error(`the knowledge base did not load (${res.status})`);
     const data = await res.json();
-    const index = buildIndex(data.documents || data);
+    const index = buildIndex(data.documents || data, data.glossary || null);
     index.builtAt = data.built || "";
     cache = index;
     pending = null;

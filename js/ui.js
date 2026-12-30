@@ -211,6 +211,8 @@ function setStatus(text, kind = "") {
 function addMessage(role, text, { markdown = role !== "user" } = {}) {
   const el = document.createElement("div");
   el.className = `msg msg-${role}`;
+  // Arabic answers read right to left; let the browser pick the direction per message.
+  el.dir = "auto";
   if (markdown && role !== "note") el.innerHTML = renderMarkdown(text);
   else el.textContent = text;
   els.messages.appendChild(el);

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>check</title>
+<style>body{margin:0}</style>
+<iframe id="f" src="index.html" style="width:1290px;height:1500px;border:0"></iframe>
+<script>
+const q = new URLSearchParams(location.search).get("q");
+const f = document.getElementById("f");
+f.onload = async () => {
+  const d = f.contentDocument, w = f.contentWindow;
+  await new Promise((r) => setTimeout(r, 800));
+  d.getElementById("message").value = q;
+  d.getElementById("send").click();
+  await new Promise((r) => setTimeout(r, 2000));
+  document.title = "answers:" + d.querySelectorAll(".msg-agent").length + " bullets:" + d.querySelectorAll(".msg-agent li").length + " sources:" + d.querySelectorAll(".msg-sources li").length;
+};
+</script>
