@@ -50,6 +50,8 @@ const shortDay = () =>
   const state = shortDay();
   const bare = await runAgent(state, { provider: "local", userMessage: "how many agents do I need at 3?" });
   assert.match(bare.reply, /15:00/, `a bare "3" should read as 15:00: ${bare.reply}`);
+  const arabicHour = await runAgent(state, { provider: "local", userMessage: "محتاج كام واحد الساعة 7:30؟" });
+  assert.match(arabicHour.reply, /19:30/, `"الساعة 7:30" is the evening on an 08:00-22:00 file: ${arabicHour.reply}`);
   const outside = await runAgent(state, { provider: "local", userMessage: "What is the requirement at 03:00?" });
   assert.match(outside.reply, /no interval at 03:00|08:00-22:00/, `reply: ${outside.reply}`);
   assert.equal(outside.state?.dataUsed ?? state.dataUsed, state.dataUsed, "state is shared");

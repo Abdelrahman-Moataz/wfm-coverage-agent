@@ -210,12 +210,19 @@ export function pickTime(text, forecast) {
   const cands = [];
   let m;
   const re1 = /(\d{1,2}):(\d{2})\s*(am|pm)?/g;
-  while ((m = re1.exec(t))) cands.push({ h: +m[1], mm: +m[2], ap: m[3], exact: true });
-  const re2 = /(?:at|around|by|الساعة|الساعه|الساعه|على|في)\s+(\d{1,2})\s*(am|pm)?/g;
-  while ((m = re2.exec(t))) cands.push({ h: +m[1], mm: 0, ap: m[2] });
+  while ((m = re1.exec(t))) {
+    // "الساعة 7:30" is the hour he works, not the small hours: the cue before the
+    // number is what makes a morning hour readable as the afternoon.
+    const before = t.slice(Math.max(0, m.index - 16), m.index);
+    cands.push({ h: +m[1], mm: +m[2], ap: m[3], exact: true, cue: /الساعة|الساعه/.test(before) });
+  }
+  // Not the hour half of an HH:MM: "at 03:00" is one time, not 03:00 and 03.
+  const re2 = /(?:at|around|by|الساعة|الساعه|على|في)\s+(\d{1,2})(?!\d)(?!\s*:\d{2})\s*(am|pm)?/g;
+  while ((m = re2.exec(t))) cands.push({ h: +m[1], mm: 0, ap: m[2], cue: /الساعة|الساعه/.test(m[0]) });
   if (!cands.length) return null;
   const open = forecast?.openMin ?? 0;
   const close = forecast?.closeMin ?? 1440;
+  const resolved = [];
   for (const c of cands) {
     if (c.h > 24 || c.mm > 59) continue;
     let h = c.h;
@@ -224,13 +231,17 @@ export function pickTime(text, forecast) {
     let min = h * 60 + c.mm;
     if (min < open || min >= close) {
       // A bare hour reads as the working day: "at 3" on an 08:00-22:00 file is
-      // 15:00. An explicit 03:00 stays 03:00 and is reported as outside the file.
-      const shifted = !c.ap && !c.exact && h < 12 ? (h + 12) * 60 : min;
+      // 15:00, and so is "الساعة 7:30". An explicit English "at 03:00" stays
+      // 03:00 and is reported as outside the file, because on a night line that
+      // is a real question and guessing would answer a different one.
+      const shiftable = (!c.ap && !c.exact) || (c.cue && min < open);
+      const shifted = shiftable && h < 12 ? (h + 12) * 60 + c.mm : min;
       if (shifted >= open && shifted < close) min = shifted;
     }
-    return { min, label: fmtTime(min) };
+    resolved.push({ min, label: fmtTime(min), inside: min >= open && min < close });
   }
-  return null;
+  if (!resolved.length) return null;
+  return resolved.find((r) => r.inside) || resolved[0];
 }
 
 function pickColumn(state, message, { numeric = false } = {}) {
@@ -374,8 +385,8 @@ export function answerDataQuestion(state, intent) {
     if (detail) {
       base.figures.push({ label: "On the roster", value: `${n1(detail.staffed)} (${detail.delta >= 0 ? "+" : ""}${n1(detail.delta)})` });
       base.headline = L(
-        `At ${detail.time} the requirement is ${n1(required)} productive agents, ${n1(commitment)} on the roster once ${state.params.shrinkagePct}% shrinkage and ${state.params.absencePct}% absence are counted. The plan has ${n1(detail.staffed)} there, so it is ${detail.delta < 0 ? `${n1(-detail.delta)} short` : `${n1(detail.delta)} over`}. Volume ${row.volume}, AHT ${row.ahtSec}s, occupancy ${pct((row.occupancy || 0) * 100)}, modelled service level ${pct((row.sl || 0) * 100)}.`,
-        `الساعة ${detail.time} الاحتياج ${n1(required)} فرد إنتاجي، و${n1(commitment)} على الجدول بعد ${state.params.shrinkagePct}% shrinkage و${state.params.absencePct}% غياب. الخطة فيها ${n1(detail.staffed)}، يعني ${detail.delta < 0 ? `ناقص ${n1(-detail.delta)}` : `زيادة ${n1(detail.delta)}`}. الحجم ${row.volume}، الـAHT ${row.ahtSec} ثانية، الإشغال ${pct((row.occupancy || 0) * 100)}، ومستوى الخدمة الموديل ${pct((row.sl || 0) * 100)}.`,
+        `At ${detail.time} the requirement is ${n1(required)} productive agents, ${n1(commitment)} on the roster once ${state.params.shrinkagePct}% shrinkage and ${state.params.absencePct}% absence are counted. The plan has ${n1(detail.staffed)} there: ${detail.delta < -0.34 ? `${n1(-detail.delta)} short` : detail.delta > 0.34 ? `${n1(detail.delta)} over` : "on plan"}. Volume ${row.volume}, AHT ${row.ahtSec}s, occupancy ${pct((row.occupancy || 0) * 100)}, modelled service level ${pct((row.sl || 0) * 100)}.`,
+        `الساعة ${detail.time} الاحتياج ${n1(required)} فرد إنتاجي، و${n1(commitment)} على الجدول بعد ${state.params.shrinkagePct}% shrinkage و${state.params.absencePct}% غياب. الخطة فيها ${n1(detail.staffed)}: ${detail.delta < -0.34 ? `ناقص ${n1(-detail.delta)}` : detail.delta > 0.34 ? `زيادة ${n1(detail.delta)}` : "مطابقة للخطة"}. الحجم ${row.volume}، الـAHT ${row.ahtSec} ثانية، الإشغال ${pct((row.occupancy || 0) * 100)}، ومستوى الخدمة الموديل ${pct((row.sl || 0) * 100)}.`,
       );
     } else {
       base.headline = L(
