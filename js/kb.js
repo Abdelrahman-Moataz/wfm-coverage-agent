@@ -1,0 +1,224 @@
+// The knowledge base: real workforce-management material shipped with the page,
+// chunked, indexed in the browser, and retrieved per question.
+//
+// No server and no build step: kb/kb.json is fetched once, lazily, the first time
+// something asks a question. The index is a plain BM25 over the chunk text plus a
+// title/section boost and a phrase bonus - at this size (a hundred-odd passages)
+// lexical retrieval finds the right passage, and it can be explained to the person
+// reading the answer.
+//
+// Every chunk carries its document's title and URL, so an answer can always be
+// traced back to the passage it came from. Nothing here invents text: retrieval
+// only ever returns passages that are in the file.
+
+const STOP = new Set(
+  `a an and are as at be been being but by can could did do does doing done for from had has have having he her here hers him his how i if in into is it its itself just me more most my no nor not of off on once only or other our out over own same she should so some such than that the their them then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your about above after again against all am any because before below between both during each few further myself ourselves yourself yourselves ours theirs you're it's don't doesn't isn't aren't we're they're i'm there's what's how's can't won't shouldn't wouldn't couldn't let's also may might must shall using use used get got give given make makes made say says said see seen tell told want need needs know knows think like way well much many even still yet ever never always often sometimes usually per each via vs etc eg ie`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
+// A light stemmer, not a linguist: enough that "agents" finds "agent",
+// "forecasting" finds "forecast", and "scheduled" finds "schedule".
+export function stem(word) {
+  let w = String(word || "").toLowerCase();
+  if (w.length > 5 && w.endsWith("ation")) w = w.slice(0, -3);
+  else if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
+  else if (w.length > 4 && w.endsWith("ing")) w = w.slice(0, -3);
+  else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith("es")) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+  if (w.length > 4 && w.endsWith("e")) w = w.slice(0, -1);
+  return w;
+}
+
+export function tokenize(text) {
+  const out = [];
+  const raw = String(text || "")
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .split(/[^a-z0-9%.]+/);
+  for (const piece of raw) {
+    const t = piece.replace(/^[.%,]+|[.%,]+$/g, "");
+    if (!t || t.length < 2) continue;
+    if (STOP.has(t)) continue;
+    if (/^\d+$/.test(t)) {
+      out.push(t);
+      continue;
+    }
+    out.push(stem(t));
+  }
+  return out;
+}
+
+// Bigrams of the token stream: "service level" as a phrase, not two words.
+function bigrams(tokens) {
+  const out = [];
+  for (let i = 0; i < tokens.length - 1; i++) out.push(`${tokens[i]} ${tokens[i + 1]}`);
+  return out;
+}
+
+// ---------------------------------------------------------------- index
+
+// documents: [{id, title, publisher, url, note?, chunks:[{section, text}]}]
+export function buildIndex(documents) {
+  const chunks = [];
+  const docs = [];
+  for (const doc of documents || []) {
+    if (!doc || !Array.isArray(doc.chunks)) continue;
+    const meta = { id: doc.id, title: doc.title, publisher: doc.publisher || "", url: doc.url || "", note: doc.note || "" };
+    docs.push({ ...meta, sections: doc.chunks.map((c) => c.section).filter(Boolean) });
+    doc.chunks.forEach((chunk, i) => {
+      const text = String(chunk.text || "").trim();
+      if (!text) return;
+      const body = tokenize(text);
+      const head = tokenize(`${doc.title || ""} ${chunk.section || ""}`);
+      const sectionTokens = tokenize(chunk.section || "");
+      chunks.push({
+        n: chunks.length,
+        docId: meta.id,
+        docTitle: meta.title,
+        publisher: meta.publisher,
+        url: meta.url,
+        section: chunk.section || "",
+        text,
+        tokens: body,
+        head,
+        headSet: new Set(head),
+        sectionTokens,
+        grams: new Set(bigrams(body)),
+        len: body.length || 1,
+      });
+    });
+  }
+  const df = new Map();
+  for (const c of chunks) {
+    for (const term of new Set([...c.tokens, ...c.head])) df.set(term, (df.get(term) || 0) + 1);
+  }
+  const avgLen = chunks.reduce((s, c) => s + c.len, 0) / (chunks.length || 1);
+  return { documents: docs, chunks, df, avgLen, size: chunks.length };
+}
+
+const idf = (index, term) => {
+  const n = index.df.get(term) || 0;
+  return Math.log(1 + (index.size - n + 0.5) / (n + 0.5));
+};
+
+// ---------------------------------------------------------------- search
+
+const K1 = 1.35;
+const B = 0.72;
+const HEAD_BOOST = 2.2;
+// A short section heading whose every word is in the question is the passage that
+// defines the thing asked about ("Occupancy", "Service level", "What shrinkage is").
+const DEFINITION_BOOST = 2;
+const PHRASE_BOOST = 1.25;
+
+export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
+  if (!index || !index.chunks.length) return { hits: [], match: 0, terms: [] };
+  const tokens = tokenize(query);
+  const terms = [...new Set(tokens)];
+  if (!terms.length) return { hits: [], match: 0, terms: [] };
+  const grams = bigrams(tokens);
+
+  // Numbers in a question are inputs (60 contacts, 400 seconds), not concepts:
+  // they carry no meaning the shelf can match, so they do not count against
+  // coverage. Otherwise "60 calls an hour at 400 seconds" would look unanswered.
+  const concepts = terms.filter((t) => !/^\d+$/.test(t));
+  const weigh = concepts.length ? concepts : terms;
+  const total = weigh.reduce((s, t) => s + idf(index, t), 0) || 1;
+  const scored = [];
+  for (const c of index.chunks) {
+    let score = 0;
+    const tf = new Map();
+    for (const t of c.tokens) tf.set(t, (tf.get(t) || 0) + 1);
+    for (const term of terms) {
+      const f = tf.get(term) || 0;
+      if (f) {
+        const norm = f * (K1 + 1);
+        score += idf(index, term) * (norm / (f + K1 * (1 - B + (B * c.len) / index.avgLen)));
+      }
+      if (c.headSet.has(term)) score += idf(index, term) * HEAD_BOOST;
+    }
+    for (const g of grams) if (c.grams.has(g)) score += PHRASE_BOOST;
+    if (c.sectionTokens.length && c.sectionTokens.length <= 3 && c.sectionTokens.every((t) => terms.includes(t))) score += DEFINITION_BOOST;
+    if (score > 0) scored.push({ chunk: c, score });
+  }
+  scored.sort((a, b) => b.score - a.score || a.chunk.n - b.chunk.n);
+  const hits = scored.slice(0, Math.max(1, k));
+
+  // How much of the question the best passages actually cover: the share of the
+  // query's information weight that the returned chunks contain. A question the
+  // shelf does not answer scores low, and the caller says so instead of guessing.
+  const covered = new Set();
+  for (const h of hits) for (const t of h.chunk.tokens) if (weigh.includes(t)) covered.add(t);
+  const match = [...covered].reduce((s, t) => s + idf(index, t), 0) / total;
+
+  return { hits: hits.map((h) => ({ ...h, match })), match, terms };
+}
+
+// The passages as the model sees them: numbered, with their document and section
+// named, so a citation can name the same thing the reader will see.
+export function passagesForPrompt(hits) {
+  if (!hits.length) return "";
+  return hits
+    .map((h, i) => `[K${i + 1}] ${h.chunk.docTitle} - ${h.chunk.section}\n${h.chunk.text}`)
+    .join("\n\n");
+}
+
+// What the page shows under an answer: the document, the section, the link, and
+// the passage itself so the person can read the source.
+export function passagesForPage(hits) {
+  return hits.map((h) => ({
+    key: h.chunk.docTitle,
+    section: h.chunk.section,
+    title: h.chunk.docTitle,
+    publisher: h.chunk.publisher,
+    url: h.chunk.url,
+    text: h.chunk.text,
+  }));
+}
+
+export function shelfSummary(index) {
+  if (!index) return { documents: 0, passages: 0 };
+  return { documents: index.documents.length, passages: index.size };
+}
+
+// ---------------------------------------------------------------- loading
+
+let cache = null;
+let pending = null;
+
+// Fetched once, from the page's own folder. A page opened from the file system has
+// no fetch for a relative path in some browsers, so a failure is not fatal: the
+// assistant says the shelf did not load and everything else keeps working.
+export async function loadKnowledgeBase(url = "kb/kb.json", fetchImpl = typeof fetch === "function" ? fetch : null) {
+  if (cache) return cache;
+  if (pending) return pending;
+  if (!fetchImpl) throw new Error("no fetch available to load the knowledge base");
+  pending = (async () => {
+    const res = await fetchImpl(url, { cache: "force-cache" });
+    if (!res.ok) throw new Error(`the knowledge base did not load (${res.status})`);
+    const data = await res.json();
+    const index = buildIndex(data.documents || data);
+    index.builtAt = data.built || "";
+    cache = index;
+    pending = null;
+    return index;
+  })();
+  try {
+    return await pending;
+  } catch (err) {
+    pending = null;
+    throw err;
+  }
+}
+
+export function setKnowledgeBase(index) {
+  cache = index;
+  pending = null;
+  return cache;
+}
+
+export function hasKnowledgeBase() {
+  return !!cache;
+}

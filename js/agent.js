@@ -43,6 +43,7 @@ import {
   ADHERENCE_TARGET,
 } from "./adherence-asa.js";
 import { askModel, PROVIDERS } from "./providers.js";
+import { search as kbSearch, passagesForPrompt, passagesForPage, loadKnowledgeBase, shelfSummary } from "./kb.js";
 
 // ------------------------------------------------------------------ state
 
@@ -69,6 +70,12 @@ export function createState({ forecastInput = null, params = {}, files = [] } = 
     whatIf: null,
     forecastProjection: null,
     hiringPlan: null,
+    // The knowledge base: the index once it has loaded, the passages retrieved
+    // this turn (which the page shows under the answer), and the last search.
+    kbIndex: null,
+    kbError: null,
+    kbUsed: [],
+    kb: null,
   };
   if (forecastInput) addDay(state, normalizeForecast(forecastInput));
   return state;
@@ -1210,6 +1217,28 @@ export const TOOLS = [
     },
   },
   {
+    name: "search_knowledge",
+    description:
+      "Search the WFM knowledge base shipped with the page: the COPC CX Standard, Erlang and queueing maths, forecasting and accuracy measures, shrinkage, occupancy, adherence and rostering. Returns the passages that match, each with its document and section, so the answer can cite them.",
+    args: { query: "what to look for, in the words of the question", k: "how many passages, default 5, max 8" },
+    run(state, a) {
+      if (!state.kbIndex) throw new Error("the knowledge base has not loaded in this page");
+      const query = String(a.query || "").trim();
+      if (!query) throw new Error("search_knowledge needs a query");
+      const k = Math.min(8, Math.max(1, Number(a.k) || 5));
+      const res = kbSearch(state.kbIndex, query, { k });
+      recordKnowledge(state, query, res);
+      return {
+        summary: {
+          query,
+          coverage: Number(res.match.toFixed(2)),
+          passages: res.hits.map((h) => ({ document: h.chunk.docTitle, section: h.chunk.section, text: h.chunk.text })),
+        },
+        detail: { kind: "knowledge", knowledge: state.kb },
+      };
+    },
+  },
+  {
     name: "answer",
     description: "Reply to the user in chat. This ends the turn.",
     args: { message: "the reply, in the user's language" },
@@ -1230,6 +1259,82 @@ export function runTool(state, name, args = {}) {
   return tool.run(state, args && typeof args === "object" ? args : {});
 }
 
+// ------------------------------------------------------------- knowledge
+
+// How much of the question the passages have to cover before the page calls it
+// answered. Below this the shelf says it does not have it, rather than handing
+// over the nearest passage and letting it read as an answer.
+export const KB_COVERED = 0.34;
+
+// Every retrieval in a turn lands here: the latest search, and the running list
+// of passages the answer may have come from, which the page prints under it.
+function recordKnowledge(state, query, res) {
+  const passages = passagesForPage(res.hits);
+  state.kb = { query, match: res.match, hits: res.hits, passages };
+  const seen = new Set((state.kbUsed || []).map((p) => `${p.title}|${p.section}`));
+  for (const p of passages) {
+    const key = `${p.title}|${p.section}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    state.kbUsed.push(p);
+  }
+  return state.kb;
+}
+
+// The passages as the model sees them, numbered, under a heading that says what
+// they are and how far they answer the question.
+function knowledgeContext(state) {
+  if (!state.kb || !state.kb.hits.length) return "";
+  return [
+    `Retrieved from the knowledge base for this question (${Math.round(state.kb.match * 100)}% of its terms covered):`,
+    passagesForPrompt(state.kb.hits),
+  ].join("\n");
+}
+
+// Load the shelf once per page. A page opened without a server (file://) cannot
+// fetch it; the error is kept and the assistant says the shelf did not load.
+export async function ensureKnowledge(state, url) {
+  if (state.kbIndex) return state.kbIndex;
+  try {
+    state.kbIndex = await loadKnowledgeBase(url);
+    state.kbError = null;
+  } catch (err) {
+    state.kbError = err.message || "the knowledge base did not load";
+    state.kbIndex = null;
+  }
+  return state.kbIndex;
+}
+
+// The no-model answer: the passage itself, quoted, with its document and section.
+// It is a quote rather than a written answer, and the reply says so.
+export function knowledgeAnswer(state, message) {
+  if (!state.kbIndex) return null;
+  const res = kbSearch(state.kbIndex, message, { k: 3 });
+  const shelf = shelfSummary(state.kbIndex);
+  const refusal =
+    `That is not in the knowledge base: nothing in it covers enough of the question to answer it without guessing. ` +
+    `The shelf holds ${shelf.documents} documents and ${shelf.passages} passages - the COPC workforce-management standard, ` +
+    `Erlang and queueing maths, forecasting and accuracy, shrinkage, occupancy, adherence and rostering.`;
+  if (!res.hits.length || res.match < KB_COVERED) {
+    // Not an answer: do not print the nearest passage under it as if it were one.
+    state.kb = null;
+    state.kbUsed = [];
+    return { covered: false, passages: [], reply: refusal };
+  }
+  recordKnowledge(state, message, res);
+  const first = res.hits[0].chunk;
+  const second = res.hits[1]?.chunk;
+  const reply =
+    `${first.text}\n\nSource: ${first.docTitle} - ${first.section}.` +
+    (second && second.section !== first.section && second.docId !== first.docId
+      ? `\n\nAlso ${second.docTitle} - ${second.section}.`
+      : second && second.section !== first.section
+        ? `\n\nAlso in the same document: ${second.section}.`
+        : "") +
+    `\n\nThat is the passage in its own words. Add a model key in Settings and I will write the answer out and apply it to your numbers.`;
+  return { covered: true, passages: state.kb.passages, reply };
+}
+
 // --------------------------------------------------------------- prompting
 
 const SYSTEM = (state) => `You are a workforce management (WFM) analyst and planning agent inside a web app used by a contact-centre planner.
@@ -1244,6 +1349,8 @@ How you work:
 - Language: reply in the language the user writes in. He usually writes Egyptian Arabic; answer in the same Arabic, keep numbers and column names in Latin script. If he writes English, answer in English.
 - Never invent a number. Every figure must come from a tool result in this conversation. If he asks about his data, call a tool before answering.
 - His facts beat your defaults. If he says the data covers a month, a week, a quarter, or that a named sheet holds the numbers, use exactly that: read that sheet, respect the grain he named, and say what you took from it. If a needed input is missing, say what is required and which assumption you are filling instead of quietly inventing it.
+- Questions about the practice rather than his data (what shrinkage is, how Erlang C works, how forecast accuracy should be measured, occupancy against utilization, which shift patterns exist, how adherence is calculated): the page ships a knowledge base of real sources, and the passages retrieved for this question are below under "Retrieved from the knowledge base". Answer from those passages in your own words and name the source in a last line: "Source: <document> - <section>." Never name a document or section that is not in the passages you were given.
+- If the passages do not answer it, say plainly that it is not in the knowledge base, then answer only what they do support. Do not fill the gap with a plausible number, a benchmark or a rule you cannot point to. Call search_knowledge with different words first; if that still misses, say so.
 - When a file is attached and you have not read it, call read_table first, then work from its real columns and values.
 - Coverage or schedule plan from a file: load_forecast_from_file, compute_requirements, set_shrinkage, build_shifts, evaluate_plan, write_report, then answer.
 - Capacity plan (FTE per day or week): capacity_plan, then write_report, then answer. It uses the file's own volumes.
@@ -1279,7 +1386,13 @@ function stateBrief(state) {
   );
   if (state.evaluation) bits.push(`Current plan: ${state.evaluation.metrics.shiftCount} shifts, ${state.evaluation.metrics.scheduledHours}h paid, coverage ${state.evaluation.metrics.coveragePct}%.`);
   if (state.capacity) bits.push(`Current capacity plan: peak ${state.capacity.summary.peakFte} FTE, ${state.capacity.summary.totalPaidHours}h paid.`);
+  if (state.kbIndex) {
+    const shelf = shelfSummary(state.kbIndex);
+    bits.push(`Knowledge base: ${shelf.documents} documents, ${shelf.passages} passages, loaded.`);
+  } else if (state.kbError) bits.push(`Knowledge base: did not load (${state.kbError}). Say so if a question needs it.`);
   bits.push("");
+  const knowledge = knowledgeContext(state);
+  if (knowledge) bits.push(knowledge, "");
   bits.push("Tools:");
   for (const t of TOOLS) bits.push(`- ${t.name}: ${t.description}${Object.keys(t.args).length ? ` Args: ${JSON.stringify(t.args)}` : ""}`);
   return bits.join("\n");
@@ -1346,9 +1459,21 @@ export function localCommand(message, state) {
 export async function runAgent(state, { provider, key, model, onStep, signal, history = [], userMessage = "" } = {}) {
   const emit = (step) => onStep && onStep(step, state);
 
+  // A fresh turn: the passages shown under the answer belong to this question.
+  state.kbUsed = [];
+  state.kb = null;
+
   // Rules first, key or no key.
   if (provider === "local" || !PROVIDERS[provider]?.call || localCommand(userMessage, state)) {
     return runLocalLoop(state, emit, userMessage);
+  }
+
+  // Before the model sees the question, retrieve for it: the first reply is then
+  // already grounded in passages that are in its context, rather than something
+  // it has to think to go looking for.
+  if (state.kbIndex && userMessage) {
+    const res = kbSearch(state.kbIndex, userMessage, { k: 6 });
+    if (res.hits.length) recordKnowledge(state, userMessage, res);
   }
 
   const messages = [];
@@ -1552,6 +1677,41 @@ export function teamAnswer(result) {
     `${s.matched ?? 0} matched by id, and a peak of ${s.peakHeads ?? 0} heads on the phone at ${s.peakAt ?? "—"}.`;
 }
 
+// A period word and nothing else ("what about the week"): a follow-up that needs
+// one more word before it can be measured.
+const PERIOD_WORDS = /\b(week|weekly|month|monthly|day|daily|today|tonight|yesterday)\b|أسبوع|اسبوع|شهر|يوم|النهاردة|الشهر|الأسبوع|الاسبوع/i;
+const FILLER = /^(what|whats|about|and|the|a|an|for|of|in|on|is|are|it|its|how|to|do|does|i|we|you|me|my|our|mean|means|with|this|that|now|so|then|ok|okay|please|can|could|would|should|tell|show|give|more|again|last|next|there|here)$/;
+function barePeriod(message) {
+  const text = String(message || "").toLowerCase();
+  if (!PERIOD_WORDS.test(text)) return false;
+  const residue = text
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .split(" ")
+    .filter(Boolean)
+    .filter((w) => !PERIOD_WORDS.test(w) && !FILLER.test(w));
+  return residue.length <= 1;
+}
+
+// Nothing to plan from and no answer on the shelf: say what the page can do,
+// plainly, instead of reading like a failure about a missing key.
+function capabilityReply(state, { modelFailed = false, kb = null } = {}) {
+  const intro = modelFailed
+    ? "The model did not answer - check the key in Settings - so I answered from the commands I know. "
+    : "I work from a short list of commands rather than free text, so here is what I can do. ";
+  const head = kb && kb.reply ? `${kb.reply} ` : "";
+  if (!state.files.length && !state.forecast && !state.team) {
+    return (
+      head +
+      intro +
+      "Attach a forecast or a plan file, or press Sample day, then try one of these: " +
+      "adherence for the week, adherence for the month, coverage plan, capacity plan, what's in the file, what if AHT +10%, " +
+      "what if SL 90%, gap if 40 agents, hiring plan, who is on at 15:00, team by site, missing shifts, evening patterns on, " +
+      "forecast next week, reference, learning, sample day. Nothing broke - that phrase just is not one of them."
+    );
+  }
+  return `${head}I could not read anything to plan from yet. Attach a file with a time and a volume column, or press Sample day, then ask again.`;
+}
+
 function runLocalLoop(state, emit, userMessage, { resume = false, modelFailed = false } = {}) {
   let index = 0;
   const call = (tool, args, thought) => {
@@ -1600,6 +1760,25 @@ function runLocalLoop(state, emit, userMessage, { resume = false, modelFailed = 
       emit({ type: "answer", message: reply });
       return { reply, steps: index };
     }
+    // A question in his own words that the shelf covers is answered from the
+    // shelf, plan loaded or not: it is not a request to rebuild the plan.
+    if (state.kbIndex && !localCommand(userMessage, state)) {
+      const shelfAnswer = knowledgeAnswer(state, userMessage);
+      if (shelfAnswer && shelfAnswer.covered) {
+        index++;
+        emit({
+          type: "tool",
+          index,
+          tool: "search_knowledge",
+          args: { query: userMessage },
+          thought: "A question about the practice, so answer from the knowledge base.",
+          summary: { query: state.kb.query, coverage: Number(state.kb.match.toFixed(2)), passages: state.kb.passages.map((p) => ({ document: p.title, section: p.section })) },
+          detail: { kind: "knowledge", knowledge: state.kb },
+        });
+        emit({ type: "answer", message: shelfAnswer.reply });
+        return { reply: shelfAnswer.reply, steps: index };
+      }
+    }
     if (!state.forecast && state.files.length) {
       try {
         call("load_forecast_from_file", {}, "Load the attached sheet as the day's forecast.");
@@ -1640,28 +1819,35 @@ function runLocalLoop(state, emit, userMessage, { resume = false, modelFailed = 
     reply =
       `Rule-based planner (no model key): ${cap.dayCount} day(s), ${cap.totalWorkloadHours}h of work, ${cap.totalPaidHours}h paid, ` +
       `peak ${cap.peakFte} FTE. The capacity table is in the workspace panel.`;
-  } else if (/\b(week|month|day)\b|أسبوع|اسبوع|شهر|يوم|النهاردة/.test(String(userMessage || "").toLowerCase())) {
-    // It read a period but not a command: say so and ask the one thing it needs.
+  } else if (barePeriod(userMessage)) {
+    // "what about the week": a period and nothing else to measure. Say so and ask
+    // the one thing it needs, rather than handing over a passage about weeks.
     const low = String(userMessage || "").toLowerCase();
     const period = /month|شهر/.test(low) ? "month" : /week|أسبوع|اسبوع/.test(low) ? "week" : "day";
     reply =
       `I read that you mean the ${period}, but not what to measure. Try "adherence for the ${period}" for the roster, ` +
       `or "forecast next week" for the projection.`;
-  } else if (!state.files.length && !state.forecast && !state.team) {
-    // Nothing to plan from and nothing understood: say what I can do, plainly,
-    // instead of reading like a failure about a missing key.
-    const intro = modelFailed
-      ? "The model did not answer - check the key in Settings - so I answered from the commands I know. "
-      : "I work from a short list of commands rather than free text, so here is what I can do. ";
-    reply =
-      intro +
-      "Attach a forecast or a plan file, or press Sample day, then try one of these: " +
-      "adherence for the week, adherence for the month, coverage plan, capacity plan, what's in the file, what if AHT +10%, " +
-      "what if SL 90%, gap if 40 agents, hiring plan, who is on at 15:00, team by site, missing shifts, evening patterns on, " +
-      "forecast next week, reference, learning, sample day. Nothing broke - that phrase just is not one of them.";
+  } else if (state.kbIndex && !localCommand(userMessage, state)) {
+    // A question in his own words: the shelf answers with the passage and its
+    // source, or says it does not have it. It never guesses.
+    const kb = knowledgeAnswer(state, userMessage);
+    if (kb && kb.covered) {
+      index++;
+      emit({
+        type: "tool",
+        index,
+        tool: "search_knowledge",
+        args: { query: userMessage },
+        thought: "A question about the practice, so answer from the knowledge base.",
+        summary: { query: state.kb.query, coverage: Number(state.kb.match.toFixed(2)), passages: state.kb.passages.map((p) => ({ document: p.title, section: p.section })) },
+        detail: { kind: "knowledge", knowledge: state.kb },
+      });
+      reply = kb.reply;
+    } else {
+      reply = capabilityReply(state, { modelFailed, kb });
+    }
   } else {
-    reply =
-      "I could not read anything to plan from yet. Attach a file with a time and a volume column, or press Sample day, then ask again.";
+    reply = capabilityReply(state, { modelFailed, kb: null });
   }
   emit({ type: "answer", message: reply });
   return { reply, steps: index };

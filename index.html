@@ -9,7 +9,7 @@
       content="Chat with a workforce management agent: bring a forecast or a spreadsheet, get Erlang C requirements, a shift plan, a capacity plan and a report."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 22V13M13 22V9M18 22v-6M23 22v-9' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="styles.css?v=20261230-3" />
+    <link rel="stylesheet" href="styles.css?v=20261231-1" />
     <script src="vendor/xlsx.full.min.js"></script>
   </head>
   <body>
@@ -91,6 +91,8 @@
             <button class="chip" type="button" data-prompt="Break the team down by site.">Team by site</button>
             <button class="chip" type="button" data-prompt="Who has no shift data?">Missing shifts</button>
             <button class="chip" type="button" id="evening-chip">Evening patterns: off</button>
+            <button class="chip" type="button" data-prompt="What is the difference between occupancy and utilization?">Occupancy vs utilization</button>
+            <button class="chip" type="button" data-scroll="kb-card">Knowledge</button>
             <button class="chip" type="button" data-scroll="reference-card">Reference</button>
             <button class="chip" type="button" data-tool="forecast_forward" data-args='{"horizonDays":7}'>Forecast next week</button>
             <button class="chip" type="button" data-scroll="learn-card">Learning</button>
@@ -205,6 +207,14 @@
           <p class="hint dim">Intervals down the side for the full 24 hours, one column per day, and each cell is the variance against the commitment grossed up by the factor above — the same measure as "Variance With Shrinkage 110%" in his own action plan. Green is heads above, red is heads short.</p>
         </div>
 
+        <div class="card" id="knowledge-card" hidden>
+          <div class="card-head">
+            <h2>From the knowledge base</h2>
+            <span class="muted" id="knowledge-meta"></span>
+          </div>
+          <div id="knowledge-body"></div>
+        </div>
+
         <div class="card" id="report-card" hidden>
           <div class="card-head">
             <h2>Report</h2>
@@ -223,6 +233,26 @@
             <span class="muted" id="learn-meta">no server, nothing uploaded</span>
           </div>
           <div id="learn-body"></div>
+        </div>
+
+        <div class="card" id="kb-card">
+          <div class="card-head">
+            <h2>Knowledge base</h2>
+            <span class="muted" id="kb-meta">loading</span>
+          </div>
+          <div id="kb-body">
+            <p class="hint">
+              The shelf the answers come from: real workforce-management sources, shipped with this page. Every answer names the
+              document and the section it used, and when the shelf does not cover something the agent says so instead of guessing.
+              Search it here, or ask in the chat.
+            </p>
+            <div class="ref-tools">
+              <input id="kb-search" type="search" placeholder="Search the shelf: shrinkage, ASA, occupancy, forecast accuracy, shift patterns..." autocomplete="off" />
+            </div>
+            <div id="kb-examples" class="kb-examples"></div>
+            <div id="kb-results"></div>
+            <div id="kb-docs" class="kb-docs"></div>
+          </div>
         </div>
 
         <div class="card" id="reference-card">
@@ -256,7 +286,8 @@
       maths is local.
     </footer>
 
-    <script type="module" src="js/ui.js?v=20261230-3"></script>
-    <script type="module" src="js/learn-ui.js?v=20261230-3"></script>
+    <script type="module" src="js/ui.js?v=20261231-1"></script>
+    <script type="module" src="js/learn-ui.js?v=20261231-1"></script>
+    <script type="module" src="js/kb-ui.js?v=20261231-1"></script>
   </body>
 </html>

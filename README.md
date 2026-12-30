@@ -74,6 +74,51 @@ operation: run it on your own export and read the number it gives you.
 Everything in `samples/` and `models/` is synthetic. Real workbooks stay on the machine they came from, and
 `.gitignore` keeps spreadsheets and exported CSVs out of the repository.
 
+## Ask it anything about the work (the knowledge base)
+
+The page ships a knowledge base of real workforce-management material, and the assistant answers from it
+before it answers from anything else:
+
+| Document | What it carries |
+| --- | --- |
+| COPC CX Standard for Customer Operations, Release 7.0 | Forecasting and capacity planning (2.4), scheduling and real-time management (2.5), and the metric definitions: service level, ASA, abandonment, AHT, occupancy, utilization, shrinkage, adherence, attainment, forecast accuracy, interval, lag time |
+| Erlang traffic theory (Erlang B and C) | Offered load, the waiting probability, service level and ASA from Erlang C, the assumptions, and where the model misleads |
+| Queueing theory and Little's law | What a queueing model computes, M/M/c, workload as arrivals x handle time, and why waiting explodes near full utilisation |
+| Forecasting: Principles and Practice (OTexts) | Trend, seasonality and cycles, the benchmark methods, decomposition, calendar adjustments, training and test sets |
+| Measuring forecast accuracy | MAE, RMSE, MAPE and its traps, WAPE, MASE, bias, and why the interval matters as well as the day |
+| Shrinkage and absence | What shrinkage is, what belongs in it, why absence is a separate input, the uplift arithmetic, how absence is measured |
+| Occupancy and utilization | The two formulas, the difference between them, why occupancy is not a target on its own, the planning cap |
+| Adherence, conformance and attainment | The three questions, the standard's worked example, interval-level measurement, why adherence is the supply side |
+| Shift patterns and rostering | Three-shift, four-on/three-off, twelve-hour plans, continental and 24/7, split shifts, earlies and lates, rotation and notice, hard and soft constraints, compressed weeks |
+| Intraday and real-time management | What the day's control function does, the levers inside the day, reforecasting, escalation thresholds |
+| Capacity planning and hiring | Workload hours to FTE, average against peak, lag time, attrition in the hiring plan, the grain of the plan |
+| Worked examples | Volume to load, load to headcount, the shrinkage uplift, workload hours to FTE, ASA from the queue, reading a coverage gap |
+| The contact centre | What the operation is, what the channels change for planning, how automation is moving the work |
+
+Thirteen documents, eighty-one passages, about 45 KB of JSON - fetched once, lazily, the first time a question
+needs it, so the page still opens fast on a phone.
+
+**How an answer is found.** `js/kb.js` builds a BM25 index over the passages in the browser (a light stemmer, a
+title and section boost, a phrase bonus, and a bonus for a short section heading whose words are all in the
+question). It is lexical on purpose: at this size it puts the right passage first, and the ranking can be
+explained to the person reading the answer. No server, no embedding model, no upload.
+
+**How an answer is cited.** Every passage carries its document, its section and its URL. Each answer prints the
+passages it was given under the reply, and the model is told to name the document and the section it answered
+from. The list under the reply is built from what was actually retrieved, not from what the model claimed.
+
+**When it does not know.** If the question's terms are not covered by the passages, the page says so - "that is
+not in the knowledge base" - and answers only what the passages do support. A confident wrong answer about
+staffing maths or a published metric definition is worse than an honest gap, so the retrieval reports how much
+of the question it covered, and below that line the page refuses rather than hands over the nearest passage.
+
+**With no key.** The shelf answers on its own: it returns the passage itself, in its own words, with its
+document and section, and says that is what it is. Everything else on the page keeps working as before.
+
+**Adding a document.** Append it to `kb/kb.json` as `{id, title, publisher, url, note, chunks:[{section, text}]}`.
+Keep a chunk to one idea, 300-900 characters, paraphrase rather than copy, and keep the title, the publisher and
+the URL with it. `kb/README.md` lists the sources and the rule for quoting them.
+
 ## How the agent works
 
 It is a tool loop, not a prompt. Each turn the model replies with one JSON object:
@@ -102,11 +147,13 @@ work rather than trust it.
 | `build_shifts` | Shift plan covering the requirement, on the recorded pattern |
 | `evaluate_plan` | Coverage, gaps, surplus, occupancy, service level, cost |
 | `interval_detail` | One interval, with its neighbours |
+| `search_knowledge` | The knowledge base: the passages that match a question, with their document and section |
 | `write_report` | The report in the workspace panel |
 | `answer` | Reply in chat and end the turn |
 
 **No model key?** A rule-based planner drives the same tools in a fixed order and reports the same numbers. The
-chat reasoning and the file questions need a model; the plans do not.
+chat reasoning and the file questions need a model; the plans do not, and neither does the knowledge base - with
+no key it answers a question with the passage and its source.
 
 ## The maths, and its limits
 
@@ -186,6 +233,7 @@ node tests/engine.test.mjs   # Erlang C, shrinkage, shift construction, evaluati
 node tests/files.test.mjs    # workbook and CSV parsing, column detection, capacity plan
 node tests/agent.test.mjs    # tool loop, tool guards, reports
 node tests/providers.test.mjs # provider request shapes, missing-key guard
+node tests/kb.test.mjs        # the shelf: retrieval, citations, and the refusal
 ```
 
 `tests/files.test.mjs` and `tests/agent.test.mjs` build their sample workbooks with the vendored reader, so they
@@ -200,6 +248,9 @@ js/erlang.js        Erlang B/C, service level, required agents
 js/engine.js        forecast validation, requirements, shrinkage, shifts, evaluation, report
 js/files.js         workbook parsing, column typing, table queries, capacity plan
 js/agent.js         tool registry and the loop (model-driven and rule-based)
+js/kb.js            the knowledge base: index, retrieval, citation
+js/kb-ui.js         the knowledge card: search the shelf, browse the documents
+kb/kb.json          the shelf itself, chunked, with every source named
 js/providers.js     Gemini and Groq calls
 js/ui.js            chat, trace, chart, tables
 vendor/             SheetJS 0.20.3 (Apache-2.0), vendored so the page needs no CDN

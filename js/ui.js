@@ -1,5 +1,5 @@
 import { PROVIDERS } from "./providers.js";
-import { createState, runAgent, runTool, addDay, ROLES } from "./agent.js";
+import { createState, runAgent, runTool, addDay, ROLES, ensureKnowledge } from "./agent.js";
 import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid, combinedShrinkage, varianceGrid } from "./engine.js";
 import { parseWorkbook } from "./files.js";
 import { referenceHtml, filterReference } from "./reference.js";
@@ -47,6 +47,9 @@ const els = {
   shiftTable: $("shift-table"),
   reportCard: $("report-card"),
   report: $("report"),
+  knowledgeCard: $("knowledge-card"),
+  knowledgeBody: $("knowledge-body"),
+  knowledgeMeta: $("knowledge-meta"),
   intervalCard: $("interval-card"),
   intervalGrid: $("interval-grid"),
   intervalTable: $("interval-table"),
@@ -215,6 +218,25 @@ function addMessage(role, text, { markdown = role !== "user" } = {}) {
   return el;
 }
 
+// What the answer was read from: the document and section, linked, with the
+// passage itself behind a click. Deterministic - it lists the passages the agent
+// was given, not the citations the model claimed.
+function addSources(passages) {
+  if (!passages || !passages.length) return null;
+  const el = document.createElement("div");
+  el.className = "msg msg-sources";
+  const items = passages
+    .slice(0, 4)
+    .map(
+      (p) => `<li><a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(p.title)}</a><span class="src-section"> · ${escapeHtml(p.section)}</span><details><summary>read the passage</summary><p>${escapeHtml(p.text)}</p></details></li>`,
+    )
+    .join("");
+  el.innerHTML = `<p class="src-head">Answered from</p><ul class="src-list">${items}</ul>`;
+  els.messages.appendChild(el);
+  els.messages.scrollTop = els.messages.scrollHeight;
+  return el;
+}
+
 function renderFiles() {
   els.files.innerHTML = "";
   state.files.forEach((f, i) => {
@@ -287,8 +309,9 @@ async function send(text) {
     provider = "local";
     addMessage(
       "note",
-      `Rule-based planner: I answer the commands I know, in English or Arabic (for example "adherence for the week"). ` +
-        `Add a free ${label} key in Settings (Gemini: aistudio.google.com/apikey, Groq: console.groq.com/keys) to ask in your own words.`,
+      `Rule-based planner: I answer the commands I know, in English or Arabic ("adherence for the week"), and every question the ` +
+        `knowledge base covers ("what is shrinkage?"). Add a free ${label} key in Settings (Gemini: aistudio.google.com/apikey, ` +
+        `Groq: console.groq.com/keys) and I will write the answer out in my own words.`,
     );
   }
 
@@ -303,6 +326,10 @@ async function send(text) {
   pushHistory("user", message);
   const params = readParams();
   state.params = { ...state.params, ...params };
+
+  // The shelf loads once, on the first question. If it cannot load, the run still
+  // happens: the agent says it has no sources rather than pretending it has them.
+  await ensureKnowledge(state);
 
   const started = Date.now();
   try {
@@ -321,6 +348,7 @@ async function send(text) {
       },
     });
     addMessage("agent", res.reply || "(no reply)");
+    addSources(state.kbUsed);
     pushHistory("assistant", res.reply || "");
     setStatus(`Done in ${((Date.now() - started) / 1000).toFixed(1)}s · ${els.trace.querySelectorAll(".step").length} steps`, "done");
   } catch (err) {
@@ -446,11 +474,14 @@ function syncActiveForUi() {
 function renderWorkspace(s) {
   const hasSchedule = !!s.evaluation && !!s.days && s.days.length > 0;
   const hasCapacity = !!s.capacity;
+  renderKnowledge(s);
 
   // An adherence result is something to show even with no plan: the Simple week
   // chip answers from the sample, and the card must appear with it.
   if (!hasSchedule && !hasCapacity && !s.adherence) {
-    els.empty.hidden = false;
+    // The knowledge card is something to show on its own: an answer from the
+    // shelf should not sit above "nothing to show yet".
+    els.empty.hidden = !!(s.kb && s.kb.passages && s.kb.passages.length);
     els.kpis.hidden = true;
     els.chartCard.hidden = true;
     els.tableCard.hidden = true;
@@ -472,6 +503,28 @@ function renderWorkspace(s) {
 
   els.reportCard.hidden = !s.report;
   if (s.report) els.report.innerHTML = renderMarkdown(s.report);
+}
+
+// The passages behind the current answer, in the workspace beside it: the whole
+// passage, not an excerpt, with the document and the link it came from.
+function renderKnowledge(s) {
+  if (!els.knowledgeCard) return;
+  const passages = s.kb && s.kb.passages ? s.kb.passages : [];
+  els.knowledgeCard.hidden = !passages.length;
+  if (!passages.length) {
+    els.knowledgeBody.innerHTML = "";
+    return;
+  }
+  els.knowledgeMeta.textContent = `${passages.length} passage${passages.length === 1 ? "" : "s"} · ${Math.round((s.kb.match || 0) * 100)}% of the question covered`;
+  els.knowledgeBody.innerHTML = passages
+    .map(
+      (p) => `<article class="kb-hit">
+        <h4>${escapeHtml(p.section)}</h4>
+        <p class="kb-from">${escapeHtml(p.title)}${p.url ? ` · <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">source</a>` : ""}</p>
+        <p>${escapeHtml(p.text)}</p>
+      </article>`,
+    )
+    .join("");
 }
 
 function renderWhatIf(s) {

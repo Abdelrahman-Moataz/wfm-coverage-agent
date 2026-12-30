@@ -1,0 +1,450 @@
+{
+ "built": "2026-12-31",
+ "documents": [
+  {
+   "id": "copc-wfm",
+   "title": "COPC CX Standard for Customer Operations, Release 7.0: workforce management and metrics",
+   "publisher": "COPC Inc.",
+   "url": "https://cx.copc.com/hubfs/PDF/COPC_2021_CX_Standard_for_Customer_Operations_Release_7.0.pdf",
+   "note": "Summarised, not quoted. The standard is published as a PDF marked confidential and proprietary, so every passage here is a paraphrase of a requirement or definition, with the item number, so the original can be checked. Read the standard itself for the exact wording.",
+   "chunks": [
+    {
+     "section": "Forecasting and capacity planning (Item 2.4)",
+     "text": "The standard requires an operation to understand its own history of transaction volume, handle time and shrinkage, and to forecast each of those for every human-assisted channel it runs (voice, email, chat, and others). It has to measure and manage forecast accuracy, not just produce a forecast. The capacity plan has to use a proper demand-requirement calculation per channel, be built far enough ahead that recruiting and training can happen in time, and take as inputs the target service level or cycle time plus the forecasts of volume, handle time and shrinkage. Capacity plans are to be produced on weekly or daily data."
+    },
+    {
+     "section": "Scheduling (Item 2.5.1)",
+     "text": "Scheduling has to calculate the staff required at the relevant interval using the demand-requirement calculation, then build a schedule that serves both the service-level target and the cost target by keeping the gap between required and available staff small in every interval. The schedule must carry the service-level or cycle-time target and the forecasts of volume, handle time and shrinkage, and must be built on intervals appropriate to the cycle time being targeted. The standard also asks for a periodic review of scheduling and work practices to find the ones that limit the ability to staff to forecast, and for those practices to change."
+    },
+    {
+     "section": "Real-time management (Item 2.5.2)",
+     "text": "Real-time management has to be structured, not improvised: taking defined actions during the day when actual performance diverges significantly from the assumptions the forecast and schedule were built on; re-planning staffing and scheduling for the near term when the plan no longer matches its inputs; managing adherence - the supply side - at interval level; and measuring the real-time metrics the standard lists. Where transactions are shared across a network or several sites, overall network and site performance are monitored in real time."
+    },
+    {
+     "section": "Demand requirement: unloaded and loaded",
+     "text": "The demand requirement is the calculation of the staff expected to be needed, given the target service level (or cycle time), the forecast volume and the forecast handle time - that is the unloaded demand. The loaded demand is the same calculation with forecast shrinkage included. Staffing is then the estimated number of people, by period, required to handle the forecast transaction load, whoever is actually assigned to it. Keeping the two apart matters: the unloaded figure is the work, the loaded figure is the people you have to pay for."
+    },
+    {
+     "section": "Interval",
+     "text": "An interval is the slice of time a forecast, staffing figure or schedule is built on. For inbound phone transactions the usual intervals are 15 or 30 minutes. For deferred work such as email, the interval normally follows the target cycle time and is often measured in hours, because a contact that may be answered within a day does not need a half-hour plan."
+    },
+    {
+     "section": "Lag time (operational lag time)",
+     "text": "Lag time is the gap between preparing a forecast and the action it triggers being completed. If six weeks are needed to recruit, train and assign new people to handle an expected volume, the forecast has to be ready at least six weeks before that volume arrives. A forecast that is accurate but late cannot be staffed to."
+    },
+    {
+     "section": "Service level",
+     "text": "Service level is the percentage of transactions responded to within a specified timeframe. A target written 80/30 means 80% of offered contacts are answered within 30 seconds. It can be a target or a measure of what actually happened. The percentage is taken on the transactions offered to the queue, not only on the ones that were answered - which is what makes abandonment part of the picture rather than something that disappears from it."
+    },
+    {
+     "section": "Service level and ASA: the same queue, different questions",
+     "text": "Service level and average speed of answer describe the same queue in different ways, and they are not interchangeable. Service level is a proportion: the share of offered contacts answered inside the target, so it measures the tail of the wait. ASA is an average: the mean wait across contacts, which a small number of very long waits can pull up while most contacts are answered quickly. The standard's guidance is that where ASA is the metric, the distribution of answer speed around the average is looked at as well, and that service level must be based on the transactions offered to the queue rather than only the ones answered. A queue can meet 80/20 and still show an ASA that looks poor, or show a comfortable ASA while a fifth of its contacts wait minutes."
+    },
+    {
+     "section": "Average speed of answer (ASA)",
+     "text": "Average speed of answer is the average time all customers wait in queue before their calls or chats are answered. Because abandoned contacts distort it, the definition has to say whether and how abandoned contacts are counted. Where ASA is the metric used, the standard asks for the distribution of answer speed around the average to be looked at too: an average of 20 seconds can hide most contacts answered at once and a long tail waiting minutes."
+    },
+    {
+     "section": "Abandonment rate",
+     "text": "Abandonment rate is the number of contacts that hang up after the IVR but before reaching a person, as a percentage of contacts offered. Where there is an IVR or a message system, the standard says a very short abandon threshold should not be used, so a caller who gives up in the first few seconds of a message is not counted as an abandon."
+    },
+    {
+     "section": "Average handle time (AHT) and talk time",
+     "text": "Average handle time is the average time staff spend processing a transaction, including the conversation, any hold time, and the wrap-up after the customer has left. Average talk time is the time actually in conversation, ideally excluding hold. Handle time is the input the staffing maths needs; talk time alone understates the work."
+    },
+    {
+     "section": "Occupancy",
+     "text": "Occupancy is an efficiency measure calculated as transaction handle time divided by the sum of handle time and available time. Available time is the time between transactions when a person is ready to take the next one. Occupancy therefore shows how well people are scheduled against the arrival of work: high occupancy means little idle time between contacts."
+    },
+    {
+     "section": "Utilization",
+     "text": "Utilization is the share of paid onsite time spent either handling customer interactions or waiting for one: (handle time + available time) divided by paid onsite time, excluding paid time off and unpaid breaks. It shows how much of the paid day is actually available to handle contacts. The standard's Exhibit 2 lists CSS utilization with a benchmark / best-practice target of 86%."
+    },
+    {
+     "section": "Shrinkage (lost time)",
+     "text": "Shrinkage is the estimated amount of scheduled time that will not be realised, because of absenteeism, sick or late time, training, coaching, team meetings and similar activity that is not included in the work schedule. It is an estimate made in advance and used to gross a productive requirement up to the people who have to be paid and rostered."
+    },
+    {
+     "section": "Schedule adherence",
+     "text": "The standard notes there are several definitions of schedule adherence, and that the numerator and denominator move with the definition - comparing actual and scheduled work by time of day and by type of work (handling contacts, in a meeting, on a break). Its worked illustration: a 15-minute break scheduled for 10:00 but taken between 10:05 and 10:20 scores (15 - 5 minutes late start - 5 minutes late return) / 15 scheduled = 33%."
+    },
+    {
+     "section": "Schedule attainment",
+     "text": "Schedule attainment is the percentage of the required staffing that is actually available in a period. It can be measured as the share of intervals staffed within an agreed band around the requirement - for example, 85% of intervals between 95% and 115% of requirement - or as the share of scheduled hours actually covered. It answers a different question from adherence: whether the right number was there, rather than whether each person followed their own plan."
+    },
+    {
+     "section": "Forecast accuracy",
+     "text": "Forecast accuracy is the quantified difference between a forecast number (volume, handle time, required staff) and the actual, expressed as a percentage of the forecast. The standard separates two staffing views. Staffing forecast accuracy is the average of the absolute weekly or daily percentage variances between forecast and required staffing, measured at least weekly and allowing for the lag in hiring and training. Scheduling forecast accuracy is the share of intervals whose requirement falls inside a band around the forecast requirement, measured at interval level."
+    },
+    {
+     "section": "The adherence metric family",
+     "text": "For real-time management the standard requires no single adherence metric; it names the family and what each part answers. Schedule attainment asks whether the right number of people were present in each interval compared with the schedule. Schedule adherence asks whether each person followed the schedule as planned. Schedule conformance asks whether the total available hours matched the scheduled hours."
+    },
+    {
+     "section": "Paid time, available time and auxiliary time",
+     "text": "Paid time is working time that is paid for the workday, excluding paid time off and lunch breaks. Available time is the time between transactions when someone is ready to accept the next one. Auxiliary time is logged non-phone work - training, breaks, meetings, projects, and similar - usually captured through aux states on the phone system, and unusually long aux segments are a signal worth looking at."
+    }
+   ]
+  },
+  {
+   "id": "erlang",
+   "title": "Erlang traffic theory: offered load, Erlang B and Erlang C",
+   "publisher": "Wikipedia, Erlang (unit), CC BY-SA 4.0",
+   "url": "https://en.wikipedia.org/wiki/Erlang_(unit)",
+   "note": "Encyclopaedia summary of the standard traffic model used to size contact-centre staff.",
+   "chunks": [
+    {
+     "section": "Offered load: the erlang",
+     "text": "The erlang (symbol E) is a dimensionless unit of telephone traffic: one erlang is one circuit busy for the whole hour, or equivalently 60 minutes of traffic in an hour. Offered load is the arrival rate multiplied by the average holding time, E = lambda x h. Carried traffic is what the system actually handles; offered traffic is what it would handle if nothing were blocked or abandoned. In a contact centre the load of an interval is the contacts arriving in it multiplied by the average handle time, divided by the length of the interval."
+    },
+    {
+     "section": "Erlang B: systems with no queue",
+     "text": "The Erlang B formula gives the probability that a new arrival finds every server busy in a system with no queue, so the arrival is lost. It assumes arrivals follow a Poisson process and that holding times have a finite mean (the formula holds for any holding-time distribution with a finite mean, not only the exponential). A recursive form makes it easy to compute: B(E,0) = 1 and B(E,j) = E x B(E,j-1) / (E x B(E,j-1) + j) for j = 1 to m servers. It is a trunk-sizing formula, not a staffing formula: it is the right model when a blocked contact goes away rather than waiting."
+    },
+    {
+     "section": "Erlang C: the probability of waiting",
+     "text": "The Erlang C formula gives the probability that an arriving contact has to queue because all servers are busy, in a system where the queue is unlimited and nobody abandons. With E the offered load in erlangs and m the number of servers, the waiting probability is C = [E^m / m!] x [m / (m - E)] divided by the sum over i = 0 to m-1 of E^i / i! plus the same [E^m / m!] x [m / (m - E)] term. It is the formula used to decide how many agents are needed for a target probability of waiting, and it follows from the M/M/c queueing model."
+    },
+    {
+     "section": "The assumptions behind Erlang C",
+     "text": "Erlang C assumes an infinite population of sources offering traffic to m identical servers, arrivals that follow a Poisson process, exponentially distributed handling times, one skill group served by one shared queue, and contacts that never abandon while waiting. Those assumptions are what make it a model rather than a measurement."
+    },
+    {
+     "section": "Where Erlang C misleads",
+     "text": "Because it assumes nobody hangs up, Erlang C predicts more agents are needed than a real queue with abandonment requires for the same service level. It also breaks down where retrials pile up: under very heavy congestion, blocked or abandoned contacts that call back create new load, and the model no longer describes the system. That is the high-loss case the traffic literature warns about, and the fix is capacity, not arithmetic."
+    },
+    {
+     "section": "Service level from Erlang C",
+     "text": "Once the waiting probability C is known, the chance that a contact is answered within t seconds is 1 - C x exp(-(m - E) x t / AHT), where m is the number of agents, E the offered load in erlangs, t the answer target in seconds and AHT the average handle time in seconds. This is the standard way a service-level target is turned into a headcount: pick the smallest m whose probability meets the target."
+    },
+    {
+     "section": "Average speed of answer from Erlang C",
+     "text": "The average wait among the contacts that do wait is AHT / (m - E): handle time divided by the spare capacity left after the load. The average wait across all contacts offered is that figure multiplied by the probability of waiting, C. Both are modelled, not measured, and both are only defined while m is greater than E - at or below that point the queue never clears and no finite average wait exists."
+    }
+   ]
+  },
+  {
+   "id": "queueing",
+   "title": "Queueing theory and Little's law: waiting time, servers and utilisation",
+   "publisher": "Wikipedia, Queueing theory and Little's law, CC BY-SA 4.0",
+   "url": "https://en.wikipedia.org/wiki/Queueing_theory",
+   "note": "The general theory behind the staffing maths, and the law that connects arrivals, handling time and concurrency.",
+   "chunks": [
+    {
+     "section": "What queueing analysis computes",
+     "text": "A queueing model predicts the operating characteristics of a waiting line: the probability of a given number of customers in the system, the average number in the queue, the average time in the system, the average time waiting, and the probability that a server is busy or idle. Managers use those numbers to compare staffing alternatives before committing to one - which is exactly what a staffing calculation does when it searches for the smallest headcount that meets a service-level target."
+    },
+    {
+     "section": "M/M/c: arrivals, service and servers",
+     "text": "The M/M/c model has Poisson arrivals, exponentially distributed service times, c parallel servers and one shared queue. Erlang C is the waiting probability of that model. Changing any of the assumptions - skill-based routing, several queues, non-exponential handling time, abandonment - moves the answer, which is why a single Erlang C figure is a starting point rather than a final schedule."
+    },
+    {
+     "section": "Little's law",
+     "text": "Little's law states that the long-term average number of customers in a stable system, L, equals the average arrival rate, lambda, multiplied by the average time a customer spends in the system, W: L = lambda x W. It does not depend on the arrival distribution, the service distribution or the queue discipline. Applied to a contact centre it says the average number of contacts being handled at any moment is the arrival rate times the handle time - which is the same statement as load in erlangs."
+    },
+    {
+     "section": "Workload from Little's law",
+     "text": "Because load in erlangs is arrivals per unit time multiplied by handling time, workload hours over a period are simply the number of contacts in the period multiplied by the average handle time in seconds, divided by 3600. That figure is the productive work the operation has to deliver; everything about staffing starts from it and from the shape of its arrival across the day."
+    },
+    {
+     "section": "Why waiting grows sharply near full utilisation",
+     "text": "In a queueing system with variability, the average wait grows quickly as the offered load approaches the number of servers. At load equal to servers the system is unstable: the queue grows without limit and no finite average wait exists. This is why headcount is not linear in volume: the last few percent of utilisation cost far more waiting time than the first, and why a plan that sits permanently at the edge of capacity is fragile rather than efficient."
+    }
+   ]
+  },
+  {
+   "id": "forecasting",
+   "title": "Forecasting: patterns, benchmark methods and decomposition",
+   "publisher": "Hyndman and Athanasopoulos, Forecasting: Principles and Practice (3rd edition), OTexts, CC BY-NC-ND 4.0",
+   "url": "https://otexts.com/fpp3/",
+   "note": "The standard open textbook on practical forecasting; the passages below follow its chapters on time series patterns, benchmark methods and decomposition.",
+   "chunks": [
+    {
+     "section": "Time series patterns",
+     "text": "Three patterns matter when forecasting a series: trend (a long-term increase or decrease), seasonality (a pattern that repeats at a fixed frequency, such as time of day, day of week or month of year), and cycles (rises and falls that are not of fixed frequency). Contact volumes carry both a weekly seasonality and an intraday seasonality, so a forecast usually has more than one seasonal period to respect."
+    },
+    {
+     "section": "Benchmark methods",
+     "text": "Four simple methods are the benchmarks any other forecast has to beat. The mean method forecasts the average of the history. The naive method forecasts the last observed value. The seasonal naive method forecasts the last observed value from the same season - last Tuesday for a Tuesday, last week's 09:00 interval for this week's 09:00. The drift method takes the line between the first and last observation and extends it. On strongly seasonal data the seasonal naive method is a demanding benchmark, which is why it is the usual baseline in contact-centre forecasting."
+    },
+    {
+     "section": "Decomposition",
+     "text": "A series can be split into a trend-cycle component, a seasonal component and a remainder. Decomposition is used both to understand the series and to improve forecasts, and the choice between an additive and a multiplicative form matters when the size of the seasonal swing grows with the level of the series."
+    },
+    {
+     "section": "Calendar adjustments",
+     "text": "Some of the variation in seasonal data is a calendar effect rather than demand: months have different numbers of trading days, holidays move, and daylight saving shifts an interval. Removing the calendar effect first - for example by forecasting contacts per trading day rather than contacts per month - leaves a simpler pattern to model, and simpler patterns usually forecast better."
+    },
+    {
+     "section": "Training and test sets",
+     "text": "Accuracy has to be measured on data the model was not fitted to. The usual split holds out a test set, often around 20% of the sample, ideally at least as long as the longest horizon being forecast. A model that fits the training data well will not necessarily forecast well: a perfect fit can always be produced with enough parameters, and over-fitting is as bad as missing a real pattern."
+    }
+   ]
+  },
+  {
+   "id": "accuracy",
+   "title": "Measuring forecast accuracy: MAE, RMSE, MAPE, WAPE, MASE and bias",
+   "publisher": "Hyndman and Athanasopoulos, Forecasting: Principles and Practice (3rd edition), section 5.8; Wikipedia, Mean absolute percentage error, CC BY-SA 4.0",
+   "url": "https://otexts.com/fpp3/accuracy.html",
+   "note": "How forecast error is measured, which measures mislead, and what a contact-centre forecast report should quote.",
+   "chunks": [
+    {
+     "section": "Error, MAE and RMSE",
+     "text": "A forecast error is the actual minus the forecast, e = y - y-hat. The two common scale-dependent measures are the mean absolute error, MAE = mean(|e|), and the root mean squared error, RMSE = square root of mean(e^2). They are on the scale of the data, so they cannot compare series in different units. A method that minimises MAE produces forecasts of the median; one that minimises RMSE produces forecasts of the mean, and RMSE is harder to interpret but punishes large misses harder."
+    },
+    {
+     "section": "MAPE and its traps",
+     "text": "The percentage error is p = 100 x e / y, and the mean absolute percentage error is the mean of |p|. It is unit-free, which makes it popular for comparing across data sets, but it is infinite or undefined when an actual is zero and extreme when an actual is close to zero - a real problem for quiet intervals at the start and end of a day. It also penalises forecasts that are too high more heavily than forecasts that are too low, so comparing methods by MAPE tends to favour the one that under-forecasts. The symmetric form, sMAPE, still divides by a number close to zero and can go negative; the guidance in the literature is not to use it."
+    },
+    {
+     "section": "WAPE (weighted absolute percentage error)",
+     "text": "WAPE is the sum of absolute errors divided by the sum of actuals: sum|y - y-hat| / sum|y|. It is a volume-weighted version of the absolute percentage error, so a quiet interval cannot blow the figure up, and one number describes the whole period. That is why it is the usual headline in contact-centre forecast reporting: it answers how far off the forecast was in total, as a percentage of the volume that actually arrived."
+    },
+    {
+     "section": "MASE (mean absolute scaled error)",
+     "text": "MASE scales the error of the forecast against the error of a naive forecast on the training data, so it is comparable across series with different units. A value below 1 means the forecast beat the average one-step naive forecast; above 1 means it did worse than the simplest possible method. For seasonal data the scaling uses the seasonal naive forecast, which makes it a fair test of whether a model has actually learned the seasonality."
+    },
+    {
+     "section": "Bias",
+     "text": "Bias is the average of the forecast errors rather than their absolute size. A non-zero mean residual means the forecasts are biased: a positive average error means the forecast ran low, a negative one means it ran high. Bias is easy to correct - if the residuals average m, adding m to the forecasts removes it - but it has to be looked at separately from accuracy, because a forecast can be unbiased and still wrong every single day, or wildly biased in a way that averages out."
+    },
+    {
+     "section": "Where the accuracy is measured matters",
+     "text": "A forecast can be right for the day and wrong in every interval: the total matches while the shape across the day is displaced. That is why the two views are reported separately - a daily or weekly total, and an interval-level figure such as the share of intervals inside a tolerance band. A plan staffed on a correct daily total with a wrong shape will still miss service level in the intervals that matter."
+    }
+   ]
+  },
+  {
+   "id": "shrinkage",
+   "title": "Shrinkage and absence: what comes off the paid hour",
+   "publisher": "COPC CX Standard Release 7.0 (paraphrased); Wikipedia, Absenteeism, CC BY-SA 4.0",
+   "url": "https://cx.copc.com/hubfs/PDF/COPC_2021_CX_Standard_for_Customer_Operations_Release_7.0.pdf",
+   "note": "Shrinkage as the standard defines it, and how absence is measured and weighted.",
+   "chunks": [
+    {
+     "section": "What shrinkage is",
+     "text": "Shrinkage is the part of scheduled time that will not be spent handling contacts: absenteeism, sick and late time, training, coaching, team meetings, one-to-ones and similar activity that is not in the work schedule. It is an estimate made ahead of time, and its only job is to turn a productive requirement into the number of paid, rostered people needed to deliver it."
+    },
+    {
+     "section": "What belongs in the shrinkage figure",
+     "text": "The components worth listing separately are unplanned absence, planned time off, training and coaching, meetings and briefings, and system or tool downtime that takes people off the queue. Listing them separately is what makes the figure arguable: a 30% shrinkage that is 5% absence and 25% planned off-phone activity is a scheduling problem, while one that is 25% absence is a different problem entirely."
+    },
+    {
+     "section": "Shrinkage and absence are not the same input",
+     "text": "Absence is unplanned and unpredictable; the rest of shrinkage is largely planned and can be scheduled. Folding absence into a single shrinkage percentage hides which lever to pull, and it quietly makes a break cost the same as a no-show. Keeping them as two inputs - a planned shrinkage percentage and an absence percentage - keeps the arithmetic honest and lets each be managed on its own terms."
+    },
+    {
+     "section": "The arithmetic of the uplift",
+     "text": "A productive requirement is turned into paid headcount by dividing, not by adding: paid = productive / ((1 - shrinkage) x (1 - absence)). At 30% shrinkage and 5% absence, 11 productive agents become 11 / (0.70 x 0.95) = 16.5, so 17 paid positions. The multiplicative form is the one that survives compounding: the 5% absence is taken out of the time that is left after shrinkage, not out of the original hour."
+    },
+    {
+     "section": "Measuring absence",
+     "text": "Absence is usually measured as unplanned absent time divided by scheduled time, and reported by team, by day of week and by cause, because absence is rarely spread evenly. Weighted measures such as the Bradford factor score short, frequent spells more heavily than long ones, on the view that repeated short absences disrupt a team more; it does not distinguish genuine illness from other reasons, so it is a signal rather than a verdict."
+    },
+    {
+     "section": "Why one flat percentage has limits",
+     "text": "Applying shrinkage as one flat percentage to the productive requirement treats every activity as equally expensive and assumes it can be spread evenly across the day. A per-activity model - breaks at known times, coaching in blocks, training on named days - is more precise, and on a tightly staffed day the difference shows up as real gaps in the intervals where the activity lands."
+    }
+   ]
+  },
+  {
+   "id": "occupancy",
+   "title": "Occupancy, utilization and the cost of running hot",
+   "publisher": "COPC CX Standard Release 7.0 (paraphrased); Wikipedia, Queueing theory, CC BY-SA 4.0",
+   "url": "https://cx.copc.com/hubfs/PDF/COPC_2021_CX_Standard_for_Customer_Operations_Release_7.0.pdf",
+   "note": "Two efficiency measures that are often confused, and the queueing reason a plan should not sit on the edge.",
+   "chunks": [
+    {
+     "section": "Occupancy",
+     "text": "Occupancy is handle time divided by the sum of handle time and available time, where available time is the time between contacts when a person is ready to take the next one. It measures how much of the on-queue time is spent working rather than waiting for work, and it is the figure that tells you whether the interval was staffed tightly or loosely against its arrivals."
+    },
+    {
+     "section": "Utilization",
+     "text": "Utilization is (handle time + available time) divided by paid onsite time. It counts both the handling and the ready-and-waiting time as utilized, and it is measured against paid hours onsite, excluding paid time off and unpaid breaks. The standard's benchmark table lists CSS utilization with a best-practice target of 86%. Because the denominator is paid time and the numerator includes idle-but-ready time, utilization is always the higher of the two figures for the same interval."
+    },
+    {
+     "section": "The difference between them",
+     "text": "The gap between occupancy and utilization is the non-queue time inside the paid day: breaks, coaching, meetings, training, and anything else that is paid but not on the phones. A team can show 85% utilization and 70% occupancy at the same time, and both numbers are correct - they answer different questions. Reporting one and calling it the other is one of the easiest ways to make a plan look better than it is."
+    },
+    {
+     "section": "Why occupancy should not be a target on its own",
+     "text": "In a queueing system the average wait rises steeply as load approaches the number of servers, so pushing occupancy up by trimming headcount buys a small saving in paid hours and pays for it in waiting time. Occupancy also rises with scale at a fixed service level: a large team can hit a service-level target at a higher occupancy than a small one, purely because the same percentage of spare capacity is spread over more people."
+    },
+    {
+     "section": "An occupancy cap in practice",
+     "text": "A planning cap on occupancy keeps an interval off the edge of the queue: the requirement is the smallest headcount that meets the service-level target while staying at or below the cap. Where the cap binds first, the plan is buying stability rather than service level, and it is worth saying which constraint set the number."
+    }
+   ]
+  },
+  {
+   "id": "adherence",
+   "title": "Adherence, conformance and attainment",
+   "publisher": "COPC CX Standard Release 7.0 (paraphrased)",
+   "url": "https://cx.copc.com/hubfs/PDF/COPC_2021_CX_Standard_for_Customer_Operations_Release_7.0.pdf",
+   "note": "The three related measures that describe whether the plan was actually delivered.",
+   "chunks": [
+    {
+     "section": "The three questions",
+     "text": "Adherence, conformance and attainment are three different questions about the same roster. Adherence asks whether each person followed their own schedule - started, took their break, came back and finished when they were meant to. Attainment asks whether the right number of people were present in each interval against the staffing requirement. Conformance asks whether the total available hours matched the hours scheduled. A team can pass one and fail another."
+    },
+    {
+     "section": "The standard's adherence worked example",
+     "text": "A 15-minute break is scheduled to start at 10:00 but is actually taken from 10:05 to 10:20. The adherence calculation in the standard is (15 actual minutes - 5 minutes late start - 5 minutes late return) / 15 scheduled minutes = 33%. The point of the example is that the break was taken in full, yet adherence is a third: it measures the timing of the activity against the plan, not the amount of it."
+    },
+    {
+     "section": "Measuring at interval level",
+     "text": "Adherence is an interval-level measure. Averaging a day into one percentage hides the shape of the problem: an agent who is 15 minutes late at the start of the day and 15 minutes late back from lunch looks the same as one who was 30 minutes late once, but the coverage damage lands in different intervals. Measuring per interval is what lets the gap be matched to the intervals where the service level actually moved."
+    },
+    {
+     "section": "Why adherence is the supply side",
+     "text": "Forecast and schedule produce a plan; adherence decides how much of that plan arrives. A schedule built to the requirement and delivered at 90% adherence delivers 90% of the intended hours, and the interval where the shortfall lands is the interval that misses its service level. That is why real-time management is defined as managing adherence at interval level rather than watching the day's total."
+    }
+   ]
+  },
+  {
+   "id": "rostering",
+   "title": "Shift patterns and rostering: the shapes a schedule can take",
+   "publisher": "Wikipedia, Shift plan; Shift work; Nurse scheduling problem, CC BY-SA 4.0",
+   "url": "https://en.wikipedia.org/wiki/Shift_plan",
+   "note": "The standard shift patterns, rotation practice, and the constraints a roster has to satisfy.",
+   "chunks": [
+    {
+     "section": "The three-shift day",
+     "text": "The most common pattern for eight-hour workdays divides the day into three blocks: a first shift around 06:00-14:00, a second or swing shift around 14:00-22:00, and a third or night shift around 22:00-06:00. Coverage across all seven days means people take their days off on different days, and shift lengths can be varied - 7, 8 and 9 hours, for example - to fit the workload rather than the clock."
+    },
+    {
+     "section": "Four on, three off and twelve-hour plans",
+     "text": "Four days on and three off gives each person a three-day weekend. With twelve-hour shifts, plans such as 12/24/12/48 - a twelve-hour shift, 24 hours' rest, another twelve-hour shift, 48 hours off - need four teams for full coverage and average about 42 hours a week over a four-week cycle. The trade is fewer handovers and more days off against longer individual shifts and heavier fatigue on the last hours."
+    },
+    {
+     "section": "Continental and 24/7 patterns",
+     "text": "The continental plan, common in central Europe, runs a rapidly changing three-shift cycle - for example three mornings, two afternoons, two nights, then time off. A 24/7 pattern can also be built from short slots: four groups of six-hour slots per day gives 24-hour coverage at around 42 hours a week per person. The faster the rotation, the more the roster depends on recovery time between the last night shift and the next day shift."
+    },
+    {
+     "section": "Split shifts and earlies and lates",
+     "text": "A split shift divides the day into two blocks with a long gap between them - for example 10:00-14:00 and 17:00-21:00 - which fits a demand curve with a lunch peak and an evening peak, at the cost of a broken day for the person working it. Earlies and lates is the simpler two-shift form used in customer service and help desks: an early shift and a late shift, with the overlap placed where the demand peak sits."
+    },
+    {
+     "section": "Rotation direction and notice",
+     "text": "Rotation can be fast (changing shift more than once a week) or slow (less than once a week), and forward (each next shift starts later) or backward (each next shift starts earlier). The evidence favours forward rotation as easier on circadian adjustment. A separate finding is about notice: schedules published more than a month ahead reduce the stress of planning childcare and personal life, and a common complaint is not knowing the schedule more than two weeks out."
+    },
+    {
+     "section": "Hard and soft constraints in a roster",
+     "text": "Rostering is a constrained optimisation problem. Hard constraints must hold for the schedule to be valid: every shift covered, nobody in two places at once, maximum hours per day and per week, a legal minimum rest between shifts, a limit on consecutive days, and required skills or qualifications on each shift. Soft constraints define quality: fairness in the number of weekends and nights, matching people's preferences, keeping patterns stable. Most of the difficulty in rostering is the soft side, because many valid schedules are not good ones."
+    },
+    {
+     "section": "Compressed weeks",
+     "text": "A compressed schedule keeps the weekly hours and moves them into fewer days: four ten-hour shifts instead of five eight-hour shifts is still 40 hours. Some jurisdictions accommodate this with an alternative workweek arrangement that keeps the ten-hour day at the regular rate. Compressed patterns are attractive for coverage because they widen the daily span each person can cover, and costly because the tenth hour is where fatigue and error rates rise."
+    }
+   ]
+  },
+  {
+   "id": "intraday",
+   "title": "Intraday and real-time management",
+   "publisher": "COPC CX Standard Release 7.0 (paraphrased); Wikipedia, Queueing theory, CC BY-SA 4.0",
+   "url": "https://cx.copc.com/hubfs/PDF/COPC_2021_CX_Standard_for_Customer_Operations_Release_7.0.pdf",
+   "note": "What a real-time function does between the morning forecast and the end of the day.",
+   "chunks": [
+    {
+     "section": "What real-time management is for",
+     "text": "A forecast and a schedule are built on assumptions, and the day rarely matches them. Real-time management is the structured response to that gap: defined actions when actual performance diverges significantly from the assumptions behind the forecast and schedule, and re-planning staffing for the near term when the plan no longer matches its inputs. The point is that the response is decided in advance rather than improvised at 3pm."
+    },
+    {
+     "section": "The levers available inside the day",
+     "text": "Inside the day the levers are the ones that move supply and demand without rebuilding the roster: moving breaks and coaching off a peak interval, calling on cross-skilled people from another queue or channel, offering voluntary time off in an interval that is over, overtime or a shift extension where the interval is short, and re-prioritising how contacts are allocated across queues. Each of these shows up as a change in adherence or in the allocation of transactions, which is why both are monitored at interval level."
+    },
+    {
+     "section": "Reforecasting during the day",
+     "text": "Reforecasting is replacing the remaining intervals of the day with a forecast built on what has actually arrived so far, keeping the intraday shape and the rest of the day's expectation. It matters most in the middle of the day, when enough of the curve has landed to know whether the day is running above or below plan, and it is only useful if it is fast enough to change something."
+    },
+    {
+     "section": "Escalation thresholds",
+     "text": "A structured approach needs a threshold: the divergence at which an action is triggered, by interval and by metric. A threshold set too tight produces constant churn; too loose and the day is lost before anyone reacts. The usual shape is a band around the plan - service level, contacts waiting, or agents against requirement - with a defined owner for each band."
+    }
+   ]
+  },
+  {
+   "id": "capacity",
+   "title": "Capacity planning, hiring and the lag time",
+   "publisher": "COPC CX Standard Release 7.0 (paraphrased)",
+   "url": "https://cx.copc.com/hubfs/PDF/COPC_2021_CX_Standard_for_Customer_Operations_Release_7.0.pdf",
+   "note": "Turning workload into people over a week, a month or a quarter, and the hiring arithmetic that follows.",
+   "chunks": [
+    {
+     "section": "From workload hours to FTE",
+     "text": "Workload hours for a period are the contacts in the period multiplied by the average handle time in seconds, divided by 3600. Paid hours are the workload hours divided by the share of a paid hour that is actually available for work, that is divided by ((1 - shrinkage) x (1 - absence)). FTE is paid hours divided by the paid hours one full-time person delivers in the period - around 8.5 paid hours for a nine-hour shift with a one-hour unpaid break."
+    },
+    {
+     "section": "Average FTE and peak FTE",
+     "text": "A capacity plan built from a period's total volume gives an average FTE for that period. The number that decides whether the operation can be staffed is the peak: the busiest interval or day, where the Erlang requirement is highest. An average of 14.7 FTE with a peak day at 19 is a 19-person problem, and the plan should show both."
+    },
+    {
+     "section": "Lag time and the hiring plan",
+     "text": "The plan has to be built far enough ahead that recruiting and training can happen before the volume arrives: the operational lag time is the gap between preparing a forecast and the action it triggers being complete. If recruiting, onboarding and training take six weeks, a forecast for a volume increase in six weeks is already late."
+    },
+    {
+     "section": "Attrition in the plan",
+     "text": "Attrition reduces the base while the plan is running, so hiring has to cover growth plus replacement. Over a horizon of n months at an attrition rate a per month, the people still in post at the end are the starting base multiplied by (1 - a) to the power n; the hires needed are the target headcount minus that surviving base, divided by the share of hires that survive training. Leaving attrition out is the commonest way a hiring plan comes up short."
+    },
+    {
+     "section": "The grain of the plan",
+     "text": "Capacity plans are produced on weekly or daily data, because that is the grain at which hiring, training and shift patterns can actually be changed. A monthly total hides the week where the peak lands, and a monthly FTE number cannot be hired."
+    }
+   ]
+  },
+  {
+   "id": "worked",
+   "title": "Worked examples: from volume to paid headcount",
+   "publisher": "Worked through in this tool, using the formulas in the Erlang and queueing passages",
+   "url": "",
+   "note": "Arithmetic examples, computed with the same functions the page uses, so a number can be followed from input to headcount. They illustrate the formulas; they are not benchmarks.",
+   "chunks": [
+    {
+     "section": "Worked example: load for one interval",
+     "text": "Take an interval of 30 minutes with 45 contacts offered and an average handle time of 310 seconds. Load in erlangs = contacts x handle time / interval length in seconds = 45 x 310 / 1800 = 7.75 erlangs. That is the average number of agents who would be busy continuously if nobody ever waited and no work was lost - the workload, before any service-level target is applied."
+    },
+    {
+     "section": "Worked example: the headcount a service level needs",
+     "text": "At 7.75 erlangs with a 310-second handle time and a target of 80% answered in 20 seconds: 10 agents give a waiting probability of 0.356 and a service level of 69.2%; 11 agents give a waiting probability of 0.209, occupancy of 70.5% and a service level of 83.1%; 12 agents give 91.2% at 64.6% occupancy. So 11 agents is the smallest number that meets 80/20, and it clears the target by 3 points - the step from 10 to 11 is worth 14 points of service level, which is what the curve looks like near the target."
+    },
+    {
+     "section": "Worked example: the shrinkage uplift",
+     "text": "The 11 agents above are the productive requirement: people on the phones. With 30% shrinkage and 5% absence the paid positions are 11 / (0.70 x 0.95) = 16.5, so 17. The gap between 11 and 17 is not overstaffing; it is the breaks, the coaching, the meetings and the people who do not turn up."
+    },
+    {
+     "section": "Worked example: workload hours to FTE",
+     "text": "A day with 1,000 contacts at an average handle time of 300 seconds carries 1,000 x 300 / 3600 = 83.3 workload hours. At 30% shrinkage and 5% absence that is 83.3 / 0.665 = 125.3 paid hours, and at 8.5 paid hours per full-time person that is 14.7 FTE for the day. The day's peak interval still decides the headcount that has to be on the roster."
+    },
+    {
+     "section": "Worked example: ASA from the same queue",
+     "text": "With a load of 7.75 erlangs, 11 agents and a 310-second handle time, the average wait among contacts that do wait is 310 / (11 - 7.75) = 95.4 seconds. The probability of waiting is 0.209, so the average wait across all contacts offered is 0.209 x 95.4 = 19.9 seconds. Both are modelled figures for a queue where nobody abandons: a real queue with abandonment will show a lower average wait and a non-zero abandon rate."
+    },
+    {
+     "section": "Worked example: reading a coverage gap",
+     "text": "Coverage compares the paid hours the plan delivers with the hours it needs: 733 overstaff hours against 554 understaff hours on a day means the plan is net over on hours while still short in some intervals - the hours are in the wrong place rather than missing. That is a shift-mix problem, not a headcount problem, and the fix is in start times and shift lengths rather than in hiring."
+    }
+   ]
+  },
+  {
+   "id": "contact-centre",
+   "title": "The contact centre: what it is and what workforce management owns",
+   "publisher": "Wikipedia, Call centre, CC BY-SA 4.0",
+   "url": "https://en.wikipedia.org/wiki/Call_centre",
+   "note": "Background on the operation being planned for.",
+   "chunks": [
+    {
+     "section": "Call centre and contact centre",
+     "text": "A call centre is an operation that receives or transmits a large volume of enquiries by telephone; an inbound centre handles product, service and information enquiries, an outbound centre runs sales, collections, research or notifications. A contact centre extends the same operation to other channels - email, chat, messaging, social media, letters - and most large organisations run one as part of their customer-relationship infrastructure, either in-house or through an outsourced provider."
+    },
+    {
+     "section": "What the channels change for planning",
+     "text": "Real-time voice work is planned in intervals because a caller is present and waiting. Deferred work - email, cases, back office - is planned against a cycle time instead, with the interval following the target, and the constraint is backlog rather than a queue of waiting people. A plan that uses voice intervals for deferred work will staff to the wrong shape."
+    },
+    {
+     "section": "How automation is moving the work",
+     "text": "Automation and AI assistants increasingly resolve routine enquiries without a person, which shifts the human workload toward complex troubleshooting and de-escalation. The planning consequence is not simply fewer contacts: handle times rise as the easy contacts leave the human queue, so a volume reduction does not translate one-for-one into a headcount reduction."
+    }
+   ]
+  }
+ ]
+}
