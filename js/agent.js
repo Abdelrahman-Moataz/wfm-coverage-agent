@@ -1794,6 +1794,9 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
     const parsed = extractJson(raw);
     if (!parsed || !parsed.tool) {
       failures++;
+      // It answered, just not as a tool call: a different failure from a key that
+      // does not work, and it must not be reported as one.
+      state.modelFormat = true;
       emit({ type: "note", index: i + 1, message: "The model reply was not a tool call.", raw: String(raw).slice(0, 400) });
       messages.push({ role: "assistant", content: String(raw).slice(0, 2000) });
       messages.push({ role: "user", content: 'Reply with one JSON object: {"thought":"...","tool":"<tool name>","args":{...}}' });
