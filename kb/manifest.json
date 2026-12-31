@@ -652,8 +652,8 @@
    "file": "parts/operations.json",
    "documents": 7,
    "passages": 38,
-   "bytes": 20831,
-   "gz": 7903,
+   "bytes": 41162,
+   "gz": 14617,
    "keywords": [
     "real time",
     "intraday",
@@ -703,8 +703,8 @@
    "file": "parts/ops-management.json",
    "documents": 12,
    "passages": 76,
-   "bytes": 30841,
-   "gz": 11059,
+   "bytes": 45763,
+   "gz": 16560,
    "keywords": [
     "operations",
     "strategy",
