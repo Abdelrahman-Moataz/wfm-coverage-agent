@@ -73,6 +73,12 @@ const DOMAINS = [
     docs: ["chat-concurrency", "chat-staffing-arith", "email-backlog", "deferred-channels", "back-office-measurement", "back-office-staffing", "channel-blending", "deflection"],
   },
   {
+    id: "ops-management",
+    title: "Operations management",
+    keywords: ["operations", "strategy", "performance objectives", "process", "bottleneck", "lean", "waste", "six sigma", "control chart", "variation", "yield", "demand", "scheduling", "job shop", "inventory", "supply chain", "bullwhip", "customer contact", "waiting", "servqual", "service quality", "recovery", "governance", "operating rhythm"],
+    docs: ["ops-strategy", "ops-process", "ops-lean", "ops-variation", "ops-capacity", "ops-scheduling", "ops-inventory", "ops-contact-model", "ops-wait-psychology", "ops-service-quality", "ops-quality-rhythm"],
+  },
+  {
     id: "worked",
     title: "Worked arithmetic",
     keywords: ["worked example", "arithmetic", "calculate", "formula", "how do you work out"],

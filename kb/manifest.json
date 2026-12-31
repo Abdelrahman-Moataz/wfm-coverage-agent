@@ -1,7 +1,7 @@
 {
  "built": "2026-12-31",
- "documents": 56,
- "passages": 356,
+ "documents": 67,
+ "passages": 428,
  "glossary": {
   "terms": [
    {
@@ -680,6 +680,41 @@
     "async",
     "response time",
     "containment"
+   ]
+  },
+  {
+   "id": "ops-management",
+   "title": "Operations management",
+   "file": "parts/ops-management.json",
+   "documents": 11,
+   "passages": 72,
+   "bytes": 28418,
+   "gz": 10163,
+   "keywords": [
+    "operations",
+    "strategy",
+    "performance objectives",
+    "process",
+    "bottleneck",
+    "lean",
+    "waste",
+    "six sigma",
+    "control chart",
+    "variation",
+    "yield",
+    "demand",
+    "scheduling",
+    "job shop",
+    "inventory",
+    "supply chain",
+    "bullwhip",
+    "customer contact",
+    "waiting",
+    "servqual",
+    "service quality",
+    "recovery",
+    "governance",
+    "operating rhythm"
    ]
   },
   {
