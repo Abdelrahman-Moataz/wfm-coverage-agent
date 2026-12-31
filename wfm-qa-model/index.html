@@ -177,7 +177,8 @@ async function ask(question) {
       body: JSON.stringify({ question }),
     });
     const d = await res.json().catch(() => ({ error: "bad-response" }));
-    if (res.status === 429 && d.error === "quota") out.innerHTML = renderQuota(d);
+    if (res.status === 503 && d.error === "config") out.innerHTML = renderError({ detail: "the model is not configured on this deployment, so there is nothing to answer from" });
+    else if (res.status === 429 && d.error === "quota") out.innerHTML = renderQuota(d);
     else if (res.status === 429 && d.error === "busy") out.innerHTML = renderBusy();
     else if (!res.ok) out.innerHTML = renderError(d);
     else if (d.covered) out.innerHTML = renderAnswer(d);
