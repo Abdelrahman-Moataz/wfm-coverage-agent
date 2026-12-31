@@ -220,10 +220,11 @@ export function composeAnswer(index, glossary, question, hits) {
   const byDoc = new Map();
   for (const s of unique) {
     const n = byDoc.get(s.title) || 0;
-    if (n >= 3) continue;
+    if (n >= 2) continue;
+    if (byDoc.size >= 2 && !byDoc.has(s.title)) continue;
     byDoc.set(s.title, n + 1);
     kept.push(s);
-    if (byDoc.size >= 2 && kept.length >= 4) break;
+    if (kept.length >= 3) break;
   }
   return {
     lang,
