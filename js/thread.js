@@ -13,6 +13,7 @@
 import { tokenize } from "./kb.js";
 import { composeAnswer, renderAnswer } from "./kb-answer.js";
 import { verifyAnswer } from "./kb-verify.js";
+import { challengeText } from "./kb-adversary.js";
 
 const AR = /[\u0600-\u06FF]/;
 
@@ -334,7 +335,7 @@ export function decisionReply(decision) {
 // The whole turn for a knowledge question, in whichever mode it arrived: the
 // composed answer is the base, a lesson or a decision is built on top of it, and
 // the check runs over whatever is about to be shown.
-export function knowledgeTurn({ question, index, hits, glossary, thread, facts = null, mode = null }) {
+export function knowledgeTurn({ question, index, hits, glossary, thread, facts = null, mode = null, assumptions = [] }) {
   const chosen = mode || detectMode(question);
   const lang = AR.test(String(question || "")) ? "ar" : "en";
   const composed = composeAnswer(index, glossary, question, hits);
@@ -384,12 +385,56 @@ export function knowledgeTurn({ question, index, hits, glossary, thread, facts =
     ];
     if (dropped.length) parts.push(ar ? `${dropped.length} خطر مش مسنود بمصدر اتشال` : `${dropped.length} risk line could not be traced and was dropped`);
     if (decision.open.length) parts.push(ar ? "المكتبة مش بتحسم النقطة" : "the shelf does not settle the point");
-    return { mode: chosen, reply, lesson, decision, composed: null, verdict: { ok: !dropped.length, passages, figures, corrections: [], unconfirmed: dropped.map((d) => ({ text: d, where: "risk" })), lang }, verdictLine: parts.join(" - "), lang };
+    const factsList = facts ? Object.values(facts).filter((v) => Number.isFinite(v)) : [];
+    const allowed = [];
+    for (const t of (glossary && glossary.terms) || []) {
+      for (const field of [t.en, t.ar, t.practiceEn, t.practiceAr, t.exampleEn, t.exampleAr]) {
+        for (const n of String(field || "").match(/\d+(?:\.\d+)?/g) || []) allowed.push(n);
+      }
+    }
+    const second = challengeText(reply, { hits, question, facts: factsList, assumptions, allowed, lang });
+    return {
+      mode: chosen,
+      reply: second.text || reply,
+      lesson,
+      decision,
+      composed: null,
+      verdict: { ok: !dropped.length, passages, figures, corrections: [], unconfirmed: dropped.map((d) => ({ text: d, where: "risk" })), lang },
+      verdictLine: [parts.join(" - "), second.line].filter(Boolean).join(" · "),
+      second: second.changes,
+      lang,
+    };
   }
 
   const checked = verifyAnswer({ ...composed, lead: composed.lead }, { hits, glossary });
   const verdict = checked.verdict;
-  return { mode: chosen, reply, lesson, decision, composed: checked.result, verdict, verdictLine: checked.line, lang };
+
+  // The second pass, on the text that is about to be shown: it tries to break the
+  // answer rather than confirm it, and what it finds is fixed here, before the
+  // reader sees it - not annotated afterwards.
+  const factsList = facts ? Object.values(facts).filter((v) => Number.isFinite(v)) : [];
+  // Numbers the glossary already states are sourced, not invented, so they are
+  // allowed before the uncosted-figure rule looks at the answer.
+  const allowed = [];
+  for (const t of (glossary && glossary.terms) || []) {
+    for (const field of [t.en, t.ar, t.practiceEn, t.practiceAr, t.exampleEn, t.exampleAr]) {
+      for (const n of String(field || "").match(/\d+(?:\.\d+)?/g) || []) allowed.push(n);
+    }
+  }
+  const second = challengeText(reply, { hits, question, facts: factsList, assumptions, allowed, lang });
+  const finalReply = second.text || reply;
+  const verdictLine = [checked.line, second.line].filter(Boolean).join(" · ");
+  return {
+    mode: chosen,
+    reply: finalReply,
+    lesson,
+    decision,
+    composed: checked.result,
+    verdict,
+    verdictLine,
+    second: second.changes,
+    lang,
+  };
 }
 
 // What the conversation is now about: the subject the next follow-up borrows.

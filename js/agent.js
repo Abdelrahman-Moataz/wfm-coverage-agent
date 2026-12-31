@@ -46,6 +46,7 @@ import { askModel, PROVIDERS } from "./providers.js";
 import { search as kbSearch, passagesForPrompt, passagesForPage, loadKnowledgeBase, shelfSummary } from "./kb.js";
 import { composeAnswer, renderAnswer } from "./kb-answer.js";
 import { verifyAnswer, verifyText } from "./kb-verify.js";
+import { challengeText, assumptionsFrom } from "./kb-adversary.js";
 import {
   MODE,
   loadThread,
@@ -1484,6 +1485,7 @@ function knowledgeTurnFor(state, message) {
     thread,
     facts: factsFor(state),
     mode,
+    assumptions: assumptionsFrom(state),
   });
   if (!turn) return { covered: false };
   if (turn.lesson && turn.lesson.check) thread.pendingCheck = { check: turn.lesson.check, lesson: turn.lesson, lang: turn.lang };
@@ -1516,8 +1518,20 @@ export function checkModelReply(state, message) {
     return { reply: message, verdict };
   }
   const out = verifyText(message, { hits, glossary: state.kbIndex ? state.kbIndex.glossary : null });
+  // Then the second pass, on the same text: it looks for the exception, the
+  // uncosted figure, the unnamed assumption and the overreach, and fixes what it
+  // finds before the reply is shown.
+  const factsObj = factsFor(state);
+  const factsList = factsObj ? Object.values(factsObj).filter((v) => Number.isFinite(v)) : [];
+  const second = challengeText(out.text || message, {
+    hits,
+    question: (state.kb && state.kb.query) || "",
+    facts: factsList,
+    assumptions: assumptionsFrom(state),
+  });
   state.kbVerdict = out.verdict;
-  state.kbVerdictLine = out.line;
+  state.kbVerdictLine = [out.line, second.line].filter(Boolean).join(" · ");
+  if (second.changes.length) state.kbSecondPass = second.changes;
   // Nothing traced: do not hand back the original text as if it had passed.
   if (!out.text) {
     return {
@@ -1526,7 +1540,7 @@ export function checkModelReply(state, message) {
       verdict: out.verdict,
     };
   }
-  return { reply: out.text, verdict: out.verdict };
+  return { reply: second.text || out.text, verdict: out.verdict };
 }
 
 // --------------------------------------------------------------- prompting
