@@ -263,3 +263,20 @@ console.log("an Arabic question reaches the Arabic passage");
   const punct = search(after, "يعني إيه shrinkage؟", { k: 3 });
   ok("an Arabic question mark does not eat the term", punct.hits.length > 0 && punct.match > 0.5, String(punct.match));
 }
+
+console.log("mixed scripts: he types Arabic around an English term");
+{
+  const index2 = buildIndex(KB.documents, KB.glossary);
+  ok("a tatweel does not eat the term", tokenize("الـshrinkage").includes("shrinkag"), JSON.stringify(tokenize("الـshrinkage")));
+  ok("an Arabic suffix does not eat the term", tokenize("shrinkageبتاعنا").includes("shrinkag"), JSON.stringify(tokenize("shrinkageبتاعنا")));
+  ok("a Latin term after an Arabic word survives", tokenize("احسبshrinkage").includes("shrinkag"), JSON.stringify(tokenize("احسبshrinkage")));
+  ok("the bare article is not a word", !tokenize("الـ").includes("arال"), JSON.stringify(tokenize("الـ")));
+
+  const suffix = search(index2, "shrinkageبتاعنا بيتحسب إزاي؟", { k: 3 });
+  ok("a question with an Arabic suffix still answers", suffix.match >= 0.34, String(suffix.match));
+  ok("and it lands on shrinkage", suffix.hits[0] && /Shrinkage/.test(suffix.hits[0].chunk.docTitle), suffix.hits[0] && suffix.hits[0].chunk.docTitle);
+
+  const adherence = search(index2, "إيه هو الـ adherence ومش بيتحسب إمتى؟", { k: 3 });
+  ok("the passage carrying the named term leads", adherence.hits[0] && /Adherence/.test(adherence.hits[0].chunk.docTitle), adherence.hits[0] && adherence.hits[0].chunk.docTitle);
+  ok("and it is treated as covered", adherence.match >= 0.34, String(adherence.match));
+}

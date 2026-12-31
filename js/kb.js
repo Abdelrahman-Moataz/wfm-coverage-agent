@@ -38,7 +38,7 @@ export function stem(word) {
 // definite article stripped, and a small list of question words ignored.
 const AR = /[\u0600-\u06FF]/;
 const AR_STOP = new Set(
-  `من في على عن الى مع هو هي ده دي دا اللي ايه كام ازاي ليه لماذا امتى فين يعني عشان علشان بس مش
+  `من في على عن الى مع هو هي ده دي دا اللي ايه كام ازاي ليه لماذا امتى فين يعني عشان علشان بس مش ال و ب ل
    لا ما كل اي او و يا انا انت احنا هما كان كانت يكون بتكون بتاع بتاعه حاجه شويه بعد قبل لما لو ولا
    بين عند عندي عندنا ممكن عايز عايزه عاوز ازاى كده كدا تاني برضه اكتر اقل نفس حوالين خلال ليه`
     .split(/\s+/)
@@ -70,13 +70,14 @@ export function normalizeArabic(word) {
 
 export function tokenize(text) {
   const out = [];
+  // Split on script as well as on punctuation. He writes "الـshrinkage" and
+  // "shrinkageبتاعنا" - an Arabic letter glued to a Latin term - and splitting only
+  // on non-alphanumerics made that one Arabic word, which normalised to nothing and
+  // took the term with it. Runs of Latin and runs of Arabic are separate tokens.
   const raw = String(text || "")
     .toLowerCase()
     .replace(/[’']/g, "")
-    // Arabic punctuation is a separator too: without this, "shrinkage؟" is read as
-    // one Arabic word, normalised to nothing, and the word the question is about
-    // disappears before retrieval ever sees it.
-    .split(/[^a-z0-9%.\u0600-\u06FF]+|[\u060C\u061B\u061F\u066A\u066B\u066C\u06D4]+/);
+    .match(/[a-z0-9%.]+|[\u0600-\u06FF]+/g) || [];
   for (const piece of raw) {
     if (AR.test(piece)) {
       const a = normalizeArabic(piece);
@@ -216,7 +217,27 @@ export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
   if (best) for (const t of best.tokens) if (weigh.includes(t)) covered.add(t);
   const match = [...covered].reduce((s, t) => s + idf(index, t), 0) / total;
 
-  return { hits: hits.map((h) => ({ ...h, match })), match, terms };
+  // He writes Arabic sentences with the technical term in English: "shrinkageبتاعنا
+  // بيتحسب إزاي؟". The Arabic filler is not in an English passage, so coverage of the
+  // whole question stays low even when the passage contains the only word that
+  // matters. If every Latin term in the question is in the best passage, that is a
+  // covered question.
+  let finalMatch = match;
+  const latin = terms.filter((t) => !t.startsWith("ar") && !/^\d+$/.test(t));
+  if (latin.length) {
+    const carrying = hits.findIndex((h) => latin.every((t) => h.chunk.tokens.includes(t) || h.chunk.headSet.has(t)));
+    if (carrying === 0) {
+      finalMatch = Math.max(match, 0.45);
+    } else if (carrying > 0) {
+      // The passage that carries the term the question is about leads, even when an
+      // Arabic keyword elsewhere scored higher on the filler words.
+      const [pick] = hits.splice(carrying, 1);
+      hits.unshift(pick);
+      finalMatch = Math.max(match, 0.45);
+    }
+  }
+
+  return { hits: hits.map((h) => ({ ...h, match: finalMatch })), match: finalMatch, terms };
 }
 
 // The passages as the model sees them: numbered, with their document and section
