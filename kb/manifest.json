@@ -551,8 +551,8 @@
    "file": "parts/staffing.json",
    "documents": 8,
    "passages": 52,
-   "bytes": 43627,
-   "gz": 14928,
+   "bytes": 66224,
+   "gz": 21371,
    "keywords": [
     "erlang",
     "queue",
