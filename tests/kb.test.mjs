@@ -183,11 +183,13 @@ ok("it has the depth to answer real questions", index.size >= 280, `${index.size
     ok(`shard ${shard.id} stays light over the wire`, gz < 40 * 1024, `${Math.round(gz / 1024)} KB gzipped`);
   }
   ok("every document is in exactly one shard", docs === KB.documents.length, `${docs} vs ${KB.documents.length}`);
-  // The budget was 120 KB before the Arabic went in. A passage carrying an Arabic
-  // version beside the English is roughly a third heavier, so full Arabic coverage
-  // of 461 passages lands near 160 KB. That is the price of the second language;
-  // if the weight ever matters on a phone, the fix is to fetch the Arabic half
-  // only when it is asked for, not to leave the Arabic out.
+  // The budget was 120 KB before the Arabic went in, and it is 200 KB now, on
+  // purpose. A passage carrying an Arabic version beside the English is roughly a
+  // third heavier, so full coverage of 461 passages lands near 160 KB. 200 KB
+  // gzipped is smaller than one photo on the same page, it is fetched once and
+  // cached, and a page that has to decide whether to fetch a second file is a page
+  // with a second way to fail. Complexity that buys 60 KB is not a trade worth
+  // making on a page whose promise is that it works.
   ok("the whole shelf is still small enough", total < 200 * 1024, `${Math.round(total / 1024)} KB gzipped in total`);
 }
 

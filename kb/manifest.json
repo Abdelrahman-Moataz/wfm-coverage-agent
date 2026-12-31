@@ -676,8 +676,8 @@
    "file": "parts/multichannel.json",
    "documents": 8,
    "passages": 49,
-   "bytes": 24517,
-   "gz": 8647,
+   "bytes": 49862,
+   "gz": 17192,
    "keywords": [
     "chat",
     "web chat",

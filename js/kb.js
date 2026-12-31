@@ -155,7 +155,13 @@ export function buildIndex(documents, glossary = null) {
       // text: an Arabic question should reach the passage in Arabic, not only
       // through the handful of keywords on the English one.
       const arText = String(chunk.arText || "").trim();
-      const body = tokenize([text, ar, ar, arText].filter(Boolean).join(" "));
+      // The English and the Arabic are two streams of the same passage, and they
+      // are counted separately: an Arabic version must not dilute the length that
+      // the English terms are normalised against, or adding a translation would
+      // quietly change what an English question retrieves.
+      const bodyEn = tokenize(text);
+      const bodyAr = tokenize([ar, ar, arText].filter(Boolean).join(" "));
+      const body = [...bodyEn, ...bodyAr];
       const head = tokenize(`${doc.title || ""} ${chunk.section || ""}`);
       const sectionTokens = tokenize(chunk.section || "");
       const sig = passageProfile([text, ar, arText].filter(Boolean).join(" "), doc.title || "", chunk.section || "");
@@ -173,7 +179,8 @@ export function buildIndex(documents, glossary = null) {
         headSet: new Set(head),
         sectionTokens,
         grams: new Set(bigrams(body)),
-        len: body.length || 1,
+        len: bodyEn.length || 1,
+        arLen: bodyAr.length || 1,
         objects: sig.objects,
         intents: sig.intents,
       });
@@ -184,12 +191,14 @@ export function buildIndex(documents, glossary = null) {
     for (const term of new Set([...c.tokens, ...c.head])) df.set(term, (df.get(term) || 0) + 1);
   }
   const avgLen = chunks.reduce((s, c) => s + c.len, 0) / (chunks.length || 1);
+  const avgArLen = chunks.reduce((s, c) => s + c.arLen, 0) / (chunks.length || 1) || 1;
   const conceptWeights = conceptIdf(chunks);
   return {
     documents: docs,
     chunks,
     df,
     avgLen,
+    avgArLen,
     size: chunks.length,
     conceptIdf: conceptWeights,
     glossary: glossary || { terms: [], contrasts: [] },
@@ -248,11 +257,14 @@ export function search(index, query, { k = 5, minMatch = 0.34, semantic = true }
     for (const term of terms) {
       // Arabic terms come from a short keyword field, so they carry a heavier
       // weight than an English word buried in a paragraph.
-      const w = term.startsWith("ar") ? AR_BOOST : 1;
+      const arabic = term.startsWith("ar");
+      const w = arabic ? AR_BOOST : 1;
+      const len = arabic ? c.arLen : c.len;
+      const avg = arabic ? index.avgArLen : index.avgLen;
       const f = tf.get(term) || 0;
       if (f) {
         const norm = f * (K1 + 1);
-        lexical += w * idf(index, term) * (norm / (f + K1 * (1 - B + (B * c.len) / index.avgLen)));
+        lexical += w * idf(index, term) * (norm / (f + K1 * (1 - B + (B * len) / avg)));
       }
       if (c.headSet.has(term)) lexical += w * idf(index, term) * HEAD_BOOST;
     }
@@ -294,8 +306,13 @@ export function search(index, query, { k = 5, minMatch = 0.34, semantic = true }
   // about the question as another should lead it, and a concept shared by forty
   // passages must not flatten the lexical differences inside those forty.
   const strongest = scored.reduce((m, s) => (s.concept > m ? s.concept : m), 0) || 1;
+  // A question whose only concept is a generic one ("forecast", "cost") gets a
+  // smaller band: a topic word that could be about anything must not outrank a
+  // passage the words already point at.
+  const specific = [...qSig.objects].reduce((m, id) => Math.max(m, strengthOf(id)), 0);
+  const band = SEMANTIC_BAND * (specific >= 0.8 ? 1 : 0.35);
   const ranked = scored
-    .map((s) => ({ ...s, score: s.lexical + SEMANTIC_BAND * (s.concept / strongest) }))
+    .map((s) => ({ ...s, score: s.lexical + band * (s.concept / strongest) }))
     .sort((a, b) => b.score - a.score || b.lexical - a.lexical || a.chunk.n - b.chunk.n);
   const hits = ranked.slice(0, Math.max(1, k));
 
