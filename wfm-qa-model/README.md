@@ -25,7 +25,7 @@ console.log(model.answer("How do I work out paid headcount from shrinkage?"));
 2. Returns that passage's own sentences. It never writes new prose, so it cannot invent a fact.
 3. A comparison question ("difference between X and Y", "X ولا Y") is answered on both sides: from the shelf's own hand-written contrast where one exists, otherwise two passages with a citation each.
 4. A formula inside an Arabic answer is lifted onto its own left-to-right line, so the arithmetic is not reordered by the right-to-left layout.
-5. An Arabic question that lands on one of the 72 translated passages is answered in Arabic; if it lands on an English-only passage it says so in one line instead of handing back English silently.
+5. An Arabic question answered from an English passage says so in one line.
 6. Below a match of 50% it refuses rather than answering.
 
 ## The shelf it was built on
@@ -49,12 +49,10 @@ Measured on documents held out entirely from training - never seen, not one pass
 
 | slice | questions | right passage first | in the first three |
 | --- | --- | --- | --- |
-| held-out documents | 132 | 72.0% | 90.9% |
+| held-out documents | 132 | 72.7% | 90.9% |
 | English only | 66 | 83.3% | |
-| Arabic only | 66 | 60.6% | |
+| Arabic only | 66 | 62.1% | |
 
-The questions were generated from the same shelf the model answers from, so this measures "can it find the passage a question came from", not "can it answer a question a person actually asks". The reworded questions are the harder test: the same model scores 77.3% on half-templated wording and 72.0% on fully reworded wording, because a colleague's phrasing does not reuse the shelf's vocabulary. It is not a score on real questions and must not be quoted as one.
+The questions were generated from the same shelf the model answers from, so this measures "can it find the passage a question came from", not "can it answer a question a person actually asks". The reworded questions are the harder test: the same model scores 77.3% on half-templated wording and 72.7% on fully reworded wording, because a colleague's phrasing does not reuse the shelf's vocabulary. It is not a score on real questions and must not be quoted as one.
 
-The Arabic number is the routing score, and it understates the experience: 72 passages carry an Arabic translation, and a question in Arabic that lands on one of them is answered in Arabic. What the 60.6% measures is whether an Arabic question finds its passage at all, and that is where the Arabic side is weakest, because the Arabic wording of a question and the Arabic wording of the passage were written by different hands.
-
-Known limit: the refusal line. At the setting shipped, 98.9% of real questions are answered and 15.5% of the 71 uncovered questions are refused. The two distributions overlap - a lexical matcher cannot tell "a question the shelf answers" from "an off-topic question that shares vocabulary" - so some off-topic questions get a cited but wrong passage. The match percentage is shown on every answer for that reason. Fixing it properly needs a trained coverage classifier with real user questions as the negatives.
+Known limit: the refusal line. At the setting shipped, 95.5% of real questions are answered and 32.4% of the 71 uncovered questions are refused. The two distributions overlap - a lexical matcher cannot tell "a question the shelf answers" from "an off-topic question that shares vocabulary" - so some off-topic questions get a cited but wrong passage. The match percentage is shown on every answer for that reason. Fixing it properly needs a trained coverage classifier with real user questions as the negatives.

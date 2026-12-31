@@ -345,7 +345,7 @@ export async function loadModel(url, opts = {}) {
   const passages = data.passages.map((p) => ({
     ...p,
     text: p.sentences.join(" "),
-    tokens: tokens(p.sentences.join(" ") + " " + (p.sentences_ar || "") + " " + p.section + " " + p.doc_title),
+    tokens: tokens(p.sentences.join(" ") + " " + p.section + " " + p.doc_title),
   }));
   const bm25Body = new BM25(passages.map((p) => counter(p.tokens)));
   const bm25Head = new BM25(passages.map((p) => counter(tokens(p.section + " " + p.doc_title))));
@@ -485,9 +485,8 @@ export async function loadModel(url, opts = {}) {
       };
     }
     const p = passages[best.i];
-    const wantsArabic = AR_RE.test(question);
-    const answerText = (wantsArabic && p.sentences_ar) ? p.sentences_ar : p.sentences.join(" ");
-    const foreign = wantsArabic && !AR_RE.test(answerText);
+    const answerText = p.sentences.join(" ");
+    const foreign = AR_RE.test(question) && !AR_RE.test(answerText);
     // A readable version of the same number: 50% sits exactly on the refusal
     // line, so a low percentage means "this is close to not covered".
     const match = Math.round(100 / (1 + Math.exp(-(conf - abstainBelow))));
@@ -497,8 +496,8 @@ export async function loadModel(url, opts = {}) {
       match,
       confidence: Number(conf.toFixed(2)),
       score: Number(best.s.toFixed(3)),
-      answer: answerText,
-      blocks: blocksOf(answerText),
+      answer: p.sentences.join(" "),
+      blocks: blocksOf(p.sentences.join(" ")),
       source: { document: p.doc_title, section: p.section, url: p.url },
       also: scored.slice(1, top).map(({ i, s }) => ({
         document: passages[i].doc_title,
