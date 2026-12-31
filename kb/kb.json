@@ -1210,7 +1210,7 @@
      "section": "How absence is measured",
      "ar": "حساب نسبة الغياب",
      "text": "Absence is unplanned absent hours divided by scheduled hours, over the same period and the same population. The trap is the denominator: dividing by paid hours including leave understates absence, and dividing by headcount rather than hours makes a team of part-timers look better than a team of full-timers with the same behaviour. Report it by team, by day of week and by month, because absence has patterns and the pattern is where the management action is.",
-     "arText": "الغياب بيتقاس: ساعات الغياب غير المخطط مقسومة على الساعات المجدولة، في نفس الفترة ونفس الناس. الفخ في المقام: القسمة على الساعات المدفوعة بما فيها الإجازات بتقلّل الغياب، والقسمة على عدد الأشخاص مش الساعات بتخلّي فريق part-time أحسن من فريق full-time بيسلوك نفسه. قرّره بالـ team وباليوم من الأسبوع وبالشهر، لأن الغياب له patterns والـ pattern هو مكان الحركة الإدارية."
+     "arText": "الغياب بيتقاس وبيتحسب كده: ساعات الغياب غير المخطط (unscheduled time) مقسومة على الساعات المجدولة، في نفس الفترة ونفس الناس. الفخ في المقام: القسمة على الساعات المدفوعة بما فيها الإجازات بتقلّل الغياب، والقسمة على عدد الأشخاص مش الساعات بتخلّي فريق part-time أحسن من فريق full-time بيسلوك نفسه. قرّره بالـ team وباليوم من الأسبوع وبالشهر، لأن الغياب له patterns والـ pattern هو مكان الحركة الإدارية."
     },
     {
      "section": "Absence has a shape",
