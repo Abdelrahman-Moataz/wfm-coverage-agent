@@ -115,6 +115,22 @@ function repeatsExample(line, example) {
   return [...numbersIn(line)].filter((n) => ex.has(n)).length >= 2;
 }
 
+// An example earns its place or it does not appear. A sentence that repeats a
+// bullet, or works the same figures a bullet already gave, is the same point made
+// twice - the thing that makes an answer feel machine made. It has to add a
+// worked number, a contrast or a cost the detail did not already say.
+function addsSomething(example, lines) {
+  if (!example) return false;
+  if (lines.some((l) => similar(l, example))) return false;
+  const exNums = numbersIn(example);
+  for (const l of lines) {
+    const ln = numbersIn(l);
+    const shared = [...exNums].filter((n) => ln.has(n)).length;
+    if (exNums.size && shared >= 2 && shared === exNums.size) return false;
+  }
+  return true;
+}
+
 // The document title for a glossary entry, from the index it points into.
 function titleFor(index, docId) {
   const doc = index.documents.find((d) => d.id === docId);
@@ -240,11 +256,19 @@ export function composeAnswer(index, glossary, question, hits) {
     kept.push(s);
     if (kept.length >= 3) break;
   }
+  // The example is checked against everything the answer already says, not only
+  // against the lead: a passage that repeats a bullet is not an example.
+  const said = [lead, ...sections.flatMap((s) => s.lines || [])];
+  if (example && (!addsSomething(example, said) || norm(example) === norm(lead))) {
+    const alternative = pickSentences(passages, question, { limit: 6 }).find((e) => /\d/.test(e.s) && addsSomething(e.s, said));
+    example = alternative ? alternative.s : "";
+  }
+
   return {
     lang,
     lead,
     sections,
-    example: example && norm(example) !== norm(lead) ? example : "",
+    example,
     sources: kept,
     gaps,
     labels: L,

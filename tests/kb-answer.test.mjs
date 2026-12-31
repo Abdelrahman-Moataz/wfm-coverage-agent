@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildIndex } from "../js/kb.js";
+import { buildIndex, search } from "../js/kb.js";
 import { composeAnswer, renderAnswer } from "../js/kb-answer.js";
 import { createState, knowledgeAnswer } from "../js/agent.js";
 
@@ -113,6 +113,49 @@ console.log("\nthe pieces");
   ok("renders markdown the page can show", /\*\*/.test(rendered) && /^Source:/m.test(rendered));
   const none = composeAnswer(index, index.glossary, "zzz qqq", []);
   ok("returns nothing rather than inventing", none === null);
+}
+
+console.log("the example never repeats a bullet");
+{
+  const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9%. ]+/g, " ").replace(/\s+/g, " ").trim();
+  const overlap = (a, b) => {
+    const ta = new Set(norm(a).split(" ").filter((w) => w.length > 2));
+    const tb = new Set(norm(b).split(" ").filter((w) => w.length > 2));
+    if (!ta.size || !tb.size) return 0;
+    let shared = 0;
+    for (const t of ta) if (tb.has(t)) shared += 1;
+    return shared / Math.min(ta.size, tb.size);
+  };
+  // The one that shipped twice: the split shift explained as a bullet and again
+  // under Example. Every composed answer is held to the same rule now.
+  const questions = ["what are shift patterns?", "and the shifts?", "what is shrinkage", "what is adherence", "what is occupancy", "what is ASA", "how is ASA different from service level?"];
+  for (const q of questions) {
+    const hits = search(index, q, { k: 6 }).hits;
+    const answer = composeAnswer(index, index.glossary, q, hits);
+    if (!answer) continue;
+    const lines = [answer.lead, ...answer.sections.flatMap((x) => x.lines)];
+    const repeated = answer.example && lines.some((l) => overlap(l, answer.example) > 0.55);
+    ok(`the example adds something: ${q}`, !repeated, answer.example.slice(0, 80));
+  }
+
+  // A document whose only numeric sentence is the same as its bullet: there is no
+  // example to give, so the block must not appear at all.
+  const thin = {
+    id: "thin",
+    title: "A thin document",
+    publisher: "test",
+    url: "https://example.org/thin",
+    chunks: [
+      {
+        section: "Shrinkage example",
+        text: "Shrinkage is scheduled time that does not go on contacts. A team of 11 productive agents at 30% shrinkage needs 11 / 0.70 = 15.7 paid positions, and that is the whole of it.",
+      },
+    ],
+  };
+  const thinIndex = buildIndex([thin], { terms: [], contrasts: [] });
+  const thinHits = search(thinIndex, "shrinkage", { k: 3 }).hits;
+  const thinAnswer = composeAnswer(thinIndex, { terms: [], contrasts: [] }, "shrinkage", thinHits);
+  ok("with nothing new to say there is no example", !thinAnswer || thinAnswer.example === "", thinAnswer && thinAnswer.example);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
