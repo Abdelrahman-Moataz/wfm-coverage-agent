@@ -597,3 +597,4 @@ td.iv-empty { background: #fbfcfd; color: #cbd5e1; }
 .data-label { color: var(--ink-3); }
 .data-where { margin: 0 0 3px; font-weight: 600; color: var(--ink-2); }
 .data-note { margin: 4px 0 0; color: var(--ink-3); font-size: 11px; }
+body { height: 100dvh; }

@@ -10,79 +10,45 @@
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 22V13M13 22V9M18 22v-6M23 22v-9' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css?v=20261231-5" />
+    <link rel="stylesheet" href="app-shell.css?v=20261231-5" />
     <script src="vendor/xlsx.full.min.js"></script>
   </head>
   <body>
-    <header class="top">
+    <header class="top appbar">
       <div class="brand">
         <span class="logo" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="8" fill="currentColor" /><path d="M8 22V13M13 22V9M18 22v-6M23 22v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" /></svg>
         </span>
-        <div>
-          <h1>WFM Coverage Agent</h1>
-          <p>Bring a forecast or a spreadsheet. Get requirements, shifts, capacity and a report.</p>
-        </div>
+        <div><h1>WFM Coverage Agent</h1><p>Bring a forecast or a spreadsheet.</p></div>
       </div>
-      <div class="status" id="status"><span class="dot" id="status-dot"></span><span id="status-text">Ready</span></div>
+      <div class="appbar-tools">
+        <div class="status" id="status"><span class="dot" id="status-dot"></span><span id="status-text">Ready</span></div>
+        
+      </div>
     </header>
+    <main class="app">
+      <section class="pane" id="pane-ask" aria-label="The conversation">
+        <div class="empty" id="empty">
+          <h2>Nothing to show yet</h2>
+          <p>Press <strong>Sample day</strong> or attach a forecast, and the answer appears here with the plan, the chart and the report.</p>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="card" id="knowledge-card" hidden>
+          <div class="card-head">
+            <h2>From the knowledge base</h2>
+            <span class="muted" id="knowledge-meta"></span>
+          </div>
+          <div id="knowledge-body"></div>
+        </div>
+      </section>
 
-    <main class="page">
-      <!-- ----------------------------------------------------------- ask -->
-      <section class="ask" id="ask" aria-label="Ask the agent">
+      <section class="pane" id="pane-plan" aria-label="The plan" hidden>
         <div class="ask-head">
-          <h2 class="ask-title">Ask</h2>
-          <div class="ask-tools">
-            <span class="role-chip" id="role-chip" title="The role the agent is working in right now">WFM analyst</span>
-            <button class="btn btn-ghost btn-sm" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings">Key &amp; parameters</button>
-          </div>
+          <span class="role-chip" id="role-chip" title="The role the agent is working in right now">WFM analyst</span>
+          <button class="btn btn-ghost btn-sm" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings">Key &amp; parameters</button>
         </div>
-
-        <div class="ask-box">
-          <label class="sr-only" for="message">Your question</label>
-          <textarea id="message" rows="2" placeholder="Ask for a coverage plan, or attach a forecast."></textarea>
-          <div class="ask-actions">
-            <label class="btn btn-ghost attach" title="Attach a spreadsheet">
-              <span aria-hidden="true">+</span>
-              <span class="attach-label">Attach</span>
-              <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.tsv" hidden multiple />
-            </label>
-            <button class="btn btn-primary" id="send" type="button">Send</button>
-          </div>
-        </div>
-
-        <div class="files" id="files"></div>
-
-        <div class="chips-row" id="chips">
-          <button class="chip chip-lead" type="button" id="sample-chip">Sample day</button>
-          <button class="chip" type="button" data-prompt="Build the coverage plan for this day.">Coverage plan</button>
-          <button class="chip" type="button" data-prompt="What is in the attached file? Describe the columns and the key totals.">What's in the file?</button>
-          <button class="chip" type="button" data-prompt="Where is the shortfall?" id="shortfall-chip">Where's the shortfall?</button>
-          <div class="chips-extra" id="chips-extra" hidden>
-            <button class="chip" type="button" data-prompt="Build a capacity plan from the attached file: FTE per day and paid hours.">Capacity plan</button>
-            <button class="chip" type="button" data-tool="what_if" data-args='{"ahtChangePct":10}'>What if AHT +10%?</button>
-            <button class="chip" type="button" data-tool="what_if" data-args='{"targetSL":0.9}'>What if SL 90%?</button>
-            <button class="chip" type="button" data-tool="hiring_plan" data-args='{"attritionPct":25,"months":6}'>Hiring plan</button>
-            <button class="chip" type="button" data-tool="hiring_plan" data-args='{"fte":40,"attritionPct":25,"months":6}'>Gap if 40 agents</button>
-            <button class="chip" type="button" data-prompt="Who is on at 15:00?">Who is on at 15:00?</button>
-            <button class="chip" type="button" data-prompt="Break the team down by site.">Team by site</button>
-            <button class="chip" type="button" data-prompt="Who has no shift data?">Missing shifts</button>
-            <button class="chip" type="button" id="evening-chip">Evening patterns: off</button>
-            <button class="chip" type="button" data-prompt="What is the difference between occupancy and utilization?">Occupancy vs utilization</button>
-            <button class="chip" type="button" data-scroll="kb-card">Knowledge</button>
-            <button class="chip" type="button" data-scroll="reference-card">Reference</button>
-            <button class="chip" type="button" data-tool="forecast_forward" data-args='{"horizonDays":7}'>Forecast next week</button>
-            <button class="chip" type="button" data-scroll="learn-card">Learning</button>
-            <span class="chip-pair">
-              <button class="chip" type="button" id="simple-week-chip" data-tool="adherence" data-args='{"period":"week"}'>Simple week</button>
-            </span>
-          </div>
-          <button class="more-btn" type="button" id="more-chips" aria-expanded="false" aria-controls="chips-extra">More</button>
-        </div>
-
         <button class="params-line" type="button" id="params-line">Service level 80% · answer in 20s · occupancy cap 85% · shrinkage 30%</button>
-
         <div class="key-slot" id="key-slot"></div>
-
         <div class="settings" id="settings" hidden>
           <p class="settings-head">Model</p>
           <label class="field" id="key-field">
@@ -124,20 +90,9 @@
             <label><input type="checkbox" class="len" value="10" /> 10</label>
           </fieldset>
         </div>
-      </section>
-
-      <!-- -------------------------------------------------------- answer -->
-      <section class="answer" aria-label="The answer">
-        <div class="empty" id="empty">
-          <h2>Nothing to show yet</h2>
-          <p>Press <strong>Sample day</strong> or attach a forecast, and the answer appears here with the plan, the chart and the report.</p>
-        </div>
-
-        <div class="messages" id="messages" aria-live="polite"></div>
-
         <div class="kpis" id="kpis" hidden></div>
-
-        <div class="card" id="chart-card" hidden>
+        <div class="plan-cards">
+<div class="card" id="chart-card" hidden>
           <div class="card-head">
             <h2>Coverage</h2>
             <div class="legend">
@@ -198,7 +153,7 @@
           <div id="adherence-body"></div>
         </div>
 
-        <div id="utilization-slot"></div>
+        
 
         <div class="card" id="team-card" hidden>
           <div class="card-head"><h2>Team file</h2><span class="muted" id="team-meta"></span></div>
@@ -231,16 +186,13 @@
           <article class="report" id="report"></article>
         </div>
 
-        <div class="card" id="knowledge-card" hidden>
-          <div class="card-head">
-            <h2>From the knowledge base</h2>
-            <span class="muted" id="knowledge-meta"></span>
-          </div>
-          <div id="knowledge-body"></div>
+        
+        <div id="utilization-slot"></div>
         </div>
       </section>
 
-      <!-- -------------------------------------------------------- shelf -->
+      <section class="pane" id="pane-know" aria-label="Reference and knowledge" hidden>
+        <!-- -------------------------------------------------------- shelf -->
       <section class="shelf" id="shelf" aria-label="Reference, knowledge and learning">
         <div class="shelf-head">
           <h2>Look things up</h2>
@@ -308,7 +260,8 @@
         </div>
       </section>
 
-      <!-- -------------------------------------------------------- trace -->
+      
+        <!-- -------------------------------------------------------- trace -->
       <details class="drawer" id="trace-drawer">
         <summary>
           <span>Agent trace</span>
@@ -323,11 +276,64 @@
         Runs in your browser. Your files and key stay local; data leaves only when a model provider is used. The planning
         maths is local.
       </footer>
-    </main>
+    
+      </section>
 
+      <div class="composer" id="composer">
+        <div class="files" id="files"></div>
+        <div class="chips-row" id="chips">
+          <button class="chip chip-lead" type="button" id="sample-chip">Sample day</button>
+          <button class="chip" type="button" data-prompt="Build the coverage plan for this day.">Coverage plan</button>
+          <button class="chip" type="button" data-prompt="What is in the attached file? Describe the columns and the key totals.">What's in the file?</button>
+          <button class="chip" type="button" data-prompt="Where is the shortfall?" id="shortfall-chip">Where's the shortfall?</button>
+          <div class="chips-extra" id="chips-extra" hidden>
+            <button class="chip" type="button" data-prompt="Build a capacity plan from the attached file: FTE per day and paid hours.">Capacity plan</button>
+            <button class="chip" type="button" data-tool="what_if" data-args='{"ahtChangePct":10}'>What if AHT +10%?</button>
+            <button class="chip" type="button" data-tool="what_if" data-args='{"targetSL":0.9}'>What if SL 90%?</button>
+            <button class="chip" type="button" data-tool="hiring_plan" data-args='{"attritionPct":25,"months":6}'>Hiring plan</button>
+            <button class="chip" type="button" data-tool="hiring_plan" data-args='{"fte":40,"attritionPct":25,"months":6}'>Gap if 40 agents</button>
+            <button class="chip" type="button" data-prompt="Who is on at 15:00?">Who is on at 15:00?</button>
+            <button class="chip" type="button" data-prompt="Break the team down by site.">Team by site</button>
+            <button class="chip" type="button" data-prompt="Who has no shift data?">Missing shifts</button>
+            <button class="chip" type="button" id="evening-chip">Evening patterns: off</button>
+            <button class="chip" type="button" data-prompt="What is the difference between occupancy and utilization?">Occupancy vs utilization</button>
+            <button class="chip" type="button" data-scroll="kb-card">Knowledge</button>
+            <button class="chip" type="button" data-scroll="reference-card">Reference</button>
+            <button class="chip" type="button" data-tool="forecast_forward" data-args='{"horizonDays":7}'>Forecast next week</button>
+            <button class="chip" type="button" data-scroll="learn-card">Learning</button>
+            <span class="chip-pair">
+              <button class="chip" type="button" id="simple-week-chip" data-tool="adherence" data-args='{"period":"week"}'>Simple week</button>
+            </span>
+          </div>
+          <button class="more-btn" type="button" id="more-chips" aria-expanded="false" aria-controls="chips-extra">More</button>
+        </div>
+        <div class="ask-box">
+          <label class="sr-only" for="message">Your question</label>
+          <textarea id="message" rows="2" placeholder="Ask for a coverage plan, or attach a forecast."></textarea>
+          <div class="ask-actions">
+            <label class="btn btn-ghost attach" title="Attach a spreadsheet">
+              <span aria-hidden="true">+</span>
+              <span class="attach-label">Attach</span>
+              <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.tsv" hidden multiple />
+            </label>
+            <button class="btn btn-primary" id="send" type="button">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabbar" id="tabbar" aria-label="Sections">
+        <button type="button" class="tabbar-btn is-on" data-pane="ask">Ask</button>
+        <button type="button" class="tabbar-btn" data-pane="plan">Plan</button>
+        <button type="button" class="tabbar-btn" data-pane="know">Knowledge</button>
+      </nav>
+    </main>
+    <footer class="foot">
+        Runs in your browser. Your files and key stay local; data leaves only when a model provider is used. The planning
+        maths is local.
+      </footer>
     <script type="module" src="js/ui.js?v=20261231-5"></script>
     <script type="module" src="js/learn-ui.js?v=20261231-5"></script>
     <script type="module" src="js/kb-ui.js?v=20261231-5"></script>
-    <script type="module" src="js/layout.js?v=20261231-5"></script>
+    <script type="module" src="js/shell.js?v=20261231-5"></script>
   </body>
 </html>
