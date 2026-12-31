@@ -96,43 +96,84 @@ before it answers from anything else:
 | Document | What it carries |
 | --- | --- |
 | COPC CX Standard for Customer Operations, Release 7.0 | Forecasting and capacity planning (2.4), scheduling and real-time management (2.5), and the metric definitions: service level, ASA, abandonment, AHT, occupancy, utilization, shrinkage, adherence, attainment, forecast accuracy, interval, lag time |
-| Erlang traffic theory (Erlang B and C) | Offered load, the waiting probability, service level and ASA from Erlang C, the assumptions, and where the model misleads |
-| Queueing theory and Little's law | What a queueing model computes, M/M/c, workload as arrivals x handle time, and why waiting explodes near full utilisation |
-| Forecasting: Principles and Practice (OTexts) | Trend, seasonality and cycles, the benchmark methods, decomposition, calendar adjustments, training and test sets |
-| Measuring forecast accuracy | MAE, RMSE, MAPE and its traps, WAPE, MASE, bias, and why the interval matters as well as the day |
+| Erlang traffic theory (Erlang B and C) | Offered load, both models, the waiting probability, service level and ASA from Erlang C, the assumptions, where the model misleads, sizing an interval from volume and handle time |
+| Erlang C in detail | Sensitivity around the target, why the last agents carry the service level, the occupancy it implies, what a handle-time error does, how to read a table |
+| Choosing the staffing model | When Erlang C, when Erlang B, when simulation, why deferred channels are not an Erlang queue, and the checks that say a formula answer is wrong |
+| The square-root staffing rule | Load plus beta times the square root of load, the quality-efficiency regime, and where the rule stops being safe |
+| Abandonment and patience | Patience as a distribution, why abandonment lowers the requirement, why planning on it is a trap, callbacks and virtual queues |
+| Multi-skill staffing and routing | Why skill-by-skill staffing fails, how the routing decides the pooling, the returns on cross-training, the planner's shortcut, the published algorithms |
+| Queueing theory and Little's law | What a queueing model computes, M/M/c, workload as arrivals x handle time, variability and the wait, pooling, and why waiting explodes near full utilisation |
+| Forecasting: patterns, benchmarks, decomposition | Trend, seasonality and cycles, the benchmark methods, decomposition, calendar adjustments, training and test sets, the forecast each plan level needs |
+| Decomposition | Additive against multiplicative, moving averages, seasonal strength, calendar adjustment, what decomposition cannot tell you |
+| Exponential smoothing | Simple, Holt, damped trend, Holt-Winters, the ETS taxonomy, how models are chosen, double seasonality, where smoothing fails |
+| Regression, special days and events | Dummy variables, holiday and event flags, dynamic regression, distributed lags, trend-season-holiday models, change points, when regression beats smoothing |
+| Forecast intervals and residual checks | What a prediction interval means, why it widens with the horizon, why staffing uses the upper side, residual checks, rolling-origin backtesting |
+| Forecast levels and reconciliation | Day, week, interval and skill, bottom-up and top-down, reconciliation, temporal hierarchies, why coherence matters |
+| Intraday arrivals: the shape of the day | The interval as the unit of planning, overdispersion, correlated arrival rates, the method comparison, the profile, updating with actuals |
+| Forecast accuracy measures | MAE, RMSE, MAPE and its traps, WAPE, MASE, bias, and why the interval matters as well as the day |
+| Forecast accuracy in management | Targets that follow volatility, interval-level accuracy for a schedule, peak and run-rate accuracy, accuracy by horizon, forecast value added |
 | Shrinkage and absence | What shrinkage is, what belongs in it, why absence is a separate input, the uplift arithmetic, how absence is measured |
-| Occupancy and utilization | The two formulas, the difference between them, why occupancy is not a target on its own, the planning cap |
-| Adherence, conformance and attainment | The three questions, the standard's worked example, interval-level measurement, why adherence is the supply side |
+| The shrinkage uplift | Paid equals productive divided by one minus shrinkage, why the losses compound rather than add, the rounding, and shrinkage per interval |
+| Absence | Unplanned against planned, the denominator that flatters, the shape of absence, the Bradford factor and its limits, planning with absence |
+| Attrition | Heads not FTE, the standard's definition, new-hire risk, cohort survival, attrition in the capacity plan, the cost of replacing someone, the levers |
+| From paid hours to heads | FTE against headcount, paid hours in a year, public holidays, what part-time buys, seats and concurrency |
+| Occupancy and utilization | The two formulas, the difference between them, why occupancy is not a target on its own, the planning cap, the interval view |
+| Adherence, conformance and attainment | The three questions, the standard's worked example, interval-level measurement, why adherence is the supply side, tolerance and grain |
+| Service level, ASA and abandonment | One queue and two questions, the tail, deferred channels and cycle time, reporting that survives a review, targets that pull against each other |
+| Measuring delivery | Adherence, conformance and attainment computed, forecast accuracy as a delivery measure, and the four questions a dashboard should answer |
+| Metric definitions and where sources differ | Offered against answered, the choices inside ASA and abandonment, what handle time includes, occupancy against utilization, the adherence family, attrition and shrinkage as the standard defines them |
+| Cost and productivity metrics | Cost per paid hour and per productive hour, cost per contact, the utilization benchmark, handle time as a quality measure, the price of a point of service level |
 | Shift patterns and rostering | Three-shift, four-on/three-off, twelve-hour plans, continental and 24/7, split shifts, earlies and lates, rotation and notice, hard and soft constraints, compressed weeks |
-| Intraday and real-time management | What the day's control function does, the levers inside the day, reforecasting, escalation thresholds |
-| Capacity planning and hiring | Workload hours to FTE, average against peak, lag time, attrition in the hiring plan, the grain of the plan |
-| Worked examples | Volume to load, load to headcount, the shrinkage uplift, workload hours to FTE, ASA from the queue, reading a coverage gap |
-| Glossary (English and Arabic) | 17 terms with a one-line definition, a practical line and a worked example each, and four contrasts (ASA against service level, shrinkage against absence, occupancy against utilization, adherence against conformance and attainment), every entry naming the passage it comes from |
+| Designing shifts | The roster as a set-covering problem, start times as the main lever, shift length, split shifts, flexibility inside the shift |
+| Break placement | A break as shrinkage at a point in time, the legal floor in the EU, the UK and Egypt, staggering across a team, paid and unpaid, when to move one |
+| Roster optimisation | Hard and soft constraints, the objective as a choice, why the problem is hard, stability and the cost of change, what a solver cannot decide |
+| Fairness and preferences | Fairness as a distribution, collecting and honouring preferences, seniority and bidding, notice and swapping, the link to attrition |
+| Working time law | The EU working time directive article by article, the UK regulations, ILO C1 and C14, Egypt's Law 12 of 2003, and how the limits enter a roster |
+| Fatigue and roster design | The circadian low, cumulative sleep debt, forward rotation and quick returns, breaks on nights, recovery, the trade stated honestly |
+| Intraday and real-time management | What the day's control function does, the levers inside the day, reforecasting, escalation thresholds, the loop and its thresholds |
+| Re-forecasting | When it is worth doing, blending actuals with the original, correlated arrivals, what it does to the roster, the weekly cycle, keeping the original |
+| Capacity planning and hiring | Workload hours to FTE, average against peak, lag time, attrition in the hiring plan, seasonality, the grain of the plan |
+| The hiring plan | FTE to requisitions, the funnel rates, training classes as steps, nesting, and the price of hiring early against late |
+| Ramp | The learning curve, expressing ramp in the plan, the coaching cost, time to proficiency, why ramp dominates a growth plan |
+| Budgeting the plan | Building the budget from the requirement, what the cost includes, variance in three parts, the price of a service level, contingency against padding |
+| The first hour of a bad day | Size the gap, find which input moved, the levers in order of cost, who to tell, what not to do, and the log that makes it data |
+| The daily performance call | Twenty minutes on one page, the five numbers, variance with a cause, actions with names and times, what does not belong |
+| Presenting a plan | Lead with the decision, one block of assumptions, the shape not the total, options with their prices, risks with triggers |
+| Finding the cause | Decompose the variance first, the five whys used honestly, cause categories, normal variation against a signal, fixing the input |
+| Worked examples | Volume to load, load to headcount, the shrinkage uplift, workload hours to FTE, ASA from the queue, reading a coverage gap, the square-root check, the price of a point of service level |
+| Glossary (English and Arabic) | 25 terms with a one-line definition, a practical line and a worked example each, and six contrasts (ASA against service level, shrinkage against absence, occupancy against utilization, adherence against attainment, Erlang C against Erlang B, shrinkage against attrition), every entry naming the passage it comes from |
 | The contact centre | What the operation is, what the channels change for planning, how automation is moving the work |
 
-Thirteen documents, eighty-two passages and a bilingual glossary, about 69 KB of JSON - fetched once, lazily, the first time a question
-needs it, so the page still opens fast on a phone.
+Forty-eight documents, three hundred and seven passages and a bilingual glossary: about 217 KB of JSON,
+about 69 KB compressed, fetched once and lazily the first time a question needs it, so the page still opens
+fast on a phone.
 
 **How an answer is found.** `js/kb.js` builds a BM25 index over the passages in the browser (a light stemmer, a
 title and section boost, a phrase bonus, and a bonus for a short section heading whose words are all in the
 question). It is lexical on purpose: at this size it puts the right passage first, and the ranking can be
 explained to the person reading the answer. No server, no embedding model, no upload.
 
+Arabic works through the same index. The query side is normalised (diacritics and tatweel dropped, alef and ya
+and ta-marbuta folded, the article and the plural suffix stripped, question words ignored), and the passages
+that define something carry two or three Arabic keywords in an `ar` field. An Egyptian Arabic question reaches
+the same passage an English one does, and the glossary answers it in Arabic.
+
 **How an answer is cited.** Every passage carries its document, its section and its URL. Each answer prints the
 passages it was given under the reply, and the model is told to name the document and the section it answered
 from. The list under the reply is built from what was actually retrieved, not from what the model claimed.
 
-**When it does not know.** If the question's terms are not covered by the passages, the page says so - "that is
-not in the knowledge base" - and answers only what the passages do support. A confident wrong answer about
+**When it does not know.** If the question's terms are not covered by the best passage it found, the page says
+so - "that is not in the knowledge base" - and answers only what the passages do support. A confident wrong answer about
 staffing maths or a published metric definition is worse than an honest gap, so the retrieval reports how much
 of the question it covered, and below that line the page refuses rather than hands over the nearest passage.
 
 **With no key.** The shelf answers on its own: it returns the passage itself, in its own words, with its
 document and section, and says that is what it is. Everything else on the page keeps working as before.
 
-**Adding a document.** Append it to `kb/kb.json` as `{id, title, publisher, url, note, chunks:[{section, text}]}`.
+**Adding a document.** Append it to `kb/kb.json` as `{id, title, publisher, url, note, chunks:[{section, text, ar?}]}`.
 Keep a chunk to one idea, 300-900 characters, paraphrase rather than copy, and keep the title, the publisher and
-the URL with it. `kb/README.md` lists the sources and the rule for quoting them.
+the URL with it. The optional `ar` field holds two or three Arabic keywords for a passage that defines something.
+`kb/README.md` lists the sources, the rule for quoting them, and the weight budget.
 
 ## How the agent works
 
