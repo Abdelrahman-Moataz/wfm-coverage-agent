@@ -31,13 +31,56 @@ export function stem(word) {
   return w;
 }
 
+// Arabic: the shelf is searched in Egyptian Arabic as well as English, and the
+// passages themselves are English. So Arabic is indexed from the short keyword
+// field each passage can carry, and the query side is normalised the same way:
+// diacritics and tatweel dropped, alef and ya and ta-marbuta folded, the
+// definite article stripped, and a small list of question words ignored.
+const AR = /[\u0600-\u06FF]/;
+const AR_STOP = new Set(
+  `من في على عن الى مع هو هي ده دي دا اللي ايه كام ازاي ليه لماذا امتى فين يعني عشان علشان بس مش
+   لا ما كل اي او و يا انا انت احنا هما كان كانت يكون بتكون بتاع بتاعه حاجه شويه بعد قبل لما لو ولا
+   بين عند عندي عندنا ممكن عايز عايزه عاوز ازاى كده كدا تاني برضه اكتر اقل نفس حوالين خلال ليه`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
+export function normalizeArabic(word) {
+  let w = String(word || "")
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[^\u0621-\u064A]/g, "");
+  if (w.length > 4 && /^[وف]/.test(w)) w = w.slice(1);
+  if (w.length > 2 && w.startsWith("ال")) w = w.slice(2);
+  // a light suffix fold, the Arabic equivalent of the English stemmer: the
+  // plural and the verb ending should not be the difference between a hit and
+  // a miss ("بيسيبوا" and "بيسيب", "الموظفين" and "موظف").
+  for (const suf of ["وات", "ات", "ون", "ين", "وا", "ها", "هم", "نا", "يه"]) {
+    if (w.length > 4 && w.endsWith(suf)) {
+      w = w.slice(0, -suf.length);
+      break;
+    }
+  }
+  return w;
+}
+
 export function tokenize(text) {
   const out = [];
   const raw = String(text || "")
     .toLowerCase()
     .replace(/[’']/g, "")
-    .split(/[^a-z0-9%.]+/);
+    .split(/[^a-z0-9%.\u0600-\u06FF]+/);
   for (const piece of raw) {
+    if (AR.test(piece)) {
+      const a = normalizeArabic(piece);
+      if (a.length < 2 || AR_STOP.has(a)) continue;
+      out.push(`ar${a}`);
+      continue;
+    }
     const t = piece.replace(/^[.%,]+|[.%,]+$/g, "");
     if (!t || t.length < 2) continue;
     if (STOP.has(t)) continue;
@@ -70,7 +113,11 @@ export function buildIndex(documents, glossary = null) {
     doc.chunks.forEach((chunk, i) => {
       const text = String(chunk.text || "").trim();
       if (!text) return;
-      const body = tokenize(text);
+      // The Arabic keyword field is indexed twice: it is a handful of words, and
+      // an Arabic question should reach the passage that names the thing in Arabic
+      // even though the passage itself is written in English.
+      const ar = String(chunk.ar || "").trim();
+      const body = tokenize(ar ? `${text} ${ar} ${ar}` : text);
       const head = tokenize(`${doc.title || ""} ${chunk.section || ""}`);
       const sectionTokens = tokenize(chunk.section || "");
       chunks.push({
@@ -112,6 +159,7 @@ const HEAD_BOOST = 2.2;
 // defines the thing asked about ("Occupancy", "Service level", "What shrinkage is").
 const DEFINITION_BOOST = 2;
 const PHRASE_BOOST = 1.25;
+const AR_BOOST = 1.7;
 
 export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
   if (!index || !index.chunks.length) return { hits: [], match: 0, terms: [] };
@@ -132,12 +180,15 @@ export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
     const tf = new Map();
     for (const t of c.tokens) tf.set(t, (tf.get(t) || 0) + 1);
     for (const term of terms) {
+      // Arabic terms come from a short keyword field, so they carry a heavier
+      // weight than an English word buried in a paragraph.
+      const w = term.startsWith("ar") ? AR_BOOST : 1;
       const f = tf.get(term) || 0;
       if (f) {
         const norm = f * (K1 + 1);
-        score += idf(index, term) * (norm / (f + K1 * (1 - B + (B * c.len) / index.avgLen)));
+        score += w * idf(index, term) * (norm / (f + K1 * (1 - B + (B * c.len) / index.avgLen)));
       }
-      if (c.headSet.has(term)) score += idf(index, term) * HEAD_BOOST;
+      if (c.headSet.has(term)) score += w * idf(index, term) * HEAD_BOOST;
     }
     for (const g of grams) if (c.grams.has(g)) score += PHRASE_BOOST;
     if (c.sectionTokens.length && c.sectionTokens.length <= 3 && c.sectionTokens.every((t) => terms.includes(t))) score += DEFINITION_BOOST;
@@ -149,8 +200,12 @@ export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
   // How much of the question the best passages actually cover: the share of the
   // query's information weight that the returned chunks contain. A question the
   // shelf does not answer scores low, and the caller says so instead of guessing.
+  // Coverage is measured on the best passage, not on the union of the returned
+  // ones: with a shelf this size, five passages together contain almost every
+  // common word, and an off-topic question would look answered.
   const covered = new Set();
-  for (const h of hits) for (const t of h.chunk.tokens) if (weigh.includes(t)) covered.add(t);
+  const best = hits[0] && hits[0].chunk;
+  if (best) for (const t of best.tokens) if (weigh.includes(t)) covered.add(t);
   const match = [...covered].reduce((s, t) => s + idf(index, t), 0) / total;
 
   return { hits: hits.map((h) => ({ ...h, match })), match, terms };
