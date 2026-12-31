@@ -1,7 +1,7 @@
 {
  "built": "2026-12-31",
- "documents": 48,
- "passages": 307,
+ "documents": 56,
+ "passages": 356,
  "glossary": {
   "terms": [
    {
@@ -653,6 +653,33 @@
     "root cause",
     "plan review",
     "reskill"
+   ]
+  },
+  {
+   "id": "multichannel",
+   "title": "Multi-channel and the back office",
+   "file": "parts/multichannel.json",
+   "documents": 8,
+   "passages": 49,
+   "bytes": 24517,
+   "gz": 8647,
+   "keywords": [
+    "chat",
+    "web chat",
+    "concurrency",
+    "email",
+    "backlog",
+    "messaging",
+    "social",
+    "back office",
+    "back-office",
+    "work item",
+    "deflection",
+    "channel",
+    "blend",
+    "async",
+    "response time",
+    "containment"
    ]
   },
   {

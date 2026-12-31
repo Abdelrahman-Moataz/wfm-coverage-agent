@@ -67,6 +67,12 @@ const DOMAINS = [
     docs: ["rt-day", "daily-call", "plan-review", "variance"],
   },
   {
+    id: "multichannel",
+    title: "Multi-channel and the back office",
+    keywords: ["chat", "web chat", "concurrency", "email", "backlog", "messaging", "social", "back office", "back-office", "work item", "deflection", "channel", "blend", "async", "response time", "containment"],
+    docs: ["chat-concurrency", "chat-staffing-arith", "email-backlog", "deferred-channels", "back-office-measurement", "back-office-staffing", "channel-blending", "deflection"],
+  },
+  {
     id: "worked",
     title: "Worked arithmetic",
     keywords: ["worked example", "arithmetic", "calculate", "formula", "how do you work out"],

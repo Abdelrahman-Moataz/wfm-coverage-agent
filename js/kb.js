@@ -246,12 +246,45 @@ let pending = null;
 // Fetched once, from the page's own folder. A page opened from the file system has
 // no fetch for a relative path in some browsers, so a failure is not fatal: the
 // assistant says the shelf did not load and everything else keeps working.
-export async function loadKnowledgeBase(url = "kb/kb.json", fetchImpl = typeof fetch === "function" ? fetch : null) {
+export async function loadKnowledgeBase(url = "kb/manifest.json", fetchImpl = typeof fetch === "function" ? fetch : null) {
   if (cache) return cache;
   if (pending) return pending;
   if (!fetchImpl) throw new Error("no fetch available to load the knowledge base");
+  const dir = url.slice(0, url.lastIndexOf("/") + 1) || "";
+
   pending = (async () => {
-    const res = await fetchImpl(url, { cache: "force-cache" });
+    // The shelf is a manifest plus one file per domain. The manifest says what is
+    // there and carries the glossary, so the page can load the parts it needs.
+    let manifest = null;
+    try {
+      const res = await fetchImpl(url, { cache: "force-cache" });
+      if (res.ok) manifest = await res.json();
+    } catch {
+      manifest = null;
+    }
+
+    if (manifest && Array.isArray(manifest.shards) && manifest.shards.length) {
+      const parts = await Promise.all(
+        manifest.shards.map(async (shard) => {
+          const res = await fetchImpl(`${dir}${shard.file}`, { cache: "force-cache" });
+          if (!res.ok) throw new Error(`the shelf part ${shard.id} did not load (${res.status})`);
+          return res.json();
+        }),
+      );
+      const documents = parts.flatMap((part) => part.documents || []);
+      const index = buildIndex(documents, manifest.glossary || null);
+      index.builtAt = manifest.built || "";
+      index.shards = manifest.shards.map((s) => ({ id: s.id, title: s.title, documents: s.documents, passages: s.passages }));
+      cache = index;
+      pending = null;
+      return index;
+    }
+
+    // A page without the manifest - an older copy of the folder, or a test that
+    // points at the single file - still loads: the shelf used to be one file, and
+    // a missing manifest must not leave the assistant with no sources.
+    const single = url.endsWith(".json") && !url.endsWith("manifest.json") ? url : `${dir}kb.json`;
+    const res = await fetchImpl(single, { cache: "force-cache" });
     if (!res.ok) throw new Error(`the knowledge base did not load (${res.status})`);
     const data = await res.json();
     const index = buildIndex(data.documents || data, data.glossary || null);

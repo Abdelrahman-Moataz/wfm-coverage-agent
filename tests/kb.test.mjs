@@ -164,8 +164,26 @@ ok("it has the depth to answer real questions", index.size >= 280, `${index.size
     ok(`it has a document on ${name}`, !!byId(id), id);
   }
   ok("every new passage keeps a section and a source", index.chunks.every((c) => c.section && c.section.length > 2 && c.docTitle));
-  const gz = zlib.gzipSync(fs.readFileSync(path.join(here, "..", "kb", "kb.json")), { level: 9 }).length;
-  ok("the shelf stays light over the wire", gz < 80 * 1024, `${Math.round(gz / 1024)} KB gzipped`);
+  // The shelf ships as a manifest plus one file per domain, so the budget is per
+  // shard rather than on one file: no single request on a phone is allowed to be
+  // big, whatever the shelf grows to.
+  const manifestPath = path.join(here, "..", "kb", "manifest.json");
+  ok("the manifest exists", fs.existsSync(manifestPath));
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  ok("the manifest counts the shelf", manifest.documents === KB.documents.length && manifest.passages === index.size, `${manifest.documents}/${manifest.passages} vs ${KB.documents.length}/${index.size}`);
+  let total = 0;
+  let docs = 0;
+  for (const shard of manifest.shards) {
+    const file = path.join(here, "..", "kb", shard.file);
+    const body = fs.readFileSync(file);
+    const gz = zlib.gzipSync(body, { level: 9 }).length;
+    total += gz;
+    const part = JSON.parse(body.toString("utf8"));
+    docs += (part.documents || []).length;
+    ok(`shard ${shard.id} stays light over the wire`, gz < 40 * 1024, `${Math.round(gz / 1024)} KB gzipped`);
+  }
+  ok("every document is in exactly one shard", docs === KB.documents.length, `${docs} vs ${KB.documents.length}`);
+  ok("the whole shelf is still small enough", total < 120 * 1024, `${Math.round(total / 1024)} KB gzipped in total`);
 }
 
 console.log("Arabic");
