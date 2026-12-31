@@ -20,6 +20,8 @@ const WORDS = {
     checked: (p, f) => `Checked against ${p} passage${p === 1 ? "" : "s"}, ${f} figure${f === 1 ? "" : "s"} recomputed`,
     corrected: (n) => `${n} figure${n === 1 ? "" : "s"} corrected`,
     one: "One claim could not be confirmed",
+    droppedOne: "1 claim dropped",
+    droppedMany: (n) => `${n} claims dropped`,
     many: (n) => `${n} claims could not be confirmed`,
     unconfirmed: "unconfirmed",
     noPassages: "Nothing in the shelf backs this answer",
@@ -28,6 +30,8 @@ const WORDS = {
     checked: (p, f) => `اتأكد من ${p} مقطع، واتحسب ${f} رقم تاني`,
     corrected: (n) => `${n} رقم اتصلح`,
     one: "فيه جملة مش متأكد منها",
+    droppedOne: "جملة اتشالت",
+    droppedMany: (n) => `${n} جمل اتشالت`,
     many: (n) => `فيه ${n} جمل مش متأكد منها`,
     unconfirmed: "مش متأكد",
     noPassages: "مفيش حاجة في المكتبة بتسند الإجابة دي",
@@ -334,4 +338,63 @@ export function verdictText(verdict) {
   else if (verdict.unconfirmed && verdict.unconfirmed.length > 1)
     parts.push(`${W.many(verdict.unconfirmed.length)}: ${verdict.unconfirmed.map((u) => `"${u.text}"`).join("; ")}`);
   return parts.join(" - ");
+}
+
+// Prose from a model, checked the same way a composed answer is.
+//
+// The composer hands over structure, so verifyAnswer can walk its sections. A
+// model hands over paragraphs, so this walks the lines: a heading, a table row
+// and a source line pass through, every other line has to trace to a passage,
+// and every sum in it is worked again. A line that cannot be traced is dropped
+// and named in the verdict - the person reading it sees that something was
+// taken out, rather than a reply that quietly looks normal.
+export function verifyText(text, { hits = [], glossary = null, lang = null } = {}) {
+  const support = supportFrom(hits, glossary);
+  const body = String(text || "");
+  const L = lang || (AR.test(body) ? "ar" : "en");
+  const W = WORDS[L];
+  const kept = [];
+  const dropped = [];
+  const corrections = [];
+  let figures = 0;
+
+  for (const raw of body.split("\n")) {
+    const line = raw.trim();
+    if (!line) {
+      kept.push("");
+      continue;
+    }
+    if (/^\|/.test(line) || /^Source:/i.test(line) || /^\*\*[^*]+\*\*:?$/.test(line) || /^#{1,6}\s/.test(line)) {
+      kept.push(raw);
+      continue;
+    }
+    const prefix = (raw.match(/^(\s*[-*]\s*|\s*\d+\.\s*)/) || [""])[0];
+    const cleaned = line.replace(/^[-*]\s*/, "").replace(/^\d+\.\s*/, "");
+    const arithmetic = checkArithmetic(cleaned);
+    figures += arithmetic.equations.length;
+    corrections.push(...arithmetic.corrections);
+    const plain = arithmetic.text.replace(/\*\*/g, "");
+    const { score, tokens } = traceLine(plain, support);
+    if (tokens >= 3 && score < TRACE_FLOOR) {
+      dropped.push(plain.slice(0, 160));
+      continue;
+    }
+    kept.push(prefix + arithmetic.text);
+  }
+
+  const passages = new Set();
+  for (const h of hits) {
+    const chunk = h && h.chunk ? h.chunk : h;
+    if (chunk) passages.add(`${chunk.docTitle || chunk.title}|${chunk.section}`);
+  }
+  const parts = [passages.size ? W.checked(passages.size, figures) : W.noPassages];
+  if (corrections.length) parts.push(W.corrected(corrections.length));
+  if (dropped.length === 1) parts.push(`${W.droppedOne}: "${dropped[0]}"`);
+  else if (dropped.length > 1) parts.push(`${W.droppedMany(dropped.length)}: ${dropped.map((d) => `"${d}"`).join("; ")}`);
+
+  return {
+    text: kept.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
+    verdict: { ok: !dropped.length && !corrections.length, passages: passages.size, figures, corrections, dropped, unconfirmed: dropped.map((d) => ({ text: d, where: "model" })), lang: L },
+    line: parts.join(" - "),
+  };
 }

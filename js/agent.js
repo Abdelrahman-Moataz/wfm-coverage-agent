@@ -45,7 +45,7 @@ import {
 import { askModel, PROVIDERS } from "./providers.js";
 import { search as kbSearch, passagesForPrompt, passagesForPage, loadKnowledgeBase, shelfSummary } from "./kb.js";
 import { composeAnswer, renderAnswer } from "./kb-answer.js";
-import { verifyAnswer } from "./kb-verify.js";
+import { verifyAnswer, verifyText } from "./kb-verify.js";
 import {
   MODE,
   loadThread,
@@ -1496,7 +1496,64 @@ function knowledgeTurnFor(state, message) {
   return { covered: true, reply: turn.reply, verdict: turn.verdict, verdictLine: turn.verdictLine, mode: turn.mode };
 }
 
+// The model's own prose, through the same check a composed answer goes through.
+//
+// This is the one place in the page where free text is generated, so it is the one
+// place that most needs the check: a sentence that does not trace to a retrieved
+// passage is taken out, a sum that does not add up is put right, and the verdict
+// under the answer says what happened. The model does not get a second attempt at
+// a claim the checker has already rejected.
+export function checkModelReply(state, message) {
+  const hits = (state && state.kb && state.kb.hits) || [];
+  if (!state) return { reply: message, verdict: null };
+  // No passages retrieved: this is the model talking on its own. It is not a
+  // shelf answer and it is not presented as one - the verdict says which it is,
+  // because free discussion is allowed to be the model's, but never unlabelled.
+  if (!hits.length) {
+    const verdict = { ok: true, passages: 0, figures: 0, corrections: [], unconfirmed: [], lang: /[\u0600-\u06FF]/.test(message) ? "ar" : "en" };
+    state.kbVerdict = verdict;
+    state.kbVerdictLine = verdict.lang === "ar" ? "إجابة الموديل، مش متأكدة من المكتبة" : "The model's own answer - not checked against the shelf";
+    return { reply: message, verdict };
+  }
+  const out = verifyText(message, { hits, glossary: state.kbIndex ? state.kbIndex.glossary : null });
+  state.kbVerdict = out.verdict;
+  state.kbVerdictLine = out.line;
+  // Nothing traced: do not hand back the original text as if it had passed.
+  if (!out.text) {
+    return {
+      reply:
+        "Nothing in the shelf backs that answer, so I have not given it. Ask it another way, or open the Knowledge tab to see what the shelf does cover.",
+      verdict: out.verdict,
+    };
+  }
+  return { reply: out.text, verdict: out.verdict };
+}
+
 // --------------------------------------------------------------- prompting
+
+// What shape the reply should take. The page decides the mode from what he asked,
+// and the model is told which one it is in: a lesson has steps and one question, a
+// decision has options and a call, an ordinary question is answered and sourced.
+export const MODE_BRIEF = (state) => {
+  const mode = state && state.mode ? state.mode : "ask";
+  if (mode === "teach") {
+    return [
+      "He is asking to LEARN this, not to have it computed.",
+      "Answer in 3 to 5 numbered steps, each one a single idea, taken from the passages above.",
+      "Then ask exactly ONE question that checks he followed the step you just taught, and stop there. Never ask two questions, and never ask a question you have not just taught the material for.",
+      "When he replies, mark it: if he is right say so in one line; if he is wrong, correct it and name the step he missed.",
+    ].join("\n");
+  }
+  if (mode === "discuss") {
+    return [
+      "He is putting a decision to you, not asking for a definition.",
+      "Lay out the options that actually apply to his numbers, what each costs him in hours and heads, and the risk in each.",
+      "Then give your own recommendation and the reason for it. Disagree plainly when his numbers point the other way - do not hedge to be agreeable.",
+      "If the passages do not settle the point, say that instead of sounding certain.",
+    ].join("\n");
+  }
+  return "Answer the question directly: the answer first, then the detail that earns it, then a worked example with real numbers, then the source. No preamble.";
+};
 
 const SYSTEM = (state) => `You are a workforce management (WFM) analyst and planning agent inside a web app used by a contact-centre planner.
 Right now your role is **${ROLES[state?.role || "analyst"].label}**: ${ROLES[state?.role || "analyst"].brief}
@@ -1641,6 +1698,7 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
   state.kb = null;
   state.dataUsed = null;
   state.dataAnswer = null;
+  state.mode = detectMode(userMessage);
 
   // Rules first, key or no key.
   if (provider === "local" || !PROVIDERS[provider]?.call || localCommand(userMessage, state)) {
@@ -1684,7 +1742,7 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
     if (signal?.aborted) throw new Error("stopped");
     let raw;
     try {
-      raw = await askModel({ provider, key, model, system: `${SYSTEM(state)}\n\nCurrent state:\n${stateBrief(state)}`, messages });
+      raw = await askModel({ provider, key, model, system: `${SYSTEM(state)}\n\n${MODE_BRIEF(state)}\n\nCurrent state:\n${stateBrief(state)}`, messages });
     } catch (err) {
       emit({ type: "error", index: i + 1, message: `Model call failed: ${err.message}` });
       break;
@@ -1734,7 +1792,10 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
       const message = String(result.message || "").trim();
       // A terminal answer that says nothing useful is not an answer: fall back
       // to the local planner rather than print a stub.
-      if (message.length >= 2 && !/^(done|ok|okay)\.?$/i.test(message)) return { reply: message, steps: i + 1 };
+      if (message.length >= 2 && !/^(done|ok|okay)\.?$/i.test(message)) {
+        const checked = checkModelReply(state, message);
+        return { reply: checked.reply, steps: i + 1, verdict: checked.verdict };
+      }
       emit({ type: "note", index: i + 1, tool: toolName, message: "The model returned an empty answer; the local planner will answer." });
       break;
     }
