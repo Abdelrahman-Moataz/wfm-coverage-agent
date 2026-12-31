@@ -380,7 +380,12 @@ export function verifyText(text, { hits = [], glossary = null, lang = null } = {
     // shelf and the sentence is a negative, the absence is the evidence, so it is
     // kept rather than deleted: "the standard sets no maximum" is an answer.
     const negative = /\b(does not|doesn't|do not|is not|isn't|no maximum|no legal|not covered|not specified|not define|sets no)\b/i.test(plain);
-    if (tokens >= 3 && score < TRACE_FLOOR && !(negative && score > 0.15)) {
+    // A sentence about the shelf itself - "the knowledge base does not specify a
+    // maximum" - is not a claim about the world and it is not something a passage
+    // could ever support. Dropping it removes useful honesty, so it stays.
+    const aboutTheShelf = /\b(knowledge base|shelf|retrieved|the sources|passages?)\b/i.test(plain);
+    const keepAsHonest = (negative && score > 0.15) || (aboutTheShelf && negative);
+    if (tokens >= 3 && score < TRACE_FLOOR && !keepAsHonest) {
       dropped.push(plain.slice(0, 160));
       continue;
     }

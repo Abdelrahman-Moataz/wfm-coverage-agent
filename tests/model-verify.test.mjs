@@ -71,6 +71,17 @@ const allDropped = checkModelReply(state, nonsense);
 ok("an entirely unsupported reply is replaced, not shown", !allDropped.reply.includes("proprietary algorithm"), allDropped.reply.slice(0, 80));
 ok("and it says why", /Nothing in the shelf backs that answer/.test(allDropped.reply));
 
+console.log("a sentence about the shelf is honest, not unsupported");
+{
+  const state = createState({});
+  state.kbIndex = index;
+  state.kb = { query: "what is shrinkage", match: 1, hits, passages: [] };
+  const reply = "Shrinkage is scheduled time that does not go on contacts.\nThe retrieved knowledge base does not specify a maximum shrinkage rate, so I cannot give you a cap.";
+  const out = checkModelReply(state, reply);
+  ok("the shelf statement survives", /does not specify a maximum shrinkage rate/.test(out.reply), out.reply);
+  ok("and the answer is still checked", /Checked against \d+ passage/.test(state.kbVerdictLine), state.kbVerdictLine);
+}
+
 console.log("a reply in the wrong language is labelled, not gutted");
 {
   const state = createState({});
