@@ -47,7 +47,11 @@ const AR = /[\u0600-\u06FF]/;
 const AR_STOP = new Set(
   `من في على عن الى مع هو هي ده دي دا اللي ايه كام ازاي ليه لماذا امتى فين يعني عشان علشان بس مش ال و ب ل
    لا ما كل اي او و يا انا انت احنا هما كان كانت يكون بتكون بتاع بتاعه حاجه شويه بعد قبل لما لو ولا
-   بين عند عندي عندنا ممكن عايز عايزه عاوز ازاى كده كدا تاني برضه اكتر اقل نفس حوالين خلال ليه`
+   بين عند عندي عندنا ممكن عايز عايزه عاوز ازاى كده كدا تاني برضه اكتر اقل نفس حوالين خلال ليه
+   اعمل بعمل بيعمل نعمل اتعمل فيه ينفع بقى تبقى يبقى بردو خالص كمان اساسا يعني لل ل`
+   // ^ the filler of how he actually writes: "إزاي أعمل forecast للـ volume" carried two
+   // words that matched a translated passage by accident and dragged the question onto
+   // the wrong document. A filler word is not a term, in either language.
     .split(/\s+/)
     .filter(Boolean),
 );

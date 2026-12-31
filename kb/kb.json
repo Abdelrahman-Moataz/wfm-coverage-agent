@@ -522,29 +522,35 @@
 "chunks": [
 {
 "section": "What real-time management is for",
-"text": "A forecast and a schedule are built on assumptions, and the day rarely matches them. Real-time management is the structured response to that gap: defined actions when actual performance diverges significantly from the assumptions behind the forecast and schedule, and re-planning staffing for the near term when the plan no longer matches its inputs. The point is that the response is decided in advance rather than improvised at 3pm."
+"text": "A forecast and a schedule are built on assumptions, and the day rarely matches them. Real-time management is the structured response to that gap: defined actions when actual performance diverges significantly from the assumptions behind the forecast and schedule, and re-planning staffing for the near term when the plan no longer matches its inputs. The point is that the response is decided in advance rather than improvised at 3pm.",
+"arText": "الفوركاست والجدول بيتبنوا على افتراضات، واليوم نادراً ما يمشي عليها. إدارة الـ real time هي الرد المنظم على الفرق ده: تصرفات محددة لما الأداء الفعلي يبعد بشكل واضح عن الافتراضات اللي ورا الفوركاست والجدول، وإعادة تخطيط الـ staffing للمدى القريب لما الخطة مابقاش تمشي مع مدخلاتها. النقطة إن الرد بيتقرر مقدماً مش يتألف الساعة 3."
 },
 {
 "section": "The levers available inside the day",
 "text": "Inside the day the levers are the ones that move supply and demand without rebuilding the roster: moving breaks and coaching off a peak interval, calling on cross-skilled people from another queue or channel, offering voluntary time off in an interval that is over, overtime or a shift extension where the interval is short, and re-prioritising how contacts are allocated across queues. Each of these shows up as a change in adherence or in the allocation of transactions, which is why both are monitored at interval level.",
-"ar": "أدوات اليوم"
+"ar": "أدوات اليوم",
+"arText": "جوه اليوم الـ levers هي اللي بتحرك التوريد والطلب من غير ما تعيد بناء الروستر: تحريك البريكات والكوتشينج بره إنترفال الذروة، والاستعانة بناس متعددة المهارات من طابور أو قناة تانية، وعرض وقت إجازة تطوعي في إنترفال زيادة، وأوفر تايم أو تمديد شيفت حيث الإنترفال ناقص، وإعادة ترتيب أولويات توزيع الاتصالات على الطوابير. كل واحد فيهم بيظهر كتغيّر في الـ adherence أو في توزيع المعاملات، وده سبب إن الاتنين بيتتابعوا على مستوى الإنترفال."
 },
 {
 "section": "Reforecasting during the day",
 "text": "Reforecasting is replacing the remaining intervals of the day with a forecast built on what has actually arrived so far, keeping the intraday shape and the rest of the day's expectation. It matters most in the middle of the day, when enough of the curve has landed to know whether the day is running above or below plan, and it is only useful if it is fast enough to change something.",
-"ar": "إعادة التوقع خلال اليوم"
+"ar": "إعادة التوقع خلال اليوم",
+"arText": "إعادة الفوركاست هي استبدال إنترفالات اليوم الباقية بفوركاست مبني على اللي وصل فعلاً لحد دلوقتي، مع الحفاظ على شكل اليوم وباقي توقع اليوم. بتهم أكتر في نص اليوم، لما يكون جزء كافي من المنحنى وصل عشان تعرف إذا كان اليوم فوق الخطة ولا تحتها، ومش مفيدة إلا لو سريعة كفاية تغيّر حاجة."
 },
 {
 "section": "Escalation thresholds",
-"text": "A structured approach needs a threshold: the divergence at which an action is triggered, by interval and by metric. A threshold set too tight produces constant churn; too loose and the day is lost before anyone reacts. The usual shape is a band around the plan - service level, contacts waiting, or agents against requirement - with a defined owner for each band."
+"text": "A structured approach needs a threshold: the divergence at which an action is triggered, by interval and by metric. A threshold set too tight produces constant churn; too loose and the day is lost before anyone reacts. The usual shape is a band around the plan - service level, contacts waiting, or agents against requirement - with a defined owner for each band.",
+"arText": "الطريقة المنظمة محتاجة حد: البعد اللي عنده يتشغّل إجراء، بالإنترفال وبالمقياس. حد مضبوط ضيق أوي بيعمل تقليب مستمر؛ وواسع أوي واليوم بيضيع قبل ما حد يتصرف. الشكل المعتاد نطاق حوالين الخطة - service level، أو اتصالات مستنية، أو agents مقابل الاحتياج - ومالك محدد لكل نطاق."
 },
 {
 "section": "The loop: watch, compare, act, record",
-"text": "Real-time management is a loop that runs every interval: watch the queue and the staff, compare both with the plan, act on the difference with the cheapest lever available, and record what was done. The recording is the part that gets dropped, and it is the part that makes tomorrow's forecast and next month's variance report possible. A loop without the record is a firefight that never learns."
+"text": "Real-time management is a loop that runs every interval: watch the queue and the staff, compare both with the plan, act on the difference with the cheapest lever available, and record what was done. The recording is the part that gets dropped, and it is the part that makes tomorrow's forecast and next month's variance report possible. A loop without the record is a firefight that never learns.",
+"arText": "إدارة الـ real time حلقة بتشتغل كل إنترفال: راقب الطابور والـ staff، وقارن الاتنين بالخطة، واتصرف على الفرق بأرخص lever متاح، وسجّل اللي اتعمل. التسجيل هو الجزء اللي بيتساب، وهو اللي بيخلي فوركاست بكرة وتقرير variance الشهر الجاي ممكنين. حلقة من غير تسجيل مطافى حريقة مااتعلمتش حاجة."
 },
 {
 "section": "Thresholds make the loop objective",
-"text": "An interval needs a threshold before anyone can act consistently: for example, act when the queue is more than two intervals of work, or when the service level has missed for two consecutive intervals, or when staff available is more than one below the requirement. Without thresholds, action depends on who is watching, and the same situation is a crisis on one shift and unnoticed on another."
+"text": "An interval needs a threshold before anyone can act consistently: for example, act when the queue is more than two intervals of work, or when the service level has missed for two consecutive intervals, or when staff available is more than one below the requirement. Without thresholds, action depends on who is watching, and the same situation is a crisis on one shift and unnoticed on another.",
+"arText": "الإنترفال محتاج حد قبل ما حد يقدر يتصرف بثبات: مثلاً اتصرف لما الطابور يبقى أكتر من إنترفالين شغل، أو لما الـ service level يضيع إنترفالين ورا بعض، أو لما الـ staff الموجود يبقى أقل من الاحتياج بأكتر من واحد. من غير حدود، التصرف بيعتمد على مين اللي بيتابع، ونفس الموقف يبقى أزمة في شيفت وبيعدي من غير ملاحظة في شيفت تاني."
 }
 ]
 },
@@ -1287,32 +1293,38 @@
 {
 "section": "Attrition is counted in heads",
 "ar": "الدوران في الفريق ونسبة اللي بيسيبوا الشغل",
-"text": "The COPC standard defines attrition as leavers who were backfilled, as a percentage of total heads, and it says explicitly that it must be measured in heads and not in FTE. The distinction matters because a plan is built in FTE and a recruitment pipeline is built in people: losing two part-timers is one FTE of capacity and two hires of work. Annualising from one month or more of data is allowed, and people who leave during training are excluded from the calculation."
+"text": "The COPC standard defines attrition as leavers who were backfilled, as a percentage of total heads, and it says explicitly that it must be measured in heads and not in FTE. The distinction matters because a plan is built in FTE and a recruitment pipeline is built in people: losing two part-timers is one FTE of capacity and two hires of work. Annualising from one month or more of data is allowed, and people who leave during training are excluded from the calculation.",
+"arText": "معيار COPC بيعرّف الـ attrition كالخارجين اللي اتعوضوا، كنسبة من إجمالي الرؤوس، وبيقول صريح إنه لازم يتقاس بالرؤوس مش بالـ FTE. التمييز مهم لأن الخطة بتتبني بالـ FTE وخط التوظيف بيتبني بالناس: فقد اتنين part-time يعني FTE قدرة واتنين تعيين شغل. السنوية من شهر أو أكتر من الداتا مسموحة، واللي بيسيبوا أثناء التدريب مستثنيين من الحساب."
 },
 {
 "section": "New hires leave more than the average",
 "ar": "المعينين الجدد بيسيبوا أكتر",
-"text": "Attrition is not uniform across tenure. The first weeks and months carry the highest risk, because the job is not what the person expected, the shifts are harder than described, or the coaching did not happen. A planning model that applies the site's annual attrition rate to a new class of hires understates the hires needed, and it understates them exactly when the operation can least afford it, in the middle of a growth plan."
+"text": "Attrition is not uniform across tenure. The first weeks and months carry the highest risk, because the job is not what the person expected, the shifts are harder than described, or the coaching did not happen. A planning model that applies the site's annual attrition rate to a new class of hires understates the hires needed, and it understates them exactly when the operation can least afford it, in the middle of a growth plan.",
+"arText": "الـ attrition مش موزع بالتساوي على مدة الخدمة. أول أسابيع وشهور فيها أعلى خطر، لأن الشغل مش اللي الشخص توقعه، أو الشيفتات أصعب من اللي اتوصف، أو الكوتشينج ماحصلش. موديل تخطيط بيطبّق معدل attrition السنوي بتاع الموقع على دفعة جدد بيقلل المعيّنين المطلوبين، وبيقللهم بالظبط لما العملية أقل قدرة على التحمل، في وسط خطة نمو."
 },
 {
 "section": "Cohort survival instead of a single rate",
 "ar": "بقاء الدفعة",
-"text": "A cohort view follows one intake and records how many are still in the job after one month, three months, six months, a year. It answers the question the capacity plan actually asks: if I hire twenty people in March, how many are working in September. It also separates the causes: a class that loses a third in the first month has a selection or induction problem, while a class that erodes slowly has a pay, roster or management problem."
+"text": "A cohort view follows one intake and records how many are still in the job after one month, three months, six months, a year. It answers the question the capacity plan actually asks: if I hire twenty people in March, how many are working in September. It also separates the causes: a class that loses a third in the first month has a selection or induction problem, while a class that erodes slowly has a pay, roster or management problem.",
+"arText": "نظرة الـ cohort بتابع دفعة واحدة وتسجل كام لسه في الشغل بعد شهر، وتلات شهور، وستة، وسنة. بترد على السؤال اللي خطة الكاباسيتي بتسأله فعلاً: لو عيّنت عشرين في مارس، كام واحد شغال في سبتمبر. وكمان بتفصل الأسباب: دفعة بتفقد تلتها في الشهر الأول عندها مشكلة اختيار أو تأهيل، ودفعة بتتاكل ببطء عندها مشكلة أجر أو روستر أو إدارة."
 },
 {
 "section": "Attrition in the capacity plan",
 "ar": "الدوران في خطة الطاقة",
-"text": "Attrition reduces the base while the plan is running, so hiring has to cover growth plus replacement. Over a quarter at 4% monthly attrition, a base of 100 becomes roughly 88 without hiring, before any growth is added. The arithmetic is a compounding one, like shrinkage: the loss is a share of what is left each month. A plan that adds a single annual attrition figure to the hiring requirement understates the hires and the training load."
+"text": "Attrition reduces the base while the plan is running, so hiring has to cover growth plus replacement. Over a quarter at 4% monthly attrition, a base of 100 becomes roughly 88 without hiring, before any growth is added. The arithmetic is a compounding one, like shrinkage: the loss is a share of what is left each month. A plan that adds a single annual attrition figure to the hiring requirement understates the hires and the training load.",
+"arText": "الـ attrition بيقلل القاعدة والخطة شغالة، فالتعيين لازم يغطي النمو زائد التعويض. على ربع بـ attrition 4% شهرياً، قاعدة 100 بتبقى حوالي 88 من غير تعيين، قبل أي نمو. الحساب تراكمي زي الـ shrinkage: الفقدان حصة من اللي فاضل كل شهر. خطة بتضيف رقم attrition سنوي واحد لاحتياج التعيين بتقلل المعيّنين وحمل التدريب."
 },
 {
 "section": "The cost of replacing someone",
 "ar": "تكلفة استبدال الموظف الجديد",
-"text": "The cost of turnover is not only the recruitment fee. It includes the vacancy's lost productivity, the hiring time, the training time, the supervisor time during nesting, and the lower output of a new hire until they are proficient. The analysis by Boushey and Glynn puts the cost at about a fifth of annual salary for a high-turnover role such as a call centre agent, and higher for more skilled roles. That figure is an estimate for a particular set of cases, not a constant, but the order of magnitude is why attrition belongs in the cost side of a capacity plan."
+"text": "The cost of turnover is not only the recruitment fee. It includes the vacancy's lost productivity, the hiring time, the training time, the supervisor time during nesting, and the lower output of a new hire until they are proficient. The analysis by Boushey and Glynn puts the cost at about a fifth of annual salary for a high-turnover role such as a call centre agent, and higher for more skilled roles. That figure is an estimate for a particular set of cases, not a constant, but the order of magnitude is why attrition belongs in the cost side of a capacity plan.",
+"arText": "تكلفة الدوران مش رسوم التوظيف بس. بتشمل إنتاجية الوظيفة الفاضية الضايعة، ووقت التوظيف، ووقت التدريب، ووقت المشرف في الـ nesting، وناتج أقل من الموظف الجديد لحد ما يبقى كفء. تحليل بوشي وجلين بيحط التكلفة عند حوالي خُمس الراتب السنوي لوظيفة عالية الدوران زي agent كول سنتر، وأعلى للوظائف الأكتر مهارة. الرقم ده تقدير لمجموعة حالات معينة مش ثابت، بس ترتيب مقداره هو سبب إن الـ attrition مكانه ناحية التكلفة في خطة الكاباسيتي."
 },
 {
 "section": "Levers that move attrition",
 "ar": "إيه اللي يقلل الدوران",
-"text": "The levers a planner controls are the roster and the predictability of it: notice of shifts, fairness in weekends and nights, whether preferences are honoured, and whether the schedule matches what was promised at interview. The levers a planner does not control are pay, career path and management quality. A plan that ignores attrition in its own design, by publishing shifts late or by rotating everyone through nights equally badly, is contributing to the number it then has to hire against."
+"text": "The levers a planner controls are the roster and the predictability of it: notice of shifts, fairness in weekends and nights, whether preferences are honoured, and whether the schedule matches what was promised at interview. The levers a planner does not control are pay, career path and management quality. A plan that ignores attrition in its own design, by publishing shifts late or by rotating everyone through nights equally badly, is contributing to the number it then has to hire against.",
+"arText": "الـ levers اللي المخطط بيتحكم فيها هي الروستر وقابلية توقعه: إشعار الشيفتات، والعدل في الويك إندات والليالي، وهل التفضيلات بتتحقق، وهل الجدول مطابق للوعد في المقابلة. والـ levers اللي مش بيتحكم فيها هي الأجر والمسار المهني وجودة الإدارة. خطة بتتجاهل الـ attrition في تصميمها، بنشر شيفتات متأخرة أو بتدوير الكل على الليالي بنفس السوء، بتساهم في الرقم اللي بعدين لازم تعيّن مقابله."
 }
 ]
 },
@@ -1326,27 +1338,32 @@
 {
 "section": "FTE is hours, headcount is people",
 "ar": "الفرق بين FTE وعدد الأشخاص",
-"text": "An FTE is a measure of hours, not a person. One FTE is the contracted weekly hours of a full-time role, and a workforce of 100 FTE might be 100 full-timers or 140 people mixing full and part-time. The capacity plan is built in FTE because the workload is in hours; the hiring plan is built in heads because recruiting, training and attrition happen to people. Converting between them needs the contract mix, and the mix is a decision, not a detail."
+"text": "An FTE is a measure of hours, not a person. One FTE is the contracted weekly hours of a full-time role, and a workforce of 100 FTE might be 100 full-timers or 140 people mixing full and part-time. The capacity plan is built in FTE because the workload is in hours; the hiring plan is built in heads because recruiting, training and attrition happen to people. Converting between them needs the contract mix, and the mix is a decision, not a detail.",
+"arText": "الـ FTE مقياس ساعات مش شخص. الواحد FTE هو الساعات الأسبوعية المتعاقد عليها لوظيفة دوام كامل، وworkforce فيه 100 FTE ممكن يبقى 100 دوام كامل أو 140 شخص مخلطين كامل وجزئي. خطة الكاباسيتي بتتبني بالـ FTE لأن الشغل بالساعات؛ وخطة التعيين بتتبني بالرؤوس لأن التوظيف والتدريب والـ attrition بيحصلوا لناس. التحويل بينهم محتاج خلطة العقود، والخلطة قرار مش تفصيلة."
 },
 {
 "section": "Paid hours in a year",
 "ar": "الساعات المدفوعة في السنة",
-"text": "Paid hours per FTE per year are contract hours times the weeks worked, and the weeks worked already exclude annual leave if leave is taken as whole weeks. In a plan that treats leave as a shrinkage component instead, the paid hours include leave and the leave is subtracted in the shrinkage step. Doing both double-counts the leave, which is a common and expensive mistake. Pick one treatment and state it in the assumptions."
+"text": "Paid hours per FTE per year are contract hours times the weeks worked, and the weeks worked already exclude annual leave if leave is taken as whole weeks. In a plan that treats leave as a shrinkage component instead, the paid hours include leave and the leave is subtracted in the shrinkage step. Doing both double-counts the leave, which is a common and expensive mistake. Pick one treatment and state it in the assumptions.",
+"arText": "الساعات المدفوعة للـ FTE في السنة هي ساعات العقد مضروبة في أسابيع الشغل، وأسابيع الشغل بالفعل مستثنية الإجازة السنوية لو الإجازة بتتاخد بأسابيع كاملة. وفي خطة بتتعامل مع الإجازة كجزء shrinkage بدلها، الساعات المدفوعة بتشمل الإجازة والإجازة بتتخصم في خطوة الـ shrinkage. عمل الاتنين بيحسب الإجازة مرتين، وده غلط شائع ومكلّف. اختار معالجة واحدة وقولها في الافتراضات."
 },
 {
 "section": "Public holidays and the calendar",
 "ar": "الأعياد الرسمية",
-"text": "Public holidays are a special case of the same problem: the operation may run a different volume, a different opening time, and a smaller roster, while the staff are entitled to the day off or to a premium if they work. The plan needs the holiday calendar for the year, with the expected volume effect on each holiday and the expected absence effect on the days around it, rather than a generic uplift for holidays in the shrinkage figure."
+"text": "Public holidays are a special case of the same problem: the operation may run a different volume, a different opening time, and a smaller roster, while the staff are entitled to the day off or to a premium if they work. The plan needs the holiday calendar for the year, with the expected volume effect on each holiday and the expected absence effect on the days around it, rather than a generic uplift for holidays in the shrinkage figure.",
+"arText": "الأعياد الرسمية حالة خاصة من نفس المشكلة: العملية ممكن تشتغل بفوليوم مختلف، وفتح مختلف، وروستر أصغر، والـ staff ليهم حق اليوم إجازة أو زيادة لو اشتغلوا. الخطة محتاجة تقويم الأعياد للسنة، مع أثر الفوليوم المتوقع لكل عيد وأثر الغياب المتوقع في الأيام اللي حواليه، مش رفع عام للأعياد في رقم الـ shrinkage."
 },
 {
 "section": "Part-time changes the arithmetic",
 "ar": "الدوام الجزئي",
-"text": "Part-time staff buy coverage where the day is short and cost efficiency where it is long: a 20-hour contract can be placed entirely in the peak, so each hour is more productive than a full-timer's hour spread across a quiet afternoon. The costs are more people to recruit and manage, more seats at the peak, and a roster that is harder to build. The useful measure is the coverage a head buys, not the head count."
+"text": "Part-time staff buy coverage where the day is short and cost efficiency where it is long: a 20-hour contract can be placed entirely in the peak, so each hour is more productive than a full-timer's hour spread across a quiet afternoon. The costs are more people to recruit and manage, more seats at the peak, and a roster that is harder to build. The useful measure is the coverage a head buys, not the head count.",
+"arText": "الـ part-time بيشتري تغطية لما اليوم يبقى قصير وكفاءة تكلفة لما يبقى طويل: عقد 20 ساعة ينفع يتحط كله في الذروة، فكل ساعة إنتاجيتها أعلى من ساعة دوام كامل موزعة على بعد ضهر هادي. التكاليف: ناس أكتر تتوظف وتتدار، ومقاعد أكتر في الذروة، وروستر أصعب في بنائه. المقياس المفيد هو التغطية اللي الرأس بيشتريها، مش عدد الرؤوس."
 },
 {
 "section": "Seats, logins and concurrency",
 "ar": "المقاعد والتسجيلات",
-"text": "The requirement is a count of people working at the same moment, so it is also a count of seats, desks, phones and system licences. Peak concurrency therefore constrains the plan independently of hours: an operation can have enough FTE over the week and still be unable to put them all on at the peak. The COPC standard's capacity requirement is about staff needed per interval, and the interval figure is the one the facilities and IT plans have to be built on."
+"text": "The requirement is a count of people working at the same moment, so it is also a count of seats, desks, phones and system licences. Peak concurrency therefore constrains the plan independently of hours: an operation can have enough FTE over the week and still be unable to put them all on at the peak. The COPC standard's capacity requirement is about staff needed per interval, and the interval figure is the one the facilities and IT plans have to be built on.",
+"arText": "الاحتياج عدد ناس شغالين في نفس اللحظة، فهو كمان عدد مقاعد ومكاتب وتليفونات وتراخيص سيستم. فالـ peak concurrency بيقيّد الخطة مستقلاً عن الساعات: العملية ممكن يبقى عندها FTE كفاية على الأسبوع وبرضه مش قادرة تحطهم كلهم في الذروة. احتياج الكاباسيتي في معيار COPC عن الـ staff المطلوب لكل إنترفال، ورقم الإنترفال هو اللي خطط المرافق والـ IT لازم تتبني عليه."
 }
 ]
 },
@@ -1612,32 +1629,38 @@
 {
 "section": "When a re-forecast is worth doing",
 "ar": "امتى نعيد التوقع",
-"text": "A re-forecast is worth the disruption when the deviation is persistent, not when it is one interval. The test is simple: is the gap large enough to change an action (a break moved, an overtime shift, a queue closed) and has it lasted long enough to be a level rather than a spike. Two or three consecutive intervals well outside the normal error band is the usual trigger; a single heavy interval is noise and re-planning on it makes the plan worse."
+"text": "A re-forecast is worth the disruption when the deviation is persistent, not when it is one interval. The test is simple: is the gap large enough to change an action (a break moved, an overtime shift, a queue closed) and has it lasted long enough to be a level rather than a spike. Two or three consecutive intervals well outside the normal error band is the usual trigger; a single heavy interval is noise and re-planning on it makes the plan worse.",
+"arText": "إعادة الفوركاست تستاهل التعطيل لما الانحراف يبقى مستمر، مش لما يبقى إنترفال واحد. الاختبار بسيط: الفجوة كبيرة كفاية تغيّر إجراء (بريك يتحرك، شيفت أوفر تايم، طابور يتقفل)، وفضلت مدة كفاية تبقى مستوى مش سبايك. إنترفالين أو تلاتة ورا بعض بره نطاق الخطأ الطبيعي هو الزناد المعتاد؛ والإنترفال الثقيل الواحد ضوضاء وإعادة التخطيط عليه بتخلي الخطة أسوأ."
 },
 {
 "section": "Blending actuals with the original",
 "ar": "دمج الفعلي مع التوقع",
-"text": "The practical update is a weighted blend: the remaining intervals of the day are forecast as a mix of the original profile scaled by the ratio of actual to forecast so far, and the original profile unchanged. The weight on the actual ratio rises as the day progresses, because more evidence has accumulated. Damping the ratio, for example using the square root of it or capping it at plus or minus 20%, stops a single odd hour from rewriting the afternoon."
+"text": "The practical update is a weighted blend: the remaining intervals of the day are forecast as a mix of the original profile scaled by the ratio of actual to forecast so far, and the original profile unchanged. The weight on the actual ratio rises as the day progresses, because more evidence has accumulated. Damping the ratio, for example using the square root of it or capping it at plus or minus 20%, stops a single odd hour from rewriting the afternoon.",
+"arText": "التحديث العملي خلط موزون: إنترفالات اليوم الباقية بتتعمل لها فوركاست كخليط من البروفايل الأصلي مضروب في نسبة الفعلي للفوركاست لحد دلوقتي، والبروفايل الأصلي زي ما هو. الوزن على نسبة الفعلي بيزيد مع تقدم اليوم، لأن دليل أكتر اتراكم. تخفيف النسبة، مثلاً باستخدام الجذر التربيعي بتاعها أو بحد أقصى زائد أو ناقص 20%، بيمنع ساعة غريبة واحدة من إنها تعيد كتابة بعد الضهر."
 },
 {
 "section": "The arrival rate is correlated, so use it",
 "ar": "الارتباط بين الفترات",
-"text": "The empirical work on call arrivals found that arrival rates are correlated across intervals within a day and that a previous day's volume helps predict the next day's. That is the justification for updating the rest of the day from what has already arrived, rather than waiting for the next scheduled forecast run. It is also a warning: the correlation is not perfect, so the update should shrink toward the original rather than replace it."
+"text": "The empirical work on call arrivals found that arrival rates are correlated across intervals within a day and that a previous day's volume helps predict the next day's. That is the justification for updating the rest of the day from what has already arrived, rather than waiting for the next scheduled forecast run. It is also a warning: the correlation is not perfect, so the update should shrink toward the original rather than replace it.",
+"arText": "الشغل التجريبي على وصول المكالمات لاقى إن معدلات الوصول مترابطة على الإنترفالات في اليوم الواحد وإن فوليوم يوم سابق بيساعد في توقع فوليوم اليوم اللي بعده. ده تبرير تحديث باقي اليوم من اللي وصل فعلاً، بدل انتظار تشغيل الفوركاست المجدول الجاي. وهو كمان تحذير: الترابط مش كامل، فالتحديث لازم يميل للأصل مش يستبدله."
 },
 {
 "section": "What the re-forecast does to the roster",
 "ar": "أثر إعادة التوقع على الجدول",
-"text": "A re-forecast changes the requirement, and the roster is already published, so the gap has to be closed with the levers available: breaks, off-phone work, overtime, voluntary time off, and the queue's own priorities. The COPC standard asks for a structured approach to re-planning staffing and scheduling for the near term when the plan is inconsistent with its inputs. In practice that means a documented order of levers and a named person who can pull them, not a discussion in a chat channel."
+"text": "A re-forecast changes the requirement, and the roster is already published, so the gap has to be closed with the levers available: breaks, off-phone work, overtime, voluntary time off, and the queue's own priorities. The COPC standard asks for a structured approach to re-planning staffing and scheduling for the near term when the plan is inconsistent with its inputs. In practice that means a documented order of levers and a named person who can pull them, not a discussion in a chat channel.",
+"arText": "إعادة الفوركاست بتغيّر الاحتياج، والروستر اتنشر أصلاً، فالفجوة لازم تتقفل بالـ levers المتاحة: البريكات، والشغل بره الطابور، والأوفر تايم، والإجازة التطوعية، وأولويات الطابور نفسه. معيار COPC بيطلب طريقة منظمة لإعادة تخطيط الـ staffing والـ scheduling للمدى القريب لما الخطة ماتبقاش متسقة مع مدخلاتها. عملياً ده ترتيب موثّق للـ levers وشخص بالاسم يقدر يسحبهم، مش نقاش في شات."
 },
 {
 "section": "Weekly re-forecasting",
 "ar": "إعادة التوقع الأسبوعية",
-"text": "The weekly cycle matters more than the intraday one for capacity. A week-ahead re-forecast, run after the actuals of the previous week are complete, is the point at which overtime, agency cover, training and shift changes can still be arranged. The useful output is a short delta: what changed in volume, handle time and shrinkage, how many FTE that is, and what the operation is doing about it. A re-forecast that only updates a spreadsheet changes nothing."
+"text": "The weekly cycle matters more than the intraday one for capacity. A week-ahead re-forecast, run after the actuals of the previous week are complete, is the point at which overtime, agency cover, training and shift changes can still be arranged. The useful output is a short delta: what changed in volume, handle time and shrinkage, how many FTE that is, and what the operation is doing about it. A re-forecast that only updates a spreadsheet changes nothing.",
+"arText": "الدورة الأسبوعية أهم من اليومية للكاباسيتي. إعادة فوركاست قبل أسبوع، بتتعمل بعد ما فعلي الأسبوع اللي فات يكمّل، هي اللحظة اللي الأوفر تايم وتغطية الوكالة والتدريب وتغيير الشيفتات لسه ينفعوا. الناتج المفيد فرق قصير: إيه اللي اتغير في الفوليوم والـ handle time والـ shrinkage، وده كام FTE، والعملية بتعمل إيه. إعادة فوركاست بتحدّث شيت بس مابتغيّرش حاجة."
 },
 {
 "section": "Keep the original",
 "ar": "احتفظ بالتوقع الأصلي",
-"text": "Every re-forecast has to sit beside the forecast it replaced, or the operation loses the ability to learn. The comparison answers two questions: whether the re-forecast improved the day (accuracy against actuals after the update) and whether the original error had a cause worth fixing (a missing event, a stale profile, a handle time that moved). Without the record, re-forecasting becomes a habit that always feels useful and is never tested."
+"text": "Every re-forecast has to sit beside the forecast it replaced, or the operation loses the ability to learn. The comparison answers two questions: whether the re-forecast improved the day (accuracy against actuals after the update) and whether the original error had a cause worth fixing (a missing event, a stale profile, a handle time that moved). Without the record, re-forecasting becomes a habit that always feels useful and is never tested.",
+"arText": "كل إعادة فوركاست لازم تقعد جنب الفوركاست اللي استبدلته، وإلا العملية تفقد القدرة على التعلم. المقارنة بترد على سؤالين: هل إعادة الفوركاست حسّنت اليوم (الدقة مقابل الفعلي بعد التحديث)، وهل الخطأ الأصلي كان ليه سبب يستاهل التصليح (حدث ناقص، بروفايل قديم، handle time اتحرك). من غير التسجيل، إعادة الفوركاست تبقى عادة بتحس إنها مفيدة دايماً وعمرها ما اتاختبرت."
 }
 ]
 },
@@ -1819,32 +1842,38 @@
 {
 "section": "From FTE to requisitions",
 "ar": "التعيين والتوظيف وطلبات التعيين",
-"text": "The capacity plan gives a requirement in FTE per week. Turning it into requisitions needs four conversions in order: FTE to heads at the contract mix, heads to hires at the attrition rate for new starters, hires to offers at the acceptance rate, and offers to interviews at the pass rate. Each step has a rate that should be measured rather than assumed, and the product of the four is why a plan that needs ten more people on the phones can mean twenty interviews."
+"text": "The capacity plan gives a requirement in FTE per week. Turning it into requisitions needs four conversions in order: FTE to heads at the contract mix, heads to hires at the attrition rate for new starters, hires to offers at the acceptance rate, and offers to interviews at the pass rate. Each step has a rate that should be measured rather than assumed, and the product of the four is why a plan that needs ten more people on the phones can mean twenty interviews.",
+"arText": "خطة الكاباسيتي بتدّي احتياج بالـ FTE في الأسبوع. تحويله لطلبات تعيين (requisitions) محتاج أربع تحويلات بالترتيب: من FTE لرؤوس بخلطة العقود، ومن رؤوس لمعيّنين بمعدل الـ attrition للجدد، ومن معيّنين لعروض بمعدل القبول، ومن عروض لمقابلات بمعدل الاجتياز. كل خطوة ليها معدل لازم يتقاس مش يتفترض، وحاصل ضرب الأربعة هو سبب إن خطة محتاجة عشرة زيادة على التليفون ممكن تعني عشرين مقابلة."
 },
 {
 "section": "Lag time decides the requisition date",
 "ar": "التخطيط للتعيين قبل الموسم",
-"text": "The requisition has to be raised early enough for recruiting, notice periods and training to finish before the volume arrives. The COPC standard requires the capacity plan to be created sufficiently far in advance to allow for the time needed to recruit and train new staff, and it defines lag time as the gap between preparing the forecast and the action it triggers being completed. If that chain takes fourteen weeks, a plan that shows a gap in eight weeks is not a plan, it is a report."
+"text": "The requisition has to be raised early enough for recruiting, notice periods and training to finish before the volume arrives. The COPC standard requires the capacity plan to be created sufficiently far in advance to allow for the time needed to recruit and train new staff, and it defines lag time as the gap between preparing the forecast and the action it triggers being completed. If that chain takes fourteen weeks, a plan that shows a gap in eight weeks is not a plan, it is a report.",
+"arText": "طلب التعيين لازم يتفتح بدري كفاية عشان التوظيف وفترات الإشعار والتدريب يخلصوا قبل ما الفوليوم يوصل. معيار COPC بيطلب إن خطة الكاباسيتي تتعمل بفترة كافية قبلها تسمح بالوقت اللازم لتوظيف وتدريب الـ staff الجديد، وبيعّرّف الـ lag time كالفرق بين تجهيز الفوركاست وتنفيذ الإجراء اللي هو بيثيره. لو السلسلة دي بتاخد أربعتاشر أسبوع، خطة بتوضح فجوة بعد تمن أسابيع مش خطة، دي تقرير."
 },
 {
 "section": "Training classes are lumpy",
 "ar": "دفعات التدريب",
-"text": "Hiring arrives in classes, not in a smooth line, so the requirement and the supply cross each other in steps. A class of fifteen starts on one date, is unproductive for its training period and ramps afterwards, which means the operation is over its requirement for a few weeks and under it later. The plan should show that step explicitly, with the class dates, or the month after the class will be read as overstaffing."
+"text": "Hiring arrives in classes, not in a smooth line, so the requirement and the supply cross each other in steps. A class of fifteen starts on one date, is unproductive for its training period and ramps afterwards, which means the operation is over its requirement for a few weeks and under it later. The plan should show that step explicitly, with the class dates, or the month after the class will be read as overstaffing.",
+"arText": "التعيين بييجي في دفعات مش في خط مستوي، فالاحتياج والتوريد بيتقاطعوا بخطوات. دفعة من خمسة عشر بتبدأ في تاريخ واحد، وبتطلع غير منتجة في فترة تدريبها وبعدين بترتفع، ومعناه إن العملية بتزيد عن احتياجها كام أسبوع وتنقص بعدها. الخطة لازم توضح الخطوة دي صريح، بتواريخ الدفعات، وإلا الشهر اللي بعد الدفعة هيتقري كزيادة في التزويد."
 },
 {
 "section": "Nesting is part of the lag",
 "ar": "فترة التدريب العملي",
-"text": "Nesting, the period when a new hire takes live contacts under supervision, is productive but slower and needs a coach. It sits between training and full performance, and it consumes experienced staff time, which is shrinkage for the coach and partial productivity for the new hire. A hiring plan that counts new hires as fully productive at the end of classroom training will be short in the first month after every class."
+"text": "Nesting, the period when a new hire takes live contacts under supervision, is productive but slower and needs a coach. It sits between training and full performance, and it consumes experienced staff time, which is shrinkage for the coach and partial productivity for the new hire. A hiring plan that counts new hires as fully productive at the end of classroom training will be short in the first month after every class.",
+"arText": "الـ nesting، الفترة اللي الموظف الجديد بياخد فيها اتصالات حقيقية تحت إشراف، إنتاجي بس أبطأ ومحتاج كوتش. بيقعد بين التدريب والأداء الكامل، وبيستهلك وقت staff خبرة، وده shrinkage للكوتش وإنتاجية جزئية للجديد. خطة تعيين بتحسب الموظفين الجدد إنتاجيين بالكامل بعد التدريب النظري هتبقى ناقصة في الشهر الأول بعد كل دفعة."
 },
 {
 "section": "The funnel rates worth measuring",
 "ar": "معدلات مسار التوظيف",
-"text": "Four rates make the hiring plan honest: how many candidates are needed per offer, how many offers are accepted, how many acceptances start, and how many starters complete training. The COPC standard's recruiting metric is on-time fill, the percentage of staffing requests filled by the target date, with a typical target of 90% or above and a note that filling more than requested does not count as more than 100%. On-time fill without the funnel rates explains nothing when it is missed."
+"text": "Four rates make the hiring plan honest: how many candidates are needed per offer, how many offers are accepted, how many acceptances start, and how many starters complete training. The COPC standard's recruiting metric is on-time fill, the percentage of staffing requests filled by the target date, with a typical target of 90% or above and a note that filling more than requested does not count as more than 100%. On-time fill without the funnel rates explains nothing when it is missed.",
+"arText": "أربع معدلات بيخلّوا خطة التعيين أمينة: كام مرشح محتاج لكل عرض، وكام عرض بيتقبل، وكام قبول بيبدأ، وكام مبتدئ بيكمّل التدريب. مقياس التوظيف في معيار COPC هو on-time fill، نسبة طلبات الـ staffing اللي اتملت في التاريخ المستهدف، بهدف معتاد 90% أو أكتر، مع ملاحظة إن ملء أكتر من المطلوب مايتحسبش أكتر من 100%. وon-time fill من غير معدلات الـ funnel مابيفسّرش حاجة لما يضيع."
 },
 {
 "section": "When hiring early is cheaper than hiring late",
 "ar": "التعيين المبكر أرخص",
-"text": "Hiring early costs paid hours for people who are not yet needed. Hiring late costs queue time, overtime at a premium, and usually a worse class, because the recruiting is done in a hurry. Because staff cost is the largest line in the operation, the trade is not small in either direction, and the honest comparison prices both: the cost of the surplus weeks against the cost of the service missed plus the premium hours. The comparison belongs in the plan, not in the argument after the fact."
+"text": "Hiring early costs paid hours for people who are not yet needed. Hiring late costs queue time, overtime at a premium, and usually a worse class, because the recruiting is done in a hurry. Because staff cost is the largest line in the operation, the trade is not small in either direction, and the honest comparison prices both: the cost of the surplus weeks against the cost of the service missed plus the premium hours. The comparison belongs in the plan, not in the argument after the fact.",
+"arText": "التعيين بدري بيكلّف ساعات مدفوعة لناس مش محتاجينها لسه. والتعيين متأخر بيكلّف وقت في الطابور، وأوفر تايم بزيادة، وعادةً دفعة أسوأ، لأن التوظيف بيتعمل بسرعة. وبما إن تكلفة الـ staff أكبر بند في العملية، المقايضة مش صغيرة في أي اتجاه، والمقارنة الأمينة بتسعّر الاتنين: تكلفة الأسابيع الزيادة مقابل تكلفة الخدمة الضايعة زائد ساعات الزيادة. المقارنة مكانها الخطة، مش الكلام بعد الحادثة."
 }
 ]
 },
@@ -1858,27 +1887,32 @@
 {
 "section": "The learning curve",
 "ar": "منحنى التعلم",
-"text": "The learning curve describes how unit cost or time per unit falls as cumulative output rises, typically by a constant percentage each time output doubles. First described in aircraft manufacturing in the 1930s, the same shape appears wherever a person repeats a task: the first hundred contacts take longer than the second hundred, and the improvement is fast at first and slow later. For planning it means a new hire's productivity is a curve, not a switch."
+"text": "The learning curve describes how unit cost or time per unit falls as cumulative output rises, typically by a constant percentage each time output doubles. First described in aircraft manufacturing in the 1930s, the same shape appears wherever a person repeats a task: the first hundred contacts take longer than the second hundred, and the improvement is fast at first and slow later. For planning it means a new hire's productivity is a curve, not a switch.",
+"arText": "منحنى التعلم بيوصف إزاي تكلفة الوحدة أو وقت الوحدة بيقل لما الإنتاج التراكمي يزيد، عادةً بنسبة ثابتة كل ما الإنتاج يتضاعف. اتحكى أول مرة في تصنيع الطيارات في التلاتينات، ونفس الشكل بيظهر في أي مكان شخص بيكرر فيه مهمة: أول مية اتصال بياخدوا وقت أطول من التانية، والتحسن سريع في الأول وبطيء بعدين. بمعنى التخطيط، إنتاجية الموظف الجديد منحنى مش مفتاح."
 },
 {
 "section": "Expressing ramp in the plan",
 "ar": "منحنى الأداء في الخطة",
-"text": "Ramp is written as a series of productivity percentages by week since start, for example 30% in the first week of nesting, 55% in the second, 75% by week six and 95% by week twelve, with handle time falling as confidence rises. Those numbers have to be measured on the operation's own classes, not taken from a vendor brochure, because they depend on the work's complexity and on the coaching available. Once written down, the ramp converts a class of hires into an FTE equivalent per week, which is what the capacity plan needs."
+"text": "Ramp is written as a series of productivity percentages by week since start, for example 30% in the first week of nesting, 55% in the second, 75% by week six and 95% by week twelve, with handle time falling as confidence rises. Those numbers have to be measured on the operation's own classes, not taken from a vendor brochure, because they depend on the work's complexity and on the coaching available. Once written down, the ramp converts a class of hires into an FTE equivalent per week, which is what the capacity plan needs.",
+"arText": "الـ ramp بيتكتب كسلسلة نسب إنتاجية أسبوع بأسبوع من البداية، مثلاً 30% في أول أسبوع nesting، و55% في التاني، و75% في الأسبوع السادس، و95% في الأسبوع الاتناشر، والـ handle time بينزل مع زيادة الثقة. الأرقام دي لازم تتقاس على دفعات العملية نفسها، مش تتاخد من بروشور مورّد، لأنها بتعتمد على تعقيد الشغل وعلى الكوتشينج المتاح. ولما تتكتب، الـ ramp بيحوّل دفعة معيّنين لمعادل FTE في الأسبوع، وده اللي خطة الكاباسيتي محتاجاه."
 },
 {
 "section": "The coaching cost is real capacity",
 "ar": "تكلفة التدريب على الطاقة",
-"text": "Every hour a senior agent spends coaching is an hour off the queue, so a class of new hires consumes capacity at both ends: the new hires are partially productive and their coaches are less productive than they were. A plan that includes the new hires' ramp and omits the coaches' time will overstate the capacity the class adds. The two belong on the same line of the plan, with the coaching hours counted as shrinkage for the weeks the class is in nesting."
+"text": "Every hour a senior agent spends coaching is an hour off the queue, so a class of new hires consumes capacity at both ends: the new hires are partially productive and their coaches are less productive than they were. A plan that includes the new hires' ramp and omits the coaches' time will overstate the capacity the class adds. The two belong on the same line of the plan, with the coaching hours counted as shrinkage for the weeks the class is in nesting.",
+"arText": "كل ساعة بيصرفها agent خبرة في الكوتشينج ساعة بره الطابور، فدفعة معيّنين بتستهلك قدرة من الناحيتين: الجدد إنتاجيتهم جزئية، وكوتشاتهم أقل إنتاجية مما كانوا. خطة بتشمل ramp الجدد وتستثني وقت الكوتشات هتزوّد القدرة اللي الدفعة بتضيفها. الاتنين مكانهم نفس السطر في الخطة، وساعات الكوتشينج بتتحسب shrinkage في الأسابيع اللي الدفعة فيها nesting."
 },
 {
 "section": "Time to proficiency and attrition",
 "ar": "الوقت للوصول للكفاءة",
-"text": "Time to proficiency is the point at which a new hire's handle time and quality are indistinguishable from an experienced agent's. It is usually longer than the ramp suggests, because handle time recovers before quality does. It also interacts with attrition: if a third of a class leaves before proficiency, the cost per proficient hire is a third higher than the cost per hire, and the plan's training capacity has to be sized for starters rather than for survivors."
+"text": "Time to proficiency is the point at which a new hire's handle time and quality are indistinguishable from an experienced agent's. It is usually longer than the ramp suggests, because handle time recovers before quality does. It also interacts with attrition: if a third of a class leaves before proficiency, the cost per proficient hire is a third higher than the cost per hire, and the plan's training capacity has to be sized for starters rather than for survivors.",
+"arText": "وقت الوصول للكفاءة هو اللحظة اللي فيها handle time وجودة الموظف الجديد يبقوا مش متفرقين عن agent خبرة. عادةً أطول من اللي الـ ramp بيوحيه، لأن الـ handle time بيتحسن قبل الجودة. وبيتفاعل مع الـ attrition كمان: لو تلث الدفعة بيمشي قبل الكفاءة، التكلفة لكل معيّن كفء تبقى أعلى بتلت من التكلفة لكل معيّن، وقدرة التدريب في الخطة لازم تتحدد بالمبتدئين مش بالناجين."
 },
 {
 "section": "Why ramp matters most in a growth plan",
 "ar": "أهمية المنحنى في خطط النمو",
-"text": "In a steady state the ramp is a small correction, because most of the workforce is experienced. In a growth plan or after a large attrition event it dominates: a quarter in which a fifth of the workforce is new can carry a double-digit productivity gap that looks like a forecasting error and is really a hiring-profile effect. Showing the ramp in the plan is what stops that gap being diagnosed as a problem with the forecast."
+"text": "In a steady state the ramp is a small correction, because most of the workforce is experienced. In a growth plan or after a large attrition event it dominates: a quarter in which a fifth of the workforce is new can carry a double-digit productivity gap that looks like a forecasting error and is really a hiring-profile effect. Showing the ramp in the plan is what stops that gap being diagnosed as a problem with the forecast.",
+"arText": "في حالة مستقرة الـ ramp تصحيح صغير، لأن معظم الـ workforce خبرة. في خطة نمو أو بعد حدث attrition كبير بيبقى هو المسيطر: ربع فيه خُمس الـ workforce جديد يقدر يشيل فجوة إنتاجية بعشرات النسب المئوية، وتبان كأنها غلطة فوركاست وهي في الحقيقة أثر بروفايل التعيين. إظهار الـ ramp في الخطة هو اللي بيمنع إن الفجوة دي تتشخّص كخطأ في الفوركاست."
 }
 ]
 },
@@ -1892,27 +1926,32 @@
 {
 "section": "Build the budget from the requirement",
 "ar": "بناء الميزانية من الاحتياج",
-"text": "A defensible budget is built from the requirement outward: forecast volume, forecast handle time, the interval requirement at the target service level, the shrinkage and absence uplift, paid hours, and the rate. Each step has an assumption that can be named and challenged, which is what makes the budget reviewable. A budget built from last year's headcount plus a percentage has no step to point at when it is wrong."
+"text": "A defensible budget is built from the requirement outward: forecast volume, forecast handle time, the interval requirement at the target service level, the shrinkage and absence uplift, paid hours, and the rate. Each step has an assumption that can be named and challenged, which is what makes the budget reviewable. A budget built from last year's headcount plus a percentage has no step to point at when it is wrong.",
+"arText": "موازنة قابلة للدفاع بتتبني من الاحتياج للبره: فوليوم الفوركاست، والـ handle time المتوقع، واحتياج الإنترفال عند هدف الـ service level، ورفع الـ shrinkage والغياب، والساعات المدفوعة، والمعدل. كل خطوة فيها افتراض ينفع يتسمى ويتحدى، وده اللي بيخلي الموازنة قابلة للمراجعة. موازنة مبنية على عدد رؤوس السنة اللي فاتت زائد نسبة مالهاش خطوة تشاور عليها لما تغلط."
 },
 {
 "section": "What the cost includes",
 "ar": "مكونات التكلفة",
-"text": "The cost of the operation is not only the wage bill. It includes employer contributions, shift and night premiums, overtime at its premium, the recruiting cost per hire, training time, the coaching time, and the cost of the attrition the plan expects. In a role with high turnover the last two are material: an estimate of about a fifth of annual salary per replacement, from the Boushey and Glynn analysis, applied to a plan that replaces a third of its staff every year, is a budget line that deserves to be visible."
+"text": "The cost of the operation is not only the wage bill. It includes employer contributions, shift and night premiums, overtime at its premium, the recruiting cost per hire, training time, the coaching time, and the cost of the attrition the plan expects. In a role with high turnover the last two are material: an estimate of about a fifth of annual salary per replacement, from the Boushey and Glynn analysis, applied to a plan that replaces a third of its staff every year, is a budget line that deserves to be visible.",
+"arText": "تكلفة العملية مش فاتورة الأجور بس. بتشمل مساهمات صاحب العمل، وبدلات الشيفت والليل، والأوفر تايم بزيادته، وتكلفة التوظيف لكل معيّن، ووقت التدريب، ووقت الكوتشينج، وتكلفة الـ attrition اللي الخطة بتتوقعه. في وظيفة عالية الدوران، آخر اتنين مهمين: تقدير بحوالي خُمس الراتب السنوي لكل بديل، من تحليل بوشي وجلين، مطبّق على خطة بتستبدل تلث فريقها كل سنة، بند في الموازنة يستاهل يكون ظاهر."
 },
 {
 "section": "Variance explained in three parts",
 "ar": "تحليل الانحراف",
-"text": "A cost variance is explained by three effects and it is worth separating them: volume (more or fewer contacts than planned), rate (pay, premiums, agency mix), and productivity (handle time, shrinkage, occupancy). The three are usually reported as one number, and the meeting then argues about whose fault it is. Splitting them takes an hour and turns the conversation into a decision about which of the three to act on."
+"text": "A cost variance is explained by three effects and it is worth separating them: volume (more or fewer contacts than planned), rate (pay, premiums, agency mix), and productivity (handle time, shrinkage, occupancy). The three are usually reported as one number, and the meeting then argues about whose fault it is. Splitting them takes an hour and turns the conversation into a decision about which of the three to act on.",
+"arText": "فرق التكلفة بيتفسر بتلات تأثيرات ويستاهل فصلهم: الفوليوم (اتصالات أكتر أو أقل من المخطط)، والمعدل (الأجر، والبدلات، وخلطة الوكالة)، والإنتاجية (handle time، shrinkage، occupancy). التلاتة عادةً بيتبلّغوا كرقم واحد، والاجتماع بعدها بيتخانق مين الغلطان. فصلهم بياخد ساعة وبيحوّل الكلام لقرار عن أي واحد فيهم يتصرف عليه."
 },
 {
 "section": "The price of a service level",
 "ar": "سعر مستوى الخدمة",
-"text": "A service level target has a price and the budget should state it: at 80/20 the plan needs this many paid hours, at 90/20 it needs that many, and the difference is the annual cost of the extra ten points. Presented that way the target becomes a business decision with a number attached, which is the only form in which it survives a cost-cutting round. Presented as a professional standard, it does not."
+"text": "A service level target has a price and the budget should state it: at 80/20 the plan needs this many paid hours, at 90/20 it needs that many, and the difference is the annual cost of the extra ten points. Presented that way the target becomes a business decision with a number attached, which is the only form in which it survives a cost-cutting round. Presented as a professional standard, it does not.",
+"arText": "هدف الـ service level ليه سعر والموازنة لازم تقوله: عند 80/20 الخطة محتاجة كذا ساعة مدفوعة، وعند 90/20 محتاجة كذا، والفرق هو التكلفة السنوية للعشر نقط الزيادة. معروض بالطريقة دي، الهدف يبقى قرار بيزنس وراه رقم، وهي الشكل الوحيد اللي بيعيش بيه في جولة تقليل تكاليف. معروض كمعيار مهني، مايعيشش."
 },
 {
 "section": "Contingency, not padding",
 "ar": "احتياطي الميزانية",
-"text": "A contingency is a stated allowance for a named risk: a seasonal peak that might be 10% above forecast, a product launch, a hiring shortfall. Padding is an unstated allowance spread evenly across the plan. The first can be released, reviewed and explained; the second is discovered in the variance and destroys trust in the forecast. One line, named, with the risk it covers, is worth more than a percentage added everywhere."
+"text": "A contingency is a stated allowance for a named risk: a seasonal peak that might be 10% above forecast, a product launch, a hiring shortfall. Padding is an unstated allowance spread evenly across the plan. The first can be released, reviewed and explained; the second is discovered in the variance and destroys trust in the forecast. One line, named, with the risk it covers, is worth more than a percentage added everywhere.",
+"arText": "الـ contingency مبلغ معلن لمخاطرة مسماة: ذروة موسمية ممكن تبقى 10% فوق الفوركاست، أو إطلاق منتج، أو نقص في التعيين. والـ padding مبلغ غير معلن متوزع بالتساوي على الخطة. الأول ينفع يتحرر ويتراجع ويتفسر؛ والتاني بيتكتشف في الـ variance وبيهد ثقة الفوركاست. سطر واحد، مسمى، ومعاه المخاطرة اللي بيغطيها، أحسن من نسبة متزودة في كل حتة."
 }
 ]
 },
@@ -2863,27 +2902,33 @@
 "chunks": [
 {
 "section": "A site decision outlives the plan",
-"text": "Where to put a new centre, whether to open a second site or expand the one you run: location is a long-term commitment with capital attached, so it is chosen for flexibility as much as for today's demand, and for the ability to respond to future economic, demographic and competitive change. A network spread across regions spreads the risk that one region's downturn lands on the whole operation. For a planning team that means the site list is a constraint the roster inherits for years, not a variable the plan can move."
+"text": "Where to put a new centre, whether to open a second site or expand the one you run: location is a long-term commitment with capital attached, so it is chosen for flexibility as much as for today's demand, and for the ability to respond to future economic, demographic and competitive change. A network spread across regions spreads the risk that one region's downturn lands on the whole operation. For a planning team that means the site list is a constraint the roster inherits for years, not a variable the plan can move.",
+"arText": "فين تحط مركز جديد، وهل تفتح موقع تاني ولا توسّع اللي بتشغله: الموقع التزام طويل المدى وراه رأس مال، فبيتختار للمرونة قد ما بيتختار لطلب النهارده، وللقدرة على الرد على تغيّر اقتصادي وديموغرافي وتنافسي مستقبلي. شبكة موزعة على مناطق بتوزع خطر إن انكماش منطقة واحدة يقع على العملية كلها. بمعنى فريق التخطيط، لستة المواقع قيد بيورثه الروستر لسنين، مش متغير الخطة تقدر تحركه."
 },
 {
 "section": "Labour is the location driver when customers do not travel",
-"text": "Where the customer does not come to the site, the physical attributes that matter to a shopfront stop mattering, and labour becomes the deciding factor: skilled people, available at the wage the model needs, in the shifts the operation runs. Fitzsimmons records call centres placed for access to educated, English-speaking staff at low cost, and a network of centres sited around the world so that each runs a normal daylight shift. That is a capacity decision dressed as a property decision, because the site sets the hours you can staff cheaply."
+"text": "Where the customer does not come to the site, the physical attributes that matter to a shopfront stop mattering, and labour becomes the deciding factor: skilled people, available at the wage the model needs, in the shifts the operation runs. Fitzsimmons records call centres placed for access to educated, English-speaking staff at low cost, and a network of centres sited around the world so that each runs a normal daylight shift. That is a capacity decision dressed as a property decision, because the site sets the hours you can staff cheaply.",
+"arText": "لما العميل مايجيش للموقع، الصفات الفيزيائية اللي بتهم في واجهة محل مابقتش تهم، والعمالة بتبقى العامل الحاسم: ناس ماهرة، متاحة بالأجر اللي الموديل محتاجه، في الشيفتات اللي العملية بتشغلها. فيتزسيمونز بيرصد كول سنترز اتحطت للوصول لموظفين متعلمين بيتكلموا إنجليزي بتكلفة منخفضة، وشبكة مراكز موزعة على العالم عشان كل واحد يشتغل شيفت نهاري عادي. ده قرار كاباسيتي لابس شكل قرار عقاري، لأن الموقع بيحدد الساعات اللي تقدر تزوّد فيها برخص."
 },
 {
 "section": "Front office and back office need not sit together",
-"text": "Separating the front office from the back office is a design choice with its own questions: whether co-location is necessary at all, whether the work can be done from home, whether offshoring is an option, and how communication is carried if the two are apart. Once the back office is detached, its site can be chosen on labour and cost alone, and its queue can be managed against its own service standard rather than the phone queue's."
+"text": "Separating the front office from the back office is a design choice with its own questions: whether co-location is necessary at all, whether the work can be done from home, whether offshoring is an option, and how communication is carried if the two are apart. Once the back office is detached, its site can be chosen on labour and cost alone, and its queue can be managed against its own service standard rather than the phone queue's.",
+"arText": "فصل الفرونت أوفيس عن الباك أوفيس اختيار تصميم ليه أسئلته: هل المشاركة في المكان ضرورية أصلاً، وهل الشغل ينفع من البيت، وهل الـ offshoring خيار، وإزاي التواصل لو الاتنين منفصلين. ولما الباك أوفيس ينفصل، موقعه ينفع يتختار على العمالة والتكلفة بس، وطابوره ينفع يتدار على معيار خدمته هو مش على معيار طابور التليفون."
 },
 {
 "section": "Cannibalisation and clustering",
-"text": "Sites placed close together can take demand from each other, so a growth plan needs a pattern for expansion rather than opportunistic additions. In some services the opposite holds: clustering near competitors raises demand for all of them, and the same firm can group its own outlets tightly where the traffic justifies it. The planner's version of the question is whether a second site adds capacity or splits the same demand across two sets of fixed costs."
+"text": "Sites placed close together can take demand from each other, so a growth plan needs a pattern for expansion rather than opportunistic additions. In some services the opposite holds: clustering near competitors raises demand for all of them, and the same firm can group its own outlets tightly where the traffic justifies it. The planner's version of the question is whether a second site adds capacity or splits the same demand across two sets of fixed costs.",
+"arText": "المواقع القريبة من بعض بتاخد طلب من بعض، فخطة النمو محتاجة نمط للتوسع مش إضافات ارتجالية. وفي خدمات تانية العكس: التجمع قريب من المنافسين بيرفع الطلب للكل، ونفس الشركة تنفع تجمّع منافذها بقرب لو الحركة تستاهل. نسخة المخطط من السؤال: الموقع التاني بيضيف قدرة ولا بيقسم نفس الطلب على مجموعتين تكاليف ثابتة."
 },
 {
 "section": "Screening a candidate site against the sites you already run",
-"text": "When an operator already runs many sites, its own history is the best model for a new one: collect the factors at existing sites, fit the relationship, and use it to forecast how a candidate will perform before committing. La Quinta did this across 35 candidate factors to screen real estate for new inns. For service operations the same logic applies to a new centre or a new region, where the factors that matter are labour supply, wage level, language coverage and attrition, not traffic counts."
+"text": "When an operator already runs many sites, its own history is the best model for a new one: collect the factors at existing sites, fit the relationship, and use it to forecast how a candidate will perform before committing. La Quinta did this across 35 candidate factors to screen real estate for new inns. For service operations the same logic applies to a new centre or a new region, where the factors that matter are labour supply, wage level, language coverage and attrition, not traffic counts.",
+"arText": "لما المشغّل عنده مواقع كتير، تاريخه هو أفضل موديل لموقع جديد: اجمع العوامل في المواقع الموجودة، واطّلع العلاقة، واستخدمها في توقع أداء المرشح قبل الالتزام. لا كوينتا عملت ده على 35 عامل مرشح لفحص عقارات لنُزل جديدة. لعمليات الخدمة نفس المنطق بينطبق على مركز جديد أو منطقة جديدة، والعوامل المهمة هي توفّر العمالة، ومستوى الأجر، وتغطية اللغات، والـ attrition، مش أعداد المرور."
 },
 {
 "section": "Covering an area rather than picking a point",
-"text": "Where service is delivered at the customer's location, the question is not the best single site but the smallest set of sites that covers every demand point within an agreed response distance. The set covering formulation answers it, and it usually has more than one acceptable answer, which leaves room to choose between equally covering networks on cost or on labour availability."
+"text": "Where service is delivered at the customer's location, the question is not the best single site but the smallest set of sites that covers every demand point within an agreed response distance. The set covering formulation answers it, and it usually has more than one acceptable answer, which leaves room to choose between equally covering networks on cost or on labour availability.",
+"arText": "لما الخدمة بتتقدم في مكان العميل، السؤال مش أفضل موقع واحد لكن أقل مجموعة مواقع تغطي كل نقطة طلب في مسافة استجابة متفق عليها. صياغة set covering بترد عليه، وعادةً ليها أكتر من إجابة مقبولة، وده بيسيب مجال تختار بين شبكات متساوية في التغطية على التكلفة أو على توفّر العمالة."
 }
 ]
 },

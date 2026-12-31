@@ -576,8 +576,8 @@
    "file": "parts/the-hour.json",
    "documents": 7,
    "passages": 46,
-   "bytes": 48100,
-   "gz": 15806,
+   "bytes": 55393,
+   "gz": 17933,
    "keywords": [
     "shrinkage",
     "adherence",
@@ -619,8 +619,8 @@
    "file": "parts/capacity.json",
    "documents": 7,
    "passages": 40,
-   "bytes": 28527,
-   "gz": 10387,
+   "bytes": 49119,
+   "gz": 16843,
    "keywords": [
     "capacity",
     "hiring",

@@ -134,4 +134,8 @@ const total = shards.reduce((n, s) => n + s.passages, 0);
 if (total !== manifest.passages) throw new Error(`shards hold ${total} passages, the shelf has ${manifest.passages}`);
 console.log(`${manifest.documents} documents, ${manifest.passages} passages, ${shards.length} shards`);
 for (const s of shards) console.log(`  ${s.id.padEnd(12)} ${String(s.documents).padStart(3)} docs ${String(s.passages).padStart(4)} passages ${String(Math.round(s.gz / 1024)).padStart(3)} KB gz`);
-console.log(`  manifest ${Math.round(zlib.gzipSync(Buffer.from(manifestText), { level: 9 }).length / 1024)} KB gz`);
+const manifestGz = zlib.gzipSync(Buffer.from(manifestText), { level: 9 }).length;
+console.log(`  manifest ${Math.round(manifestGz / 1024)} KB gz`);
+// The number the budget is about: everything the page fetches, manifest included.
+const shelfGz = shards.reduce((n, s) => n + s.gz, 0) + manifestGz;
+console.log(`  total ${Math.round(shelfGz / 1024)} KB gz (shards + manifest)`);

@@ -171,7 +171,11 @@ ok("it has the depth to answer real questions", index.size >= 280, `${index.size
   ok("the manifest exists", fs.existsSync(manifestPath));
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   ok("the manifest counts the shelf", manifest.documents === KB.documents.length && manifest.passages === index.size, `${manifest.documents}/${manifest.passages} vs ${KB.documents.length}/${index.size}`);
-  let total = 0;
+  // The payload a browser actually fetches is the manifest plus every shard, so
+  // the budget is measured on that whole payload. Counting the shards alone
+  // understated it by the manifest - about 11 KB - which is exactly the kind of
+  // arithmetic that lets a budget test pass while the shelf is over.
+  let total = zlib.gzipSync(fs.readFileSync(manifestPath), { level: 9 }).length;
   let docs = 0;
   for (const shard of manifest.shards) {
     const file = path.join(here, "..", "kb", shard.file);
@@ -190,7 +194,7 @@ ok("it has the depth to answer real questions", index.size >= 280, `${index.size
   // cached, and a page that has to decide whether to fetch a second file is a page
   // with a second way to fail. Complexity that buys 60 KB is not a trade worth
   // making on a page whose promise is that it works.
-  ok("the whole shelf is still small enough", total < 200 * 1024, `${Math.round(total / 1024)} KB gzipped in total`);
+  ok("the whole shelf is still small enough", total < 200 * 1024, `${Math.round(total / 1024)} KB gzipped in total, manifest included`);
 }
 
 console.log("Arabic");
