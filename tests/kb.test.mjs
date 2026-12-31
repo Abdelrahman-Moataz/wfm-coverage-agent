@@ -189,6 +189,8 @@ ok("it has the depth to answer real questions", index.size >= 280, `${index.size
 console.log("Arabic");
 ok("Arabic is tokenised, not dropped", tokenize("الغياب").length === 1, JSON.stringify(tokenize("الغياب")));
 ok("the article and the plural fold together", tokenize("الموظفين")[0] === tokenize("موظف")[0], JSON.stringify(tokenize("الموظفين")));
+ok("the American spelling of a word he types finds the British shelf", tokenize("center")[0] === tokenize("centre")[0], JSON.stringify(tokenize("center")));
+ok("organization folds onto organisation", tokenize("organization")[0] === tokenize("organisation")[0]);
 ok("question words are ignored", tokenize("إزاي").length === 0, JSON.stringify(tokenize("إزاي")));
 {
   const ar = [

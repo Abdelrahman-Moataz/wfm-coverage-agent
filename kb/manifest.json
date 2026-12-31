@@ -619,8 +619,8 @@
    "file": "parts/capacity.json",
    "documents": 7,
    "passages": 40,
-   "bytes": 24641,
-   "gz": 9035,
+   "bytes": 24670,
+   "gz": 9038,
    "keywords": [
     "capacity",
     "hiring",
@@ -635,6 +635,12 @@
     "cost per contact",
     "cost to serve",
     "site",
+    "new site",
+    "second site",
+    "new centre",
+    "new center",
+    "centre",
+    "center",
     "location",
     "network",
     "offshore"

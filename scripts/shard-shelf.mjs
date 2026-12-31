@@ -57,7 +57,7 @@ const DOMAINS = [
   {
     id: "capacity",
     title: "Capacity, hiring and money",
-    keywords: ["capacity", "hiring", "recruit", "ramp", "training", "attrition", "turnover", "headcount", "fte", "budget", "cost per contact", "cost to serve", "site", "location", "network", "offshore"],
+    keywords: ["capacity", "hiring", "recruit", "ramp", "training", "attrition", "turnover", "headcount", "fte", "budget", "cost per contact", "cost to serve", "site", "new site", "second site", "new centre", "new center", "centre", "center", "location", "network", "offshore"],
     docs: ["capacity", "hiring", "ramp", "attrition", "headcount", "budget", "ops-sites"],
   },
   {

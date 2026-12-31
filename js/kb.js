@@ -68,6 +68,24 @@ export function normalizeArabic(word) {
   return w;
 }
 
+// He types English terms inside an Arabic sentence, and which spelling of the
+// English word he types is not something to be strict about: "center" and
+// "centre" have to be the same token, or a question about where to put a new
+// center misses the document about where to put a new centre. American forms
+// are folded onto the British ones the shelf is written in.
+const SPELLING = new Map([
+  ["center", "centre"], ["centers", "centres"], ["centered", "centred"],
+  ["organization", "organisation"], ["organizations", "organisations"],
+  ["organizational", "organisational"], ["optimize", "optimise"],
+  ["optimizing", "optimising"], ["optimization", "optimisation"],
+  ["analyze", "analyse"], ["analyzing", "analysing"], ["behavior", "behaviour"],
+  ["behaviors", "behaviours"], ["labor", "labour"], ["program", "programme"],
+  ["programs", "programmes"], ["modeling", "modelling"], ["modeled", "modelled"],
+  ["canceled", "cancelled"], ["fulfillment", "fulfilment"], ["favor", "favour"],
+  ["prioritize", "prioritise"], ["prioritization", "prioritisation"],
+  ["utilization", "utilisation"], ["utilize", "utilise"],
+]);
+
 export function tokenize(text) {
   const out = [];
   // Split on script as well as on punctuation. He writes "الـshrinkage" and
@@ -92,7 +110,7 @@ export function tokenize(text) {
       out.push(t);
       continue;
     }
-    out.push(stem(t));
+    out.push(stem(SPELLING.get(t) || t));
   }
   return out;
 }
