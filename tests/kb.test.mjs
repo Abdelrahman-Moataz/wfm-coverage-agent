@@ -4,6 +4,7 @@
 // Run: node tests/kb.test.mjs
 
 import fs from "node:fs";
+import zlib from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildIndex, search, tokenize, stem, passagesForPrompt, passagesForPage, shelfSummary } from "../js/kb.js";
@@ -142,6 +143,75 @@ try {
 }
 ok("a missing file is an error the caller can report", err === null || /did not load/.test(err.message));
 void fakeFetch;
+
+
+console.log("the shelf at its current depth");
+ok("it carries the whole of workforce management", index.documents.length >= 45, `${index.documents.length} documents`);
+ok("it has the depth to answer real questions", index.size >= 280, `${index.size} passages`);
+{
+  const byId = (id) => index.documents.find((d) => d.id === id);
+  for (const [id, name] of [
+    ["fc-smoothing", "forecasting methods"],
+    ["square-root", "the square-root rule"],
+    ["abandonment", "abandonment"],
+    ["multiskill", "multi-skill staffing"],
+    ["shrinkage-arith", "the shrinkage arithmetic"],
+    ["working-time-law", "working time law"],
+    ["wellbeing", "fatigue"],
+    ["hiring", "hiring"],
+    ["rt-day", "the first hour of a bad day"],
+  ]) {
+    ok(`it has a document on ${name}`, !!byId(id), id);
+  }
+  ok("every new passage keeps a section and a source", index.chunks.every((c) => c.section && c.section.length > 2 && c.docTitle));
+  const gz = zlib.gzipSync(fs.readFileSync(path.join(here, "..", "kb", "kb.json")), { level: 9 }).length;
+  ok("the shelf stays light over the wire", gz < 80 * 1024, `${Math.round(gz / 1024)} KB gzipped`);
+}
+
+console.log("Arabic");
+ok("Arabic is tokenised, not dropped", tokenize("الغياب").length === 1, JSON.stringify(tokenize("الغياب")));
+ok("the article and the plural fold together", tokenize("الموظفين")[0] === tokenize("موظف")[0], JSON.stringify(tokenize("الموظفين")));
+ok("question words are ignored", tokenize("إزاي").length === 0, JSON.stringify(tokenize("إزاي")));
+{
+  const ar = [
+    ["إزاي أحسب نقص الوقت المجدول", /shrinkage/i],
+    ["الفرق بين الإشغال والاستغلال", /occupancy/i],
+    ["إزاي أوزع البريكات على الفريق", /break/i],
+    ["قانون ساعات العمل والراحة", /working time|rest|night/i],
+    ["الفرق بين إرلانج بي وإرلانج سي", /erlang/i],
+    ["إزاي أتعامل مع أول ساعة في يوم وحش", /first hour|bad day/i],
+  ];
+  for (const [question, re] of ar) {
+    const hit = q(question, 1).hits[0]?.chunk;
+    ok(`an Arabic question reaches its passage: ${question}`, !!hit && re.test(`${hit.docTitle} ${hit.section}`), hit && `${hit.docTitle} / ${hit.section}`);
+    ok(`an Arabic question is covered: ${question}`, q(question, 1).match >= KB_COVERED, String(q(question, 1).match));
+  }
+}
+
+console.log("the questions a planner actually asks");
+{
+  const asked = [
+    ["how do I forecast a public holiday", /holiday|special day|calendar/i],
+    ["when should I use Erlang B instead of Erlang C", /erlang b|blocked|no queue/i],
+    ["how does abandonment change the staffing requirement", /abandon|patience/i],
+    ["how should I place breaks across the team", /break/i],
+    ["what does the working time directive require", /rest|night|working time|directive/i],
+    ["how long before a new hire is productive", /ramp|learning|proficiency|nesting/i],
+    ["how do I find the root cause when the day misses plan", /cause|variance|root/i],
+    ["how do I present a capacity plan to operations", /present|plan|review/i],
+    ["what is the difference between adherence and conformance", /adherence|conformance|attainment/i],
+    ["how do I staff a multi skill centre", /skill|multi/i],
+    ["what is the square root staffing rule", /square-root|square root|beta/i],
+    ["how do I calculate the shrinkage uplift", /shrinkage|uplift|multiply/i],
+    ["why is attrition measured in heads", /attrition|heads/i],
+    ["what is the Kingman approximation", /kingman|variability|wait/i],
+    ["how do I reconcile a daily and an interval forecast", /reconcil/i],
+  ];
+  for (const [question, re] of asked) {
+    const hit = q(question, 1).hits[0]?.chunk;
+    ok(`first passage: ${question}`, !!hit && re.test(`${hit.docTitle} ${hit.section}`), hit && `${hit.docTitle} / ${hit.section}`);
+  }
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
