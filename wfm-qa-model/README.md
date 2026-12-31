@@ -4,7 +4,7 @@ One file, no server, no library. Ask it a question in English or Egyptian Arabic
 
 ## What is in here
 
-- `qa-model.json` (267 KB) - the trained model: router weights, the passage index, the shelf's terms and hand-written contrasts, and its own score card.
+- `qa-model.json` (260 KB) - the trained model: router weights, the passage index, the shelf's terms and hand-written contrasts, and its own score card.
 - `qa-model.js` (19 KB) - the runtime: tokenising, BM25, the router, comparison handling, formula blocks. Browser or node, no dependencies.
 - `index.html` (8 KB) - the page.
 - `dataset.jsonl` (1.3 MB) - the 1,095 question/answer pairs it was trained on.
@@ -31,6 +31,17 @@ console.log(model.answer("How do I work out paid headcount from shrinkage?"));
 ## The shelf it was built on
 
 73 documents, 461 passages, ten shards, fetched 31 Dec 2026. 72 passages carry an Egyptian-Arabic translation; the rest are English only, so an Arabic question about them is answered in English and labelled as such.
+
+The model file reports four numbers, and they are four different things:
+
+| field | value | what it counts |
+| --- | --- | --- |
+| documents | 73 | shelf documents |
+| passages | 461 | shelf passages |
+| glossary_entries | 31 | the shelf's 25 hand-written terms and 6 hand-written contrasts, which are answerable in their own right |
+| indexed | 492 | 461 + 31: everything the model searches |
+
+Nothing is counted twice. An earlier version of this README said 461 while the model file said 492; both were right about different things and the model file was labelling the index as the shelf. The four fields above replace that.
 
 ## Score card, and what the score does not prove
 
