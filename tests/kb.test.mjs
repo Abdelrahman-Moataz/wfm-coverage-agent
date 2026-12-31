@@ -233,3 +233,33 @@ console.log("the questions a planner actually asks");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
+
+console.log("an Arabic question reaches the Arabic passage");
+{
+  // The prototype translation of one passage, so the test proves the mechanism
+  // rather than the content: with Arabic text on a passage, an Arabic question
+  // that shares no literal word with the English lands on it.
+  const withArabic = KB.documents.map((d) =>
+    d.id !== "shrinkage"
+      ? d
+      : {
+          ...d,
+          chunks: d.chunks.map((c) =>
+            c.section === "The arithmetic of the uplift"
+              ? { ...c, arText: "حساب الرفع: عدد الموظفين المدفوعين = الاحتياج الإنتاجي مقسوم على (1 ناقص نسبة الـ shrinkage)، والضرب مش الجمع." }
+              : c,
+          ),
+        },
+  );
+  const before = buildIndex(KB.documents, KB.glossary);
+  const after = buildIndex(withArabic, KB.glossary);
+  const q = "إزاي أحسب عدد الموظفين المدفوعين من الاحتياج الإنتاجي؟";
+  const b = search(before, q, { k: 3 });
+  const a = search(after, q, { k: 3 });
+  ok("without Arabic text the hit is wrong or weak", !b.hits.length || b.hits[0].chunk.section !== "The arithmetic of the uplift", b.hits[0] && b.hits[0].chunk.section);
+  ok("with Arabic text it lands on the passage", a.hits[0] && a.hits[0].chunk.section === "The arithmetic of the uplift", a.hits[0] && a.hits[0].chunk.section);
+  ok("and the coverage rises", a.match > b.match, `${b.match.toFixed(2)} -> ${a.match.toFixed(2)}`);
+  // Arabic punctuation next to a Latin word used to swallow the word.
+  const punct = search(after, "يعني إيه shrinkage؟", { k: 3 });
+  ok("an Arabic question mark does not eat the term", punct.hits.length > 0 && punct.match > 0.5, String(punct.match));
+}

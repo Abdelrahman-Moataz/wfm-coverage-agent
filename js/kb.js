@@ -73,7 +73,10 @@ export function tokenize(text) {
   const raw = String(text || "")
     .toLowerCase()
     .replace(/[’']/g, "")
-    .split(/[^a-z0-9%.\u0600-\u06FF]+/);
+    // Arabic punctuation is a separator too: without this, "shrinkage؟" is read as
+    // one Arabic word, normalised to nothing, and the word the question is about
+    // disappears before retrieval ever sees it.
+    .split(/[^a-z0-9%.\u0600-\u06FF]+|[\u060C\u061B\u061F\u066A\u066B\u066C\u06D4]+/);
   for (const piece of raw) {
     if (AR.test(piece)) {
       const a = normalizeArabic(piece);
@@ -117,7 +120,11 @@ export function buildIndex(documents, glossary = null) {
       // an Arabic question should reach the passage that names the thing in Arabic
       // even though the passage itself is written in English.
       const ar = String(chunk.ar || "").trim();
-      const body = tokenize(ar ? `${text} ${ar} ${ar}` : text);
+      // The full Arabic translation, when a passage has one, is indexed as its own
+      // text: an Arabic question should reach the passage in Arabic, not only
+      // through the handful of keywords on the English one.
+      const arText = String(chunk.arText || "").trim();
+      const body = tokenize([text, ar, ar, arText].filter(Boolean).join(" "));
       const head = tokenize(`${doc.title || ""} ${chunk.section || ""}`);
       const sectionTokens = tokenize(chunk.section || "");
       chunks.push({
@@ -128,6 +135,7 @@ export function buildIndex(documents, glossary = null) {
         url: meta.url,
         section: chunk.section || "",
         text,
+        arText,
         tokens: body,
         head,
         headSet: new Set(head),
