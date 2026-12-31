@@ -1,0 +1,47 @@
+# Workforce and operations model
+
+One file, no server, no library. Ask it a question in English or Egyptian Arabic; it returns the shelf passage that answers it, with the document and section it came from, or says the shelf does not cover it.
+
+## What is in here
+
+- `qa-model.json` (267 KB) - the trained model: router weights, the passage index, the shelf's terms and hand-written contrasts, and its own score card.
+- `qa-model.js` (19 KB) - the runtime: tokenising, BM25, the router, comparison handling, formula blocks. Browser or node, no dependencies.
+- `index.html` (8 KB) - the page.
+- `dataset.jsonl` (1.3 MB) - the 1,095 question/answer pairs it was trained on.
+- `demo.mjs` - five questions through the model.
+
+## Use it
+
+```js
+import { loadModel } from "./qa-model.js";
+const model = await loadModel("./qa-model.json");                 // browser
+// const model = await loadModel("./qa-model.json", { fs: true });  // node
+console.log(model.answer("How do I work out paid headcount from shrinkage?"));
+```
+
+## What it does
+
+1. Scores every passage with BM25, then re-ranks with weights trained to put the right passage above the ones a keyword search would offer.
+2. Returns that passage's own sentences. It never writes new prose, so it cannot invent a fact.
+3. A comparison question ("difference between X and Y", "X ولا Y") is answered on both sides: from the shelf's own hand-written contrast where one exists, otherwise two passages with a citation each.
+4. A formula inside an Arabic answer is lifted onto its own left-to-right line, so the arithmetic is not reordered by the right-to-left layout.
+5. An Arabic question answered from an English passage says so in one line.
+6. Below a match of 50% it refuses rather than answering.
+
+## The shelf it was built on
+
+73 documents, 461 passages, ten shards, fetched 31 Dec 2026. 72 passages carry an Egyptian-Arabic translation; the rest are English only, so an Arabic question about them is answered in English and labelled as such.
+
+## Score card, and what the score does not prove
+
+Measured on documents held out entirely from training - never seen, not one passage:
+
+| slice | questions | right passage first | in the first three |
+| --- | --- | --- | --- |
+| held-out documents | 132 | 72.7% | 90.9% |
+| English only | 66 | 83.3% | |
+| Arabic only | 66 | 62.1% | |
+
+The questions were generated from the same shelf the model answers from, so this measures "can it find the passage a question came from", not "can it answer a question a person actually asks". The reworded questions are the harder test: the same model scores 77.3% on half-templated wording and 72.7% on fully reworded wording, because a colleague's phrasing does not reuse the shelf's vocabulary. It is not a score on real questions and must not be quoted as one.
+
+Known limit: the refusal line. At the setting shipped, 95.5% of real questions are answered and 32.4% of the 71 uncovered questions are refused. The two distributions overlap - a lexical matcher cannot tell "a question the shelf answers" from "an off-topic question that shares vocabulary" - so some off-topic questions get a cited but wrong passage. The match percentage is shown on every answer for that reason. Fixing it properly needs a trained coverage classifier with real user questions as the negatives.

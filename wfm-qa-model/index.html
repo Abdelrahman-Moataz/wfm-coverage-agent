@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workforce and operations model</title>
+<style>
+  :root {
+    --ink: #12211f; --muted: #5b6b68; --paper: #f7f5f0; --card: #ffffff;
+    --line: #e2ddd2; --accent: #0f766e; --accent-soft: #e6f2f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 18px 64px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 15px; margin: 0 0 22px; }
+  form { display: flex; gap: 8px; margin-bottom: 12px; }
+  input[type=text] {
+    flex: 1; padding: 14px 14px; font-size: 16px; border: 1px solid var(--line);
+    border-radius: 12px; background: var(--card); color: var(--ink);
+  }
+  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    padding: 14px 18px; font-size: 16px; font-weight: 600; border: 0; border-radius: 12px;
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip {
+    font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--muted); cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; margin-bottom: 14px;
+  }
+  .answer { font-size: 17px; margin: 0 0 14px; }
+  .answer[dir=rtl] { text-align: right; font-size: 18px; line-height: 1.8; }
+  .formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px; line-height: 1.7; background: #f3f6f5; border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 12px; margin: 6px 0 10px; overflow-x: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .cite { border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; color: var(--muted); }
+  .cite a { color: var(--accent); }
+  .score {
+    display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px;
+    border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-left: 6px;
+  }
+  .refuse { border-left: 3px solid #b45309; }
+  .also { font-size: 14px; color: var(--muted); margin: -4px 0 14px; }
+  .also div { padding: 3px 0; }
+  .note { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+  .lang-note {
+    font-size: 13px; color: #8a5a00; background: #fdf3e3; border: 1px solid #f0dcb8;
+    border-radius: 8px; padding: 6px 10px; margin-bottom: 10px;
+  }
+  .side-label {
+    font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  .card.side { border-left: 3px solid var(--accent-soft); }
+  .foot { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 26px; }
+  .foot h2 { font-size: 14px; margin: 0 0 6px; color: var(--ink); }
+  table { border-collapse: collapse; font-size: 13px; margin: 8px 0 14px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 5px 10px 5px 0; text-align: left; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Workforce and operations model</h1>
+  <p class="sub">Ask it anything about workforce planning or running a service operation. It answers from the shelf, quotes the passage, and names the document it came from.</p>
+
+  <form id="ask">
+    <input id="q" type="text" autocomplete="off" placeholder="How do I work out paid headcount from shrinkage?" aria-label="Your question">
+    <button id="go" type="submit">Ask</button>
+  </form>
+
+  <div class="chips" id="chips">
+    <span class="chip">How do I work out paid headcount from shrinkage?</span>
+    <span class="chip">إيه الفرق بين Erlang C و Erlang B؟</span>
+    <span class="chip">يعني ايه service level؟</span>
+    <span class="chip">What does a 79% service level day tell me?</span>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="foot">
+    <h2>What this is</h2>
+    <p>It finds the passage in the shelf that answers the question and returns that passage's own words with its citation. It cannot write new prose, so it cannot invent a fact. When nothing in the shelf is close enough it says so instead of guessing.</p>
+    <h2>How well it does</h2>
+    <table>
+      <tr><th>held-out documents</th><th>first</th><th>first three</th></tr>
+      <tr><td>all 132 test questions</td><td>72.7%</td><td>90.9%</td></tr>
+      <tr><td>English only</td><td>83.3%</td><td></td></tr>
+      <tr><td>Arabic only</td><td>62.1%</td><td></td></tr>
+    </table>
+    <p>That is a score on documents kept out of training, not on questions a person actually asks: the questions were generated from the same shelf, so read it as "can it find the right passage", not "does it understand my problem".</p>
+  </div>
+</main>
+
+<script type="module">
+import { loadModel } from "./qa-model.js";
+
+const input = document.getElementById("q");
+const out = document.getElementById("out");
+const go = document.getElementById("go");
+const AR = /[\u0600-\u06FF]/;
+
+let model = null;
+loadModel("./qa-model.json").then((m) => {
+  model = m;
+  go.disabled = false;
+}).catch((e) => {
+  out.innerHTML = `<div class="card refuse">The model did not load: ${e.message}</div>`;
+});
+
+// Escape only. Wrapping the Latin and numeric runs in an explicit direction was
+// tried and made it worse: it glued Arabic words to the English terms and cut
+// the brackets off the formula. The browser's own bidi handling reads better
+// than a hand-rolled split.
+function withBidi(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderBlocks(blocks, fallbackText, rtlText) {
+  if (!blocks || !blocks.length) {
+    return `<p class="answer" ${rtlText ? 'dir="rtl"' : ""}>${withBidi(fallbackText)}</p>`;
+  }
+  return blocks.map((b) => b.type === "formula"
+    ? `<div class="formula" dir="ltr">${withBidi(b.text)}</div>`
+    : `<p class="answer" ${rtlText ? 'dir="rtl"' : ""}>${withBidi(b.text)}</p>`).join("");
+}
+
+function card(body, source, score, side, rtlText, blocks, foreign, match) {
+  // An Arabic question answered from an English passage says so, in one line,
+  // rather than handing back English with no explanation.
+  const note = foreign
+    ? `<div class="lang-note" dir="rtl">المصدر إنجليزي، فالإجابة بالإنجليزي.</div>`
+    : "";
+  return `<div class="card${side ? " side" : ""}">
+      ${side ? `<div class="side-label">${side}</div>` : ""}
+      ${note}
+      ${renderBlocks(blocks, body, rtlText)}
+      <div class="cite">
+        ${source.document} - ${source.section}
+        ${source.url ? `&middot; <a href="${source.url}" target="_blank" rel="noopener">source</a>` : ""}
+        ${match != null ? `<span class="score">match ${match}%</span>` : ""}
+      </div>
+    </div>`;
+}
+
+function render(q) {
+  if (!model) return;
+  const a = model.answer(q);
+  const rtl = AR.test(q);
+  if (!a.covered) {
+    out.innerHTML = `<div class="card refuse">
+      <p class="answer" ${rtl ? 'dir="rtl"' : ""}>${rtl
+        ? "المصادر مش مغطية السؤال ده، ومش هخمّن."
+        : "The shelf does not cover this, and I will not guess."}</p>
+      <div class="cite">Nothing in the shelf scored high enough to answer it. Ask about forecasting, staffing, scheduling, capacity, quality or running the day.</div>
+    </div>`;
+    return;
+  }
+  if (a.compare) {
+    const note = a.message ? `<p class="note" ${rtl ? 'dir="rtl"' : ""}>${a.message}</p>` : "";
+    const cards = a.cards.map((c) => card(c.answer, c.source, c.score, c.side, AR.test(c.answer), c.blocks, c.foreign, c.match)).join("");
+    out.innerHTML = note + cards;
+    return;
+  }
+  const also = a.also.filter((x) => x.score > 0).slice(0, 2)
+    .map((x) => `<div>${x.document} - ${x.section}</div>`).join("");
+  out.innerHTML = card(a.answer, a.source, a.score, null, AR.test(a.answer), a.blocks, a.foreign, a.match)
+    + (also ? `<div class="also">Also close:${also}</div>` : "");
+}
+
+// A question in the link answers itself, so a page can be shared with the
+// question already asked.
+const preset = new URLSearchParams(location.search).get("q");
+if (preset) {
+  input.value = preset;
+  const wait = setInterval(() => {
+    if (model) { clearInterval(wait); render(preset); }
+  }, 50);
+}
+document.getElementById("ask").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = input.value.trim();
+  if (q) render(q);
+});
+document.getElementById("chips").addEventListener("click", (e) => {
+  if (!e.target.classList.contains("chip")) return;
+  input.value = e.target.textContent;
+  render(input.value);
+});
+</script>
+</body>
+</html>
