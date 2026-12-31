@@ -1,0 +1,675 @@
+{
+ "built": "2026-12-31",
+ "documents": 48,
+ "passages": 307,
+ "glossary": {
+  "terms": [
+   {
+    "id": "service-level",
+    "keys": [
+     "service level",
+     "service-level",
+     "80/20",
+     "sl target"
+    ],
+    "en": "Service level is the share of contacts answered inside a target time: 80/20 means 80% of offered contacts answered within 20 seconds.",
+    "ar": "الـ service level هو نسبة الاتصالات اللي اترد عليها في الوقت المستهدف: 80/20 يعني 80% من الاتصالات المعروضة اترد عليها في 20 ثانية.",
+    "doc": "copc-wfm",
+    "section": "Service level",
+    "exampleEn": "80/20 with a 310-second handle time at 7.75 erlangs: 11 agents give 83.1%, 10 agents give 69.2%. One more agent is worth 14 points of service level.",
+    "exampleAr": "80/20 بزمن معالجة 310 ثانية وحمل 7.75 إيرلانج: 11 موظف بيدوا 83.1%، و10 موظفين بيدوا 69.2%. موظف زيادة بيفرق 14 نقطة في الـ service level.",
+    "practiceEn": "Measure it on the contacts offered, not only the ones answered, or abandonment disappears from the figure.",
+    "practiceAr": "قيسه على الاتصالات المعروضة كلها مش اللي اترد عليها بس، وإلا الـ abandonment يختفي من الرقم.",
+    "label": "Service level"
+   },
+   {
+    "id": "asa",
+    "keys": [
+     "asa",
+     "average speed of answer",
+     "average wait"
+    ],
+    "en": "ASA is the average time contacts wait in the queue before someone answers them.",
+    "ar": "الـ ASA هو متوسط الوقت اللي بيستناه العميل في الطابور قبل ما حد يرد عليه.",
+    "doc": "copc-wfm",
+    "section": "Average speed of answer (ASA)",
+    "exampleEn": "At 7.75 erlangs with 11 agents the average wait across all contacts is 19.9 seconds, and 95.4 seconds among the contacts that actually wait.",
+    "exampleAr": "على حمل 7.75 إيرلانج و11 موظف، متوسط الانتظار على كل الاتصالات 19.9 ثانية، و95.4 ثانية على اللي استنوا فعلاً.",
+    "practiceEn": "An average hides the tail: look at the spread of answer speed around it.",
+    "practiceAr": "المتوسط بيخبي آخر الطابور: بص على توزيع سرعة الرد حواليه.",
+    "label": "ASA"
+   },
+   {
+    "id": "occupancy",
+    "keys": [
+     "occupancy"
+    ],
+    "en": "Occupancy is how much of the on-queue time is spent handling contacts rather than waiting for the next one: handle time divided by handle time plus available time.",
+    "ar": "الـ occupancy هو نسبة وقت الشغل على الاتصالات من إجمالي الوقت اللي أنت على الطابور: وقت المعالجة مقسوم على وقت المعالجة + وقت الانتظار وأنت جاهز.",
+    "doc": "copc-wfm",
+    "section": "Occupancy",
+    "exampleEn": "7.75 erlangs with 11 agents is 70.5% occupancy; with 10 agents it is 77.5% and the service level drops to 69.2%.",
+    "exampleAr": "7.75 إيرلانج مع 11 موظف = 70.5% occupancy؛ مع 10 موظفين = 77.5% والـ service level ينزل لـ 69.2%.",
+    "practiceEn": "Occupancy is a result, not a target: pushing it up by trimming headcount buys waiting time.",
+    "practiceAr": "الـ occupancy نتيجة مش هدف: لما ترفعه بتقليل الموظفين بتشتري وقت انتظار.",
+    "label": "Occupancy"
+   },
+   {
+    "id": "utilization",
+    "keys": [
+     "utilization",
+     "utilisation"
+    ],
+    "en": "Utilization is the share of paid time spent handling contacts or ready and waiting for one, so it counts idle-but-ready time as used.",
+    "ar": "الـ utilization هو نسبة الوقت المدفوع اللي بيتصرف على الاتصالات أو على الاستعداد لها، فبيحسب وقت الانتظار وأنت جاهز كأنه مستغل.",
+    "doc": "copc-wfm",
+    "section": "Utilization",
+    "exampleEn": "68 hours handling and 7 hours available on 100 paid hours is 75% utilization and 91% occupancy; 62 handling and 24 available on 100 paid is 86% utilization and 72% occupancy.",
+    "exampleAr": "68 ساعة شغل و7 ساعات انتظار على 100 ساعة مدفوعة = 75% utilization و91% occupancy؛ و62 ساعة شغل و24 انتظار على 100 ساعة مدفوعة = 86% utilization و72% occupancy.",
+    "practiceEn": "The two divide by different things: the gap between them is paid time that is not on the queue at all - breaks, coaching, meetings, training - and either can come out the larger figure.",
+    "practiceAr": "الاثنين بيقسموا على حاجة مختلفة: الفرق بينهم هو وقت مدفوع مش على الطابور خالص (بريك، كوتشينج، اجتماعات، تدريب)، وأي واحد فيهم ممكن يطلع أكبر من التاني.",
+    "label": "Utilization"
+   },
+   {
+    "id": "shrinkage",
+    "keys": [
+     "shrinkage",
+     "shrink"
+    ],
+    "en": "Shrinkage is scheduled time that does not go on contacts: breaks, meetings, training, coaching, and absence.",
+    "ar": "الـ shrinkage هو الوقت المجدول اللي مش بيتصرف على الاتصالات: بريكات، اجتماعات، تدريب، كوتشينج، وغياب.",
+    "doc": "copc-wfm",
+    "section": "Shrinkage (lost time)",
+    "exampleEn": "11 productive agents at 30% shrinkage become 11 / 0.70 = 15.7, so 16 paid positions before absence is counted.",
+    "exampleAr": "11 موظف فعلي مع 30% shrinkage يبقوا 11 ÷ 0.70 = 15.7، يعني 16 مقعد مدفوع قبل ما نحسب الغياب.",
+    "practiceEn": "List its parts separately - absence, breaks, training, meetings - so it can be argued and managed.",
+    "practiceAr": "افصل مكوناته: غياب، بريكات، تدريب، اجتماعات، عشان تقدر تناقشه وتديره.",
+    "label": "Shrinkage"
+   },
+   {
+    "id": "absence",
+    "keys": [
+     "absence",
+     "absenteeism",
+     "no-show"
+    ],
+    "en": "Absence is unplanned time off - sickness, lateness, no-shows - from time that was scheduled as work.",
+    "ar": "الـ absence هو غياب غير مخطط: مرض، تأخير، أو عدم حضور، عن وقت كان مجدول شغل.",
+    "doc": "shrinkage",
+    "section": "Shrinkage and absence are not the same input",
+    "exampleEn": "5% absence on top of 30% shrinkage takes 11 productive agents to 11 / (0.70 x 0.95) = 16.5, so 17 paid positions.",
+    "exampleAr": "5% غياب فوق 30% shrinkage بيوصل 11 موظف فعلي لـ 11 ÷ (0.70 × 0.95) = 16.5، يعني 17 مقعد مدفوع.",
+    "practiceEn": "Absence comes out of the time left after shrinkage, so the two multiply rather than add.",
+    "practiceAr": "الغياب بيتخصم من الوقت اللي فاضل بعد الـ shrinkage، فالاثنين بيتضربوا مش بيتجمعوا.",
+    "label": "Absence"
+   },
+   {
+    "id": "adherence",
+    "keys": [
+     "adherence"
+    ],
+    "en": "Adherence is whether each person followed their own schedule - started, took the break, came back and finished at the right minute.",
+    "ar": "الـ adherence هو هل كل شخص التزم بجدوله: بدأ، وخد البريك، ورجع، وخلص في وقته بالدقيقة.",
+    "doc": "copc-wfm",
+    "section": "Schedule adherence",
+    "exampleEn": "A 15-minute break scheduled at 10:00 but taken 10:05-10:20 scores 33%: (15 - 5 late start - 5 late return) / 15.",
+    "exampleAr": "بريك 15 دقيقة مجدول 10:00 واتاخد 10:05-10:20 = 33%: (15 − 5 تأخير بداية − 5 تأخير رجوع) ÷ 15.",
+    "practiceEn": "Measure it per interval; a daily average hides where the coverage actually moved.",
+    "practiceAr": "قيسه كل إنترفال؛ متوسط اليوم بيخبي مكان النقص الحقيقي.",
+    "label": "Adherence"
+   },
+   {
+    "id": "conformance",
+    "keys": [
+     "conformance"
+    ],
+    "en": "Conformance compares the total hours actually worked with the hours that were scheduled.",
+    "ar": "الـ conformance بيقارن إجمالي الساعات اللي اشتغلت فعلاً بالساعات المجدولة.",
+    "doc": "copc-wfm",
+    "section": "The adherence metric family",
+    "exampleEn": "A team can pass conformance on hours and still fail adherence on timing, because one is about the total and the other about when.",
+    "exampleAr": "فريق ممكن يعدي الـ conformance في الساعات ويفشل في الـ adherence في التوقيت، لأن واحد عن الإجمالي والتاني عن إمتى.",
+    "practiceEn": "",
+    "practiceAr": "",
+    "label": "Conformance"
+   },
+   {
+    "id": "attainment",
+    "keys": [
+     "attainment",
+     "schedule attainment"
+    ],
+    "en": "Attainment is whether the right number of people were there in each interval compared with the staffing requirement.",
+    "ar": "الـ attainment هو هل العدد المطلوب كان موجود فعلاً في كل إنترفال مقارنة بالمطلوب.",
+    "doc": "copc-wfm",
+    "section": "Schedule attainment",
+    "exampleEn": "85% of intervals staffed between 95% and 115% of requirement is one way the standard measures it.",
+    "exampleAr": "85% من الإنترفالات مزودة بين 95% و115% من المطلوب هي طريقة من اللي المعيار بيقيس بيها.",
+    "practiceEn": "It answers the coverage question, where adherence answers the person question.",
+    "practiceAr": "بيرد على سؤال التغطية، بينما الـ adherence بيرد على سؤال الشخص.",
+    "label": "Attainment"
+   },
+   {
+    "id": "aht",
+    "keys": [
+     "aht",
+     "average handle time",
+     "handle time"
+    ],
+    "en": "AHT is the average time one contact takes an agent: the conversation, any hold, and the wrap-up after the customer leaves.",
+    "ar": "الـ AHT هو متوسط الوقت اللي بياخده الاتصال من الموظف: الكلام، والهولد، والشغل بعد ما العميل يمشي.",
+    "doc": "copc-wfm",
+    "section": "Average handle time (AHT) and talk time",
+    "exampleEn": "45 contacts at 310 seconds in a 30-minute interval is 7.75 erlangs of load.",
+    "exampleAr": "45 اتصال بـ 310 ثانية في إنترفال 30 دقيقة = حمل 7.75 إيرلانج.",
+    "practiceEn": "Talk time alone understates the work; wrap-up is real capacity.",
+    "practiceAr": "وقت الكلام لوحده بيقلل الشغل؛ الشغل بعد المكالمة قدرة حقيقية.",
+    "label": "AHT"
+   },
+   {
+    "id": "erlang-c",
+    "keys": [
+     "erlang c",
+     "erlang",
+     "waiting probability"
+    ],
+    "en": "Erlang C gives the probability that a contact has to wait, for a given workload and number of agents; it is how a service-level target becomes a headcount.",
+    "ar": "الـ Erlang C بيحسب احتمال إن الاتصال يستنى، على حمل معين وعدد موظفين معين، وبكده بنحوّل هدف الـ service level لعدد موظفين.",
+    "doc": "erlang",
+    "section": "Erlang C: the probability of waiting",
+    "exampleEn": "7.75 erlangs: 10 agents give a 35.6% chance of waiting, 11 agents give 20.9%.",
+    "exampleAr": "7.75 إيرلانج: 10 موظفين بيدوا احتمال انتظار 35.6%، و11 موظف 20.9%.",
+    "practiceEn": "It assumes nobody abandons, so on a queue where people hang up it asks for more agents than the real queue needs.",
+    "practiceAr": "بيفترض إن مفيش حد بيمشي من الطابور، فلو الناس بتقفل بيدّيك موظفين أكتر من اللي الطابور الحقيقي محتاجه.",
+    "label": "Erlang C"
+   },
+   {
+    "id": "forecast-accuracy",
+    "keys": [
+     "forecast accuracy",
+     "wape",
+     "mape",
+     "mase",
+     "forecast error"
+    ],
+    "en": "Forecast accuracy is how far the forecast was from what actually arrived; WAPE states that miss as a share of the actual volume.",
+    "ar": "دقة الفوركاست هي قد إيه التوقع بعد عن الفعلي؛ والـ WAPE بيقول الفرق ده كنسبة من الفوليوم الفعلي.",
+    "doc": "accuracy",
+    "section": "WAPE (weighted absolute percentage error)",
+    "exampleEn": "A forecast of 1,000 contacts against 1,100 actual is a 9.1% WAPE: 100 / 1,100.",
+    "exampleAr": "توقع 1,000 اتصال والفعلي 1,100 = WAPE 9.1%: 100 ÷ 1,100.",
+    "practiceEn": "Report the day total and the interval shape separately - a right total with a wrong shape still misses service level.",
+    "practiceAr": "بلّغ إجمالي اليوم وشكل الإنترفالات كل واحد لوحده: إجمالي صح وشكل غلط برضه بيضيّع الـ service level.",
+    "label": "Forecast accuracy and WAPE"
+   },
+   {
+    "id": "interval",
+    "keys": [
+     "interval",
+     "intraday interval"
+    ],
+    "en": "An interval is the time slice the plan is built on - usually 15 or 30 minutes for calls.",
+    "ar": "الـ interval هو الشريحة الزمنية اللي الخطة بتتبني عليها، غالباً 15 أو 30 دقيقة للمكالمات.",
+    "doc": "copc-wfm",
+    "section": "Interval",
+    "exampleEn": "A 30-minute interval with 45 contacts at 310 seconds carries 7.75 erlangs.",
+    "exampleAr": "إنترفال 30 دقيقة فيه 45 اتصال بـ 310 ثانية بيشيل 7.75 إيرلانج.",
+    "practiceEn": "",
+    "practiceAr": "",
+    "label": "Interval"
+   },
+   {
+    "id": "lag-time",
+    "keys": [
+     "lag time",
+     "hiring lead time"
+    ],
+    "en": "Lag time is the gap between making a forecast and being able to act on it, mostly hiring and training time.",
+    "ar": "الـ lag time هو الفرق بين عمل الفوركاست والقدرة على التصرف بناءً عليه، وأغلبه وقت تعيين وتدريب.",
+    "doc": "copc-wfm",
+    "section": "Lag time (operational lag time)",
+    "exampleEn": "If hiring and training take six weeks, a forecast for a volume rise in six weeks is already late.",
+    "exampleAr": "لو التعيين والتدريب بياخدوا ست أسابيع، فوركاست لزيادة فوليوم بعد ست أسابيع يكون متأخر أصلاً.",
+    "practiceEn": "",
+    "practiceAr": "",
+    "label": "Lag time"
+   },
+   {
+    "id": "fte",
+    "keys": [
+     "fte",
+     "workload hours",
+     "full time equivalent"
+    ],
+    "en": "Workload hours are contacts multiplied by handle time; FTE is those hours divided by what one person delivers after shrinkage and absence.",
+    "ar": "ساعات الشغل = عدد الاتصالات × زمن المعالجة؛ والـ FTE = الساعات دي مقسومة على اللي بيعمله الشخص الواحد بعد الـ shrinkage والغياب.",
+    "doc": "capacity",
+    "section": "From workload hours to FTE",
+    "exampleEn": "1,000 contacts at 300 seconds is 83.3 workload hours; at 30% shrinkage and 5% absence that is 125.3 paid hours, or 14.7 FTE at 8.5 paid hours each.",
+    "exampleAr": "1,000 اتصال بـ 300 ثانية = 83.3 ساعة شغل؛ مع 30% shrinkage و5% غياب = 125.3 ساعة مدفوعة، يعني 14.7 FTE بواقع 8.5 ساعة مدفوعة للفرد.",
+    "practiceEn": "",
+    "practiceAr": "",
+    "label": "Workload hours and FTE"
+   },
+   {
+    "id": "abandonment",
+    "keys": [
+     "abandonment",
+     "abandon rate",
+     "abandoned"
+    ],
+    "en": "Abandonment rate is the share of contacts that hang up before reaching a person.",
+    "ar": "الـ abandonment rate هو نسبة الاتصالات اللي العميل بيقفلها قبل ما يوصل لموظف.",
+    "doc": "copc-wfm",
+    "section": "Abandonment rate",
+    "exampleEn": "It belongs next to the service level, because a queue can look good only by letting people give up.",
+    "exampleAr": "لازم يتقري جنب الـ service level، لأن الطابور ممكن يبان كويس بسبب إن الناس سابت.",
+    "practiceEn": "",
+    "practiceAr": "",
+    "label": "Abandonment rate"
+   },
+   {
+    "id": "shift-pattern",
+    "keys": [
+     "shift pattern",
+     "shift plan",
+     "roster",
+     "rota",
+     "rostering"
+    ],
+    "en": "A shift pattern is the fixed shape of a shift - its length and its start times - and a roster is built from a small set of them.",
+    "ar": "الـ shift pattern هو شكل الوردية الثابت: طولها ومواعيد بدايتها، والروستر بيتبني من عدد قليل منهم.",
+    "doc": "rostering",
+    "section": "The three-shift day",
+    "exampleEn": "Three eight-hour blocks (06-14, 14-22, 22-06) is the common shape for a 24-hour day; 12-hour plans need four teams for full coverage.",
+    "exampleAr": "تلات بلوكات 8 ساعات (06-14، 14-22، 22-06) هي الشكل الشائع ليوم 24 ساعة؛ وخطط الـ 12 ساعة محتاجة أربع فرق لتغطية كاملة.",
+    "practiceEn": "Build on the patterns the line of business actually runs, not on a generic set.",
+    "practiceAr": "ابني على الأنماط اللي اللاين بيشتغل بيها فعلاً، مش على مجموعة عامة.",
+    "label": "Shift patterns"
+   },
+   {
+    "id": "erlang-b",
+    "keys": [
+     "erlang b",
+     "blocked calls",
+     "no queue"
+    ],
+    "label": "Erlang B",
+    "en": "Erlang B is the probability that an arrival is blocked, not queued, when every server is busy: the model for a fixed number of channels or slots.",
+    "ar": "إرلانج بي هو احتمال إن الطلب يترفض مش يستنى، لما كل الخطوط أو الأماكن تكون مشغولة.",
+    "practiceEn": "Use it for lines, licences and concurrent chat slots, where the extra contact is refused rather than queued.",
+    "practiceAr": "استخدمه للخطوط والتراخيص وعدد الشات المتزامن، لأن الطلب الزيادة بيترفض مش بيستنى.",
+    "doc": "erlang",
+    "section": "Erlang B: systems with no queue"
+   },
+   {
+    "id": "attrition",
+    "keys": [
+     "attrition",
+     "turnover",
+     "resignation rate"
+    ],
+    "label": "Attrition",
+    "en": "Attrition is the rate at which staff leave: leavers who are backfilled, as a share of total heads, measured in people and not in FTE.",
+    "ar": "الدوران هو معدل اللي بيسيبوا الشغل: عدد الخارجين اللي اتعوضوا كنسبة من إجمالي عدد الأشخاص، بالعدد مش بالـ FTE.",
+    "practiceEn": "Measure it in heads, annualise it from at least a month, and exclude people who leave during training.",
+    "practiceAr": "احسبه بالعدد، وسنويه من شهر على الأقل، واستثني اللي بيسيبوا أثناء التدريب.",
+    "exampleEn": "A base of 100 heads at 4% monthly attrition is about 88 heads after a quarter before any growth is added.",
+    "exampleAr": "١٠٠ شخص بدوران ٤٪ شهرياً يبقوا حوالي ٨٨ بعد تلات شهور قبل أي نمو.",
+    "doc": "attrition",
+    "section": "Attrition in the capacity plan"
+   },
+   {
+    "id": "workload",
+    "keys": [
+     "workload",
+     "erlangs",
+     "offered load",
+     "load"
+    ],
+    "label": "Workload (erlangs)",
+    "en": "Workload in erlangs is arrivals in an interval multiplied by the handle time, divided by the interval length: the average number of people busy on contacts if there were no queue.",
+    "ar": "حمل العمل بالإيرلانج هو عدد الاتصالات في الفترة مضروب في زمن المعالجة، مقسوم على طول الفترة: متوسط عدد الموظفين المشغولين لو مفيش طابور.",
+    "practiceEn": "Compute it per interval; a day total divided by the day length hides the peak that decides the roster.",
+    "practiceAr": "احسبه لكل فترة؛ تقسيم إجمالي اليوم على طول اليوم بيخفي الذروة اللي بتحدد الجدول.",
+    "exampleEn": "45 contacts in 30 minutes at 310 seconds is 45 x 310 / 1800 = 7.75 erlangs.",
+    "exampleAr": "٤٥ اتصال في نص ساعة بزمن ٣١٠ ثانية = 7.75 إيرلانج.",
+    "doc": "erlang",
+    "section": "Offered load: the erlang"
+   },
+   {
+    "id": "ramp",
+    "keys": [
+     "ramp",
+     "time to proficiency",
+     "learning curve",
+     "new hire productivity"
+    ],
+    "label": "Ramp",
+    "en": "Ramp is the curve of a new hire's productivity over the weeks after training: a share of a full agent's output that rises with repetition.",
+    "ar": "منحنى الأداء هو نسبة إنتاجية الموظف الجديد في الأسابيع اللي بعد التدريب، وبتزيد مع التكرار.",
+    "practiceEn": "Write it as percentages by week from the operation's own classes, and count the coach's lost hours beside it.",
+    "practiceAr": "اكتبه نسب أسبوع بأسبوع من دفعاتك أنت، واحسب ساعات المدرب الضايعة جنبه.",
+    "doc": "ramp",
+    "section": "Expressing ramp in the plan"
+   },
+   {
+    "id": "nesting",
+    "keys": [
+     "nesting",
+     "on the job training",
+     "coaching new hires"
+    ],
+    "label": "Nesting",
+    "en": "Nesting is the period after classroom training when a new hire takes live contacts under supervision: productive, slower, and paid for twice because a coach is off the queue.",
+    "ar": "التدريب العملي هو الفترة بعد التدريب النظري اللي الموظف الجديد بيستقبل فيها اتصالات حقيقية تحت إشراف: إنتاجية بس أبطأ، وبتتكلف مرتين لأن المدرب بره الطابور.",
+    "practiceEn": "Plan the coach's hours as shrinkage for the weeks the class is in nesting.",
+    "practiceAr": "احسب ساعات المدرب كـ shrinkage في الأسابيع اللي الدفعة فيها تدريب عملي.",
+    "doc": "hiring",
+    "section": "Nesting is part of the lag"
+   },
+   {
+    "id": "break",
+    "keys": [
+     "break",
+     "lunch",
+     "meal break",
+     "rest break"
+    ],
+    "label": "Break",
+    "en": "A break is scheduled time off the queue inside the shift. It is counted in the day's shrinkage, but its effect is felt in the interval where it is taken.",
+    "ar": "البريك وقت مجدول بره الطابور جوه الوردية. بيتحسب في نقص الوقت لليوم، لكن أثره بيبان في الفترة اللي بيتاخد فيها.",
+    "practiceEn": "Place breaks in low-demand intervals, keep the legal spacing, and rotate the order so the same people do not always get the good slot.",
+    "practiceAr": "حط البريكات في فترات الهدوء، احترم المسافة القانونية، وبدّل الترتيب عشان نفس الناس ماياخدوش أحسن ميعاد دايماً.",
+    "doc": "breaks",
+    "section": "Staggering across the team"
+   },
+   {
+    "id": "rotation",
+    "keys": [
+     "rotation",
+     "rotating shifts",
+     "forward rotation",
+     "night block"
+    ],
+    "label": "Shift rotation",
+    "en": "Rotation is the order in which a person moves between early, late and night shifts. Forward rotation (morning to afternoon to night) suits the body clock better than backward, and fast rotation of two to three days limits the disruption of a night block.",
+    "ar": "التناوب هو ترتيب تنقل الموظف بين الورديات الصبح والمسا والليل. التناوب للأمام (صبح ثم مسا ثم ليل) أنسب للساعة البيولوجية، والتناوب السريع كل يومين تلاتة بيقلل اضطراب الليالي.",
+    "practiceEn": "Keep at least eleven hours between shifts: a late finish followed by an early start is the pattern to design out.",
+    "practiceAr": "خلي بين الورديتين ١١ ساعة على الأقل: نهاية متأخرة وبداية بدري هي النمط اللي لازم يتشال من الجدول.",
+    "doc": "wellbeing",
+    "section": "Forward rotation and quick returns"
+   },
+   {
+    "id": "multiskill",
+    "keys": [
+     "multi skill",
+     "multiskill",
+     "skills based routing",
+     "cross training",
+     "skill"
+    ],
+    "label": "Multi-skill staffing",
+    "en": "In a multi-skill centre an agent can serve several queues, so the requirement is not the sum of the per-skill requirements; how much is saved depends on the routing rule.",
+    "ar": "في مركز متعدد المهارات الموظف بيخدم أكتر من طابور، فالاحتياج مش مجموع احتياج كل مهارة؛ والتوفير بيتوقف على قاعدة التوجيه.",
+    "practiceEn": "Group skills into pools that genuinely share agents, staff the combined workload, and add a stated margin for the worst mix in the day.",
+    "practiceAr": "جمّع المهارات في مجموعات بتتشارك الموظفين فعلاً، احسب الحمل المجمع، وزود هامش معلن لأسوأ خليط في اليوم.",
+    "doc": "multiskill",
+    "section": "The planner's shortcut"
+   }
+  ],
+  "contrasts": [
+   {
+    "id": "asa-service-level",
+    "a": "asa",
+    "b": "service-level",
+    "en": "Service level counts the share of contacts answered inside the target, so it is about the tail of the wait; ASA is the average wait, which a few very long waits can pull up. A queue can hit 80/20 and still show a poor ASA, or show a comfortable ASA while a fifth of its contacts wait minutes.",
+    "ar": "الـ service level بيعد نسبة الاتصالات اللي اترد عليها في الوقت المستهدف، فهو عن آخر الطابور؛ والـ ASA متوسط الانتظار، اللي ممكن عدد قليل من الانتظارات الطويلة يرفعه. طابور ممكن يحقق 80/20 والـ ASA يبان وحش، أو الـ ASA يبان كويس وفي نفس الوقت خُمس الاتصالات مستنية دقايق.",
+    "doc": "copc-wfm",
+    "section": "Service level and ASA: the same queue, different questions",
+    "exampleEn": "At 7.75 erlangs with 11 agents: 83.1% answered in 20 seconds, 70.5% occupancy, ASA 19.9 seconds across all contacts and 95.4 seconds among those who wait.",
+    "exampleAr": "على حمل 7.75 إيرلانج و11 موظف: 83.1% اترد عليهم في 20 ثانية، والـ occupancy 70.5%، والـ ASA 19.9 ثانية على كل الاتصالات و95.4 ثانية على اللي استنوا فعلاً.",
+    "exampleDoc": "worked",
+    "exampleSection": "Worked example: ASA from the same queue"
+   },
+   {
+    "id": "shrinkage-absence",
+    "a": "shrinkage",
+    "b": "absence",
+    "en": "Shrinkage is all scheduled time that does not go on contacts, planned and unplanned; absence is only the unplanned part of it. Absence is taken out of the time left after shrinkage, so paid headcount = productive / ((1 - shrinkage) x (1 - absence)).",
+    "ar": "الـ shrinkage هو كل وقت مجدول مش بيتصرف على الاتصالات، مخطط وغير مخطط؛ والـ absence هو الجزء غير المخطط منه بس. والغياب بيتخصم من الوقت اللي فاضل بعد الـ shrinkage، فعدد الموظفين المدفوع = المطلوب الفعلي ÷ ((1 − shrinkage) × (1 − absence)).",
+    "doc": "shrinkage",
+    "section": "Shrinkage and absence are not the same input",
+    "exampleEn": "11 productive agents at 30% shrinkage and 5% absence become 11 / (0.70 x 0.95) = 16.5, so 17 paid positions.",
+    "exampleAr": "11 موظف فعلي مع 30% shrinkage و5% غياب يبقوا 11 ÷ (0.70 × 0.95) = 16.5، يعني 17 مقعد مدفوع.",
+    "exampleDoc": "shrinkage",
+    "exampleSection": "The arithmetic of the uplift"
+   },
+   {
+    "id": "occupancy-utilization",
+    "a": "occupancy",
+    "b": "utilization",
+    "en": "Occupancy is handle time divided by handle time plus ready-and-waiting time; utilization is handle time plus ready-and-waiting time divided by paid hours onsite. They divide by different things, so neither is always the larger: the gap between them is the paid time that is not on the queue at all - breaks, coaching, meetings, training - and whether that gap is bigger or smaller than the ready-and-waiting time decides which figure comes out higher.",
+    "ar": "الـ occupancy هو وقت الشغل مقسوم على وقت الشغل + وقت الانتظار وأنت جاهز؛ والـ utilization هو وقت الشغل + وقت الانتظار مقسوم على الساعات المدفوعة اللي أنت فيها onsite. كل واحد بيقسم على حاجة مختلفة، فمفيش واحد فيهم دايماً أكبر: الفرق بينهم هو الوقت المدفوع اللي مش على الطابور خالص (بريك، كوتشينج، اجتماعات، تدريب)، وكبر الفرق ده أو صغره بالنسبة لوقت الانتظار هو اللي بيحدد مين فيهم يطلع أعلى.",
+    "doc": "occupancy",
+    "section": "The difference between them",
+    "exampleEn": "68 hours handling and 7 hours available on 100 paid hours: utilization 75%, occupancy 91%, so occupancy is higher. 62 handling and 24 available on the same 100 paid hours: utilization 86%, occupancy 72%, so utilization is higher.",
+    "exampleAr": "68 ساعة شغل و7 ساعات انتظار على 100 ساعة مدفوعة: utilization 75% وoccupancy 91%، يعني الـ occupancy أعلى. و62 ساعة شغل و24 انتظار على نفس الـ 100 ساعة: utilization 86% وoccupancy 72%، يعني الـ utilization أعلى.",
+    "exampleDoc": "occupancy",
+    "exampleSection": "The difference between them"
+   },
+   {
+    "id": "adherence-family",
+    "a": "adherence",
+    "b": "attainment",
+    "en": "Adherence is whether each person followed their own schedule; conformance is whether the total hours matched the schedule; attainment is whether the right number of people were there in each interval against the requirement.",
+    "ar": "الـ adherence: هل كل شخص التزم بجدوله؛ الـ conformance: هل إجمالي الساعات طابق المجدول؛ الـ attainment: هل العدد المطلوب كان موجود في كل إنترفال مقارنة بالمطلوب.",
+    "doc": "adherence",
+    "section": "The three questions",
+    "exampleEn": "A 15-minute break scheduled at 10:00 but taken 10:05-10:20 scores 33% adherence: (15 - 5 late start - 5 late return) / 15.",
+    "exampleAr": "بريك 15 دقيقة مجدول 10:00 واتاخد 10:05-10:20 = 33% adherence: (15 − 5 تأخير بداية − 5 تأخير رجوع) ÷ 15.",
+    "exampleDoc": "copc-wfm",
+    "exampleSection": "Schedule adherence"
+   },
+   {
+    "a": "erlang-c",
+    "b": "erlang-b",
+    "doc": "erlang",
+    "section": "Erlang B: systems with no queue",
+    "en": "Erlang C models a queue where the contact waits; Erlang B models a system where the contact is refused. C is for agents and queue time, B is for channels, lines, licences and concurrent slots. Sizing people with B overstates the requirement, and sizing slots with C understates the refusals.",
+    "ar": "إرلانج سي بيوصف طابور العميل بيستنى فيه، وإرلانج بي بيوصف نظام العميل بيترفض فيه. سي للموظفين ووقت الانتظار، وبي للخطوط والتراخيص والأماكن المتزامنة. لو حسبت الموظفين بـ بي هتزود الاحتياج، ولو حسبت الأماكن بـ سي هتقلل الرفض.",
+    "exampleEn": "Agents needed for a live queue: Erlang C. Concurrent chat slots before a chat is refused: Erlang B.",
+    "exampleAr": "الموظفين المطلوبين لطابور مباشر: إرلانج سي. عدد الشات المتزامن قبل ما الطلب يترفض: إرلانج بي."
+   },
+   {
+    "a": "shrinkage",
+    "b": "attrition",
+    "doc": "attrition",
+    "section": "Attrition is counted in heads",
+    "en": "Shrinkage is time inside the schedule that does not reach the queue, in hours and percentages. Attrition is people leaving the operation, in heads. Shrinkage changes the requirement for the next interval; attrition changes the workforce over months and drives hiring.",
+    "ar": "نقص الوقت هو ساعات مجدولة مش بتوصل للطابور، بالنسب والساعات. والدوران هو ناس بتسيب العمل، بالعدد. الأول بيغيّر احتياج الفترة الجاية، والتاني بيغيّر حجم الفريق على مدى شهور وبيحرك التعيين.",
+    "exampleEn": "A team at 30% shrinkage needs more paid positions tomorrow; a team at 4% monthly attrition needs more hires this quarter.",
+    "exampleAr": "فريق بنقص وقت ٣٠٪ محتاج مقاعد مدفوعة أكتر بكرة؛ وفريق بدوران ٤٪ شهرياً محتاج تعيينات أكتر الربع ده."
+   }
+  ]
+ },
+ "shards": [
+  {
+   "id": "foundations",
+   "title": "The discipline and its standards",
+   "file": "parts/foundations.json",
+   "documents": 6,
+   "passages": 44,
+   "bytes": 26057,
+   "gz": 8709,
+   "keywords": [
+    "workforce",
+    "wfm",
+    "metric",
+    "definition",
+    "copc",
+    "standard",
+    "contact centre",
+    "contact center",
+    "service level",
+    "asa"
+   ]
+  },
+  {
+   "id": "forecasting",
+   "title": "Forecasting and accuracy",
+   "file": "parts/forecasting.json",
+   "documents": 9,
+   "passages": 60,
+   "bytes": 36961,
+   "gz": 12891,
+   "keywords": [
+    "forecast",
+    "forecasting",
+    "accuracy",
+    "bias",
+    "season",
+    "seasonality",
+    "trend",
+    "smoothing",
+    "holt",
+    "winters",
+    "regression",
+    "interval",
+    "wape",
+    "mape",
+    "mae",
+    "rmse",
+    "reconcil",
+    "intraday arrivals",
+    "special day"
+   ]
+  },
+  {
+   "id": "staffing",
+   "title": "Erlang, queueing and staffing",
+   "file": "parts/staffing.json",
+   "documents": 8,
+   "passages": 52,
+   "bytes": 32775,
+   "gz": 11478,
+   "keywords": [
+    "erlang",
+    "queue",
+    "queueing",
+    "occupancy",
+    "staffing",
+    "headcount requirement",
+    "service level",
+    "asa",
+    "abandon",
+    "patience",
+    "pooling",
+    "skill",
+    "square root",
+    "variability"
+   ]
+  },
+  {
+   "id": "the-hour",
+   "title": "Shrinkage, adherence and the paid hour",
+   "file": "parts/the-hour.json",
+   "documents": 7,
+   "passages": 46,
+   "bytes": 26919,
+   "gz": 9334,
+   "keywords": [
+    "shrinkage",
+    "adherence",
+    "conformance",
+    "absence",
+    "absenteeism",
+    "occupancy",
+    "utilization",
+    "paid hour",
+    "intraday",
+    "reforecast"
+   ]
+  },
+  {
+   "id": "scheduling",
+   "title": "Shifts, rosters and the law",
+   "file": "parts/scheduling.json",
+   "documents": 7,
+   "passages": 42,
+   "bytes": 26804,
+   "gz": 9825,
+   "keywords": [
+    "shift",
+    "roster",
+    "rostering",
+    "schedule",
+    "break",
+    "fairness",
+    "preference",
+    "working time",
+    "overtime",
+    "fatigue",
+    "night work"
+   ]
+  },
+  {
+   "id": "capacity",
+   "title": "Capacity, hiring and money",
+   "file": "parts/capacity.json",
+   "documents": 6,
+   "passages": 34,
+   "bytes": 20920,
+   "gz": 7597,
+   "keywords": [
+    "capacity",
+    "hiring",
+    "recruit",
+    "ramp",
+    "training",
+    "attrition",
+    "turnover",
+    "headcount",
+    "fte",
+    "budget",
+    "cost per contact",
+    "cost to serve"
+   ]
+  },
+  {
+   "id": "operations",
+   "title": "Running the day",
+   "file": "parts/operations.json",
+   "documents": 4,
+   "passages": 21,
+   "bytes": 12302,
+   "gz": 5014,
+   "keywords": [
+    "real time",
+    "intraday",
+    "escalation",
+    "daily call",
+    "variance",
+    "root cause",
+    "plan review",
+    "reskill"
+   ]
+  },
+  {
+   "id": "worked",
+   "title": "Worked arithmetic",
+   "file": "parts/worked.json",
+   "documents": 1,
+   "passages": 8,
+   "bytes": 4224,
+   "gz": 1795,
+   "keywords": [
+    "worked example",
+    "arithmetic",
+    "calculate",
+    "formula",
+    "how do you work out"
+   ]
+  }
+ ]
+}

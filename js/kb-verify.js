@@ -387,6 +387,22 @@ export function verifyText(text, { hits = [], glossary = null, lang = null } = {
     kept.push(prefix + arithmetic.text);
   }
 
+  // A heading whose whole section was dropped should not stand over nothing.
+  for (let i = kept.length - 1; i >= 0; i -= 1) {
+    const line = kept[i].trim();
+    if (!line) continue;
+    if (!/^(\*\*[^*]+\*\*:?|#{1,6}\s.+)$/.test(line)) continue;
+    let hasBody = false;
+    for (let j = i + 1; j < kept.length; j += 1) {
+      const next = kept[j].trim();
+      if (!next) continue;
+      if (/^(\*\*[^*]+\*\*:?|#{1,6}\s.+)$/.test(next)) break;
+      hasBody = true;
+      break;
+    }
+    if (!hasBody) kept.splice(i, 1);
+  }
+
   const passages = new Set();
   for (const h of hits) {
     const chunk = h && h.chunk ? h.chunk : h;

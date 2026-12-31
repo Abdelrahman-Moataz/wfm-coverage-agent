@@ -1811,6 +1811,9 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
       // A busy provider is not a broken key, and telling him to check the key sends
       // him looking at something that works. Say which one it is.
       state.modelBusy = err.status === 503 || err.status === 429;
+      // A timeout is a slow provider, not a wrong key: the page must not send him
+      // looking at a key that works.
+      state.modelTimeout = !state.modelBusy && (err.name === "AbortError" || /abort|timeout|timed out/i.test(String(err.message || "")));
       emit({ type: "error", index: i + 1, message: `Model call failed: ${err.message}` });
       break;
     }
@@ -2057,6 +2060,8 @@ function barePeriod(message) {
 function capabilityReply(state, { modelFailed = false, kb = null } = {}) {
   const intro = state && state.modelBusy
     ? "The model is busy right now - the provider is refusing calls, not your key - so I answered from the commands I know. "
+    : state && state.modelTimeout
+    ? "The model did not answer in time - the provider was slow, and that is not your key - so I answered from the commands I know. "
     : modelFailed
     ? "The model did not answer - check the key in Settings - so I answered from the commands I know. "
     : "I work from a short list of commands rather than free text, so here is what I can do. ";
