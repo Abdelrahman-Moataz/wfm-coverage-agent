@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildIndex, search } from "../js/kb.js";
 import { verifyText } from "../js/kb-verify.js";
-import { createState, checkModelReply, MODE_BRIEF } from "../js/agent.js";
+import { createState, checkModelReply, MODE_BRIEF, looksLikeFinalAnswer } from "../js/agent.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const KB = JSON.parse(fs.readFileSync(path.join(here, "..", "kb", "kb.json"), "utf8"));
@@ -83,6 +83,13 @@ console.log("a reply in the wrong language is labelled, not gutted");
   ok("and that the figures were still recomputed", /كل رقم اتحسب/.test(state.kbVerdictLine), state.kbVerdictLine);
   ok("the arithmetic is still checked", out.reply.includes("15.7"), out.reply);
 }
+
+console.log("a paragraph can be the answer");
+ok("a real answer counts", looksLikeFinalAnswer("Shrinkage is scheduled time that does not go on contacts. Breaks and training come out of the paid hour.") === true);
+ok("a plan to call a tool does not", looksLikeFinalAnswer("I will now search the knowledge base for shrinkage and then answer.") === false);
+ok("a fragment of JSON does not", looksLikeFinalAnswer('{"thought":"search","tool":"search_knowledge","args":{"query":"shrinkage"}}') === false);
+ok("a one-word reply does not", looksLikeFinalAnswer("Ok.") === false);
+ok("an empty reply does not", looksLikeFinalAnswer("") === false);
 
 console.log("the mode brief the model is given");
 const teach = MODE_BRIEF({ mode: "teach" });

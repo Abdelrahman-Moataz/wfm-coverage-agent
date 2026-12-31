@@ -1498,6 +1498,18 @@ function knowledgeTurnFor(state, message) {
   return { covered: true, reply: turn.reply, verdict: turn.verdict, verdictLine: turn.verdictLine, mode: turn.mode };
 }
 
+// Is this paragraph an answer, or the model thinking out loud about which tool to
+// call next? A paragraph that says what it is about to do is not an answer, and a
+// fragment of JSON is not one either.
+export function looksLikeFinalAnswer(text) {
+  const t = String(text || "").trim();
+  if (t.length < 40) return false;
+  if (/^[{[]/.test(t)) return false;
+  if (/^(i('| a)m going to|i will|i'll|let me|next,? i|sure[,!.]|certainly[,!.]|okay[,!.]|here('| i)s (the|what))/i.test(t)) return false;
+  // A sentence with a verb in it, not a menu of options for the user to pick.
+  return /[.!?]/.test(t);
+}
+
 // The model's own prose, through the same check a composed answer goes through.
 //
 // This is the one place in the page where free text is generated, so it is the one
@@ -1793,6 +1805,19 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
     }
     const parsed = extractJson(raw);
     if (!parsed || !parsed.tool) {
+      // A paragraph can be the answer. The tool call was only ever a way to get
+      // structure out of the model; what matters is that the answer is checked. So
+      // a prose reply is taken as a candidate, run through the same check, and kept
+      // if it survives - which also means the page no longer depends on one model
+      // behaving in one particular way.
+      const prose = String(raw || "").trim();
+      if (looksLikeFinalAnswer(prose)) {
+        const checked = checkModelReply(state, prose);
+        if (!checked.blocked && String(checked.reply || "").trim().length >= 20) {
+          emit({ type: "note", index: i + 1, message: "The model answered in prose; it passed the check, so that is the answer." });
+          return { reply: checked.reply, steps: i + 1, verdict: checked.verdict, prose: true };
+        }
+      }
       failures++;
       // It answered, just not as a tool call: a different failure from a key that
       // does not work, and it must not be reported as one.
