@@ -521,8 +521,8 @@
    "file": "parts/forecasting.json",
    "documents": 10,
    "passages": 66,
-   "bytes": 48380,
-   "gz": 16684,
+   "bytes": 79779,
+   "gz": 26183,
    "keywords": [
     "forecast",
     "forecasting",

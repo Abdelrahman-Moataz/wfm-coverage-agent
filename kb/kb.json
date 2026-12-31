@@ -314,11 +314,13 @@
 },
 {
 "section": "The tracking signal",
-"text": "A tracking signal is the running sum of forecast errors divided by the mean absolute error. It is a cheap way to see bias accumulate: a value that drifts away from zero means the forecast has been consistently high or consistently low for several periods, even if each period's error looked acceptable. It is the measure to put on a chart, because the drift is visible long before anyone computes an average."
+"text": "A tracking signal is the running sum of forecast errors divided by the mean absolute error. It is a cheap way to see bias accumulate: a value that drifts away from zero means the forecast has been consistently high or consistently low for several periods, even if each period's error looked acceptable. It is the measure to put on a chart, because the drift is visible long before anyone computes an average.",
+"arText": "الـ tracking signal هو المجموع الجاري لأخطاء الفوركاست مقسوم على متوسط الخطأ المطلق. طريقة رخيصة تشوف بيها التحيز وهو بيتراكم: قيمة بتبعد عن الصفر معناها إن الفوركاست بقى عالي أو واطي باستمرار لعدة فترات، حتى لو خطأ كل فترة لوحده كان مقبول. وهو المقياس اللي يتحط على شارت، لأن الانحراف بيبان قبل ما حد يحسب متوسط."
 },
 {
 "section": "Choosing the measure for the report",
-"text": "The measure follows the audience. For a volume forecast, a weighted percentage error such as WAPE, which divides the total absolute error by the total actual, is the most intuitive for an operations audience because it is in the units they recognise. For comparing models on different series, MASE is the fair one, because it scales against a naive benchmark. For a single interval with a small number, a percentage error is unstable and an absolute error in contacts is the honest presentation."
+"text": "The measure follows the audience. For a volume forecast, a weighted percentage error such as WAPE, which divides the total absolute error by the total actual, is the most intuitive for an operations audience because it is in the units they recognise. For comparing models on different series, MASE is the fair one, because it scales against a naive benchmark. For a single interval with a small number, a percentage error is unstable and an absolute error in contacts is the honest presentation.",
+"arText": "المقياس بيمشي ورا الجمهور. لفوركاست فوليوم، خطأ مئوي موزون زي WAPE، اللي بيقسم إجمالي الخطأ المطلق على إجمالي الفعلي، هو الأكثر بديهية لجمهور العمليات لأنه بوحدات بيعرفوها. ولمقارنة موديلات على سلاسل مختلفة، MASE هو العادل، لأنه بيتقاس على مرجع ساذج. ولإنترفال واحد بأرقام صغيرة، الخطأ المئوي مش مستقر والخطأ المطلق بعدد الاتصالات هو العرض الأمين."
 }
 ]
 },
@@ -683,32 +685,38 @@
 {
 "section": "Decomposition in one sentence",
 "ar": "تحليل السلاسل الزمنية تفكيك الموسمية الاتجاه",
-"text": "Decomposition splits a series into parts that can be looked at separately: a trend-cycle (the slow movement over months or years), a seasonal part (a pattern that repeats within a fixed period such as a week or a day), and a remainder (what is left). The point is not to forecast by itself. It is to see which part is moving, so a change in the forecast can be traced to a change in the pattern rather than guessed at."
+"text": "Decomposition splits a series into parts that can be looked at separately: a trend-cycle (the slow movement over months or years), a seasonal part (a pattern that repeats within a fixed period such as a week or a day), and a remainder (what is left). The point is not to forecast by itself. It is to see which part is moving, so a change in the forecast can be traced to a change in the pattern rather than guessed at.",
+"arText": "التحليل (decomposition) بيقسّم السلسلة لأجزاء تتشاف كل واحدة لوحدها: دورة الاتجاه (الحركة البطيئة على شهور أو سنين)، والجزء الموسمي (نمط بيتكرر في فترة ثابتة زي أسبوع أو يوم)، والباقي. الهدف مش إنه يعمل فوركاست لوحده. الهدف إنك تشوف أي جزء بيتحرك، فالتغيير في الفوركاست يترجع لتغيير في النمط مش يتخمّن."
 },
 {
 "section": "Additive or multiplicative",
 "ar": "الجمعي والضربي في الموسمية",
-"text": "An additive decomposition assumes the seasonal swing is a fixed number of contacts whatever the level: a Monday adds 120 calls. A multiplicative decomposition assumes the swing is a percentage of the level: a Monday is 18% above the week's average. Volume series that grow over years are usually multiplicative, because a 20% Monday in a 5,000-call week is not the same 20% as in a 12,000-call week. A log transform turns a multiplicative pattern into an additive one, which is why many planners forecast the log of volume and exponentiate the result."
+"text": "An additive decomposition assumes the seasonal swing is a fixed number of contacts whatever the level: a Monday adds 120 calls. A multiplicative decomposition assumes the swing is a percentage of the level: a Monday is 18% above the week's average. Volume series that grow over years are usually multiplicative, because a 20% Monday in a 5,000-call week is not the same 20% as in a 12,000-call week. A log transform turns a multiplicative pattern into an additive one, which is why many planners forecast the log of volume and exponentiate the result.",
+"arText": "التحليل الجمعي بيفترض إن الموجة الموسمية رقم ثابت من الاتصالات مهما كان المستوى: الإتنين بيزوّد 120 مكالمة. والتحليل الضربي بيفترض إن الموجة نسبة من المستوى: الإتنين أعلى 18% من متوسط الأسبوع. سلاسل الفوليوم اللي بتكبر على سنين عادةً ضربية، لأن 20% في أسبوع 5,000 اتصال مش نفس الـ 20% في أسبوع 12,000 اتصال. وتحويل اللوغاريتم بيحوّل النمط الضربي لجمعي، وده سبب إن كتير من المخططين بيعملوا فوركاست للوغاريتم الفوليوم وبعدين يرجعوه."
 },
 {
 "section": "Moving averages and the trend-cycle",
 "ar": "المتوسط المتحرك الاتجاه العام",
-"text": "A moving average of length equal to the seasonal period removes the season, leaving the trend-cycle. For weekly data that means a 7-term average, for a day of half-hour intervals a 48-term one. The longer the window, the smoother the line and the more of the recent turn it hides: a 7-day average reacts to a change in level about three days late. That lag is why a moving average is used to describe history, not to decide today's staffing."
+"text": "A moving average of length equal to the seasonal period removes the season, leaving the trend-cycle. For weekly data that means a 7-term average, for a day of half-hour intervals a 48-term one. The longer the window, the smoother the line and the more of the recent turn it hides: a 7-day average reacts to a change in level about three days late. That lag is why a moving average is used to describe history, not to decide today's staffing.",
+"arText": "متوسط متحرك طوله بطول الفترة الموسمية بيشيل الموسم ويسيب دورة الاتجاه. لداتا أسبوعية ده متوسط 7 فترات، وليوم بإنترفالات نص ساعة ده متوسط 48. وكل ما النافذة تطول، الخط يبقى أملس وبيخبي أكتر من الالتفافة الأخيرة: متوسط 7 أيام بيتفاعل مع تغيّر المستوى متأخر حوالي تلات أيام. التأخير ده سبب إن المتوسط المتحرك بيوصف التاريخ مش بيقرر تزويد النهارده."
 },
 {
 "section": "Seasonal strength: is the pattern stable enough to model",
 "ar": "قوة الموسمية ثبات النمط",
-"text": "A seasonal pattern is worth modelling when its shape repeats with a similar size, not merely when it repeats. Two checks settle it. First, plot the seasonal component year by year or week by week and look for the same peaks in the same place. Second, compute how much of the variation the seasonal part explains: if removing the season barely changes the forecast error, the pattern is noise and a simpler method will do better. A pattern that moves its peak by an hour every few weeks is a scheduling problem, not a season."
+"text": "A seasonal pattern is worth modelling when its shape repeats with a similar size, not merely when it repeats. Two checks settle it. First, plot the seasonal component year by year or week by week and look for the same peaks in the same place. Second, compute how much of the variation the seasonal part explains: if removing the season barely changes the forecast error, the pattern is noise and a simpler method will do better. A pattern that moves its peak by an hour every few weeks is a scheduling problem, not a season.",
+"arText": "النمط الموسمي يستاهل موديل لما شكله يتكرر بحجم قريب، مش لما يتكرر بس. فحصين بيحسموا. الأول، ارسم الجزء الموسمي سنة بسنة أو أسبوع بأسبوع وشوف نفس الذُرى في نفس المكان. والتاني، احسب قد إيه من التغيّر الجزء الموسمي بيفسّره: لو شيل الموسم بالكاد بيغيّر خطأ الفوركاست، فالنمط ضوضاء وطريقة أبسط هتعمل أحسن. ونمط بيحرك ذروته ساعة كل كام أسبوع مش موسم، ده مشكلة جدولة."
 },
 {
 "section": "Calendar adjustments before modelling",
 "ar": "تعديل التقويم ايام العمل",
-"text": "Some of what looks seasonal is the calendar. Months differ in working days, weeks differ in the number of Mondays, and a month with five Mondays carries more volume than the same month a year earlier. The textbook treatment is to divide the series by the number of trading days, or to include the day count as a regressor, before fitting the season. For an operation that runs seven days a week the same correction applies to weeks and to the number of each weekday in the month."
+"text": "Some of what looks seasonal is the calendar. Months differ in working days, weeks differ in the number of Mondays, and a month with five Mondays carries more volume than the same month a year earlier. The textbook treatment is to divide the series by the number of trading days, or to include the day count as a regressor, before fitting the season. For an operation that runs seven days a week the same correction applies to weeks and to the number of each weekday in the month.",
+"arText": "جزء من اللي بيبان موسمي هو التقويم. الشهور بتختلف في أيام الشغل، والأسابيع بتختلف في عدد الاتنينات، وشهر فيه خمس اتنينات بيشيل فوليوم أكتر من نفس الشهر سنة قبله. المعالجة في الكتب إنك تقسم السلسلة على عدد أيام الشغل، أو تدخل عدد الأيام كـ regressor، قبل ما تطابق الموسم. لعملية شغالة سبع أيام، نفس التصحيح بينطبق على الأسابيع وعلى عدد كل يوم في الشهر."
 },
 {
 "section": "What decomposition cannot tell you",
 "ar": "حدود التفكيك",
-"text": "Decomposition describes the past. It cannot know that a price change, a new queue, a marketing campaign or a competitor's outage is about to move volume, and it cannot tell a real level shift from a one-off spike. The remainder component is where those events live, and a large remainder in one period is a question for the person who runs the operation, not a number to feed back into the model."
+"text": "Decomposition describes the past. It cannot know that a price change, a new queue, a marketing campaign or a competitor's outage is about to move volume, and it cannot tell a real level shift from a one-off spike. The remainder component is where those events live, and a large remainder in one period is a question for the person who runs the operation, not a number to feed back into the model.",
+"arText": "التحليل بيوصف اللي فات. مايعرفش إن تغيير سعر، أو طابور جديد، أو حملة تسويق، أو انقطاع منافس على وشك يحرك الفوليوم، ومايفرقش بين تغيّر مستوى حقيقي وسبايك لمرة واحدة. الجزء الباقي هو اللي الأحداث دي بتعيش فيه، والباقي الكبير في فترة واحدة سؤال للشخص اللي بيدير العملية، مش رقم يرجع للموديل."
 }
 ]
 },
@@ -722,42 +730,50 @@
 {
 "section": "Simple exponential smoothing",
 "ar": "التمهيد الأسي البسيط",
-"text": "Simple exponential smoothing forecasts the next value as a weighted average of past values, with the weights decaying the further back you go. One parameter, alpha, sets how fast the weights decay: alpha near 1 means the forecast is almost the last observation, alpha near 0 means it is almost the long-run average. It has no trend and no season, so it suits a flat series and it lags a series that is turning."
+"text": "Simple exponential smoothing forecasts the next value as a weighted average of past values, with the weights decaying the further back you go. One parameter, alpha, sets how fast the weights decay: alpha near 1 means the forecast is almost the last observation, alpha near 0 means it is almost the long-run average. It has no trend and no season, so it suits a flat series and it lags a series that is turning.",
+"arText": "التمهيد الأسي البسيط بيتوقع القيمة الجاية كمتوسط موزون للقيم اللي فاتت، والأوزان بتقل كل ما ترجع لورا. بارامتر واحد، alpha، بيحدد سرعة تقل الأوزان: alpha قريب من 1 معناه الفوركاست تقريباً آخر مشاهدة، وقريب من 0 معناه تقريباً المتوسط الطويل. مالوش اتجاه ولا موسم، فبيناسب سلسلة مستوية وبيتأخر عن سلسلة بتلف."
 },
 {
 "section": "Holt's linear trend",
 "ar": "طريقة هول الاتجاه الخطي",
-"text": "Holt's method adds a second equation for the trend, so the forecast continues upward or downward instead of flattening at the last smoothed level. It carries two parameters, one for the level and one for the trend. On contact volume a fitted trend will happily extrapolate a busy month into the next twelve, which is the failure mode to watch: trend methods need a check that the trend is real and recent, not a slope fitted across a whole year."
+"text": "Holt's method adds a second equation for the trend, so the forecast continues upward or downward instead of flattening at the last smoothed level. It carries two parameters, one for the level and one for the trend. On contact volume a fitted trend will happily extrapolate a busy month into the next twelve, which is the failure mode to watch: trend methods need a check that the trend is real and recent, not a slope fitted across a whole year.",
+"arText": "طريقة Holt بتضيف معادلة تانية للاتجاه، فالفوركاست يكمّل طالع أو نازل بدل ما يستوي عند آخر مستوى مُمهّد. بتشيل بارامترين، واحد للمستوى وواحد للاتجاه. على فوليوم الاتصالات، اتجاه مُطابق هيعمل إسقاط بسهولة لشهر مزحوم على الاتناشر اللي بعده، وده الفشل اللي لازم تاخد بالك منه: طرق الاتجاه محتاجة تأكيد إن الاتجاه حقيقي وحديث، مش ميل مطابق على سنة كاملة."
 },
 {
 "section": "Damped trend",
 "ar": "الاتجاه المخمد",
-"text": "A damped trend multiplies the trend by a factor below one at each step ahead, so the forecast flattens as it goes further out. It is the usual choice when a trend is plausible for the next few periods but not for the next year, which is most capacity planning. The damping parameter is estimated from the data like the others; a value close to one means the data supports continuing the trend, a value close to zero means it does not."
+"text": "A damped trend multiplies the trend by a factor below one at each step ahead, so the forecast flattens as it goes further out. It is the usual choice when a trend is plausible for the next few periods but not for the next year, which is most capacity planning. The damping parameter is estimated from the data like the others; a value close to one means the data supports continuing the trend, a value close to zero means it does not.",
+"arText": "الاتجاه المثبَّط (damped) بيضرب الاتجاه في عامل أقل من واحد مع كل خطوة لقدام، فالفوركاست يستوي كل ما يبعد. ده الاختيار المعتاد لما الاتجاه معقول للفترات القليلة الجاية مش للسنة الجاية، وده معظم تخطيط الكاباسيتي. بارامتر التثبيط بيتقدّر من الداتا زي الباقي؛ قيمة قريبة من واحد معناها الداتا بتدعم استمرار الاتجاه، وقريبة من صفر معناها لأ."
 },
 {
 "section": "Holt-Winters: level, trend and season together",
 "ar": "هولت وينترز الموسمية",
-"text": "Holt-Winters adds a seasonal equation to Holt. In the additive form the seasonal effect is a fixed amount added at each position in the cycle; in the multiplicative form it is a factor applied to the level. With weekly data the cycle is 7; with half-hourly data over a week it is 336. It needs at least two full cycles of history to estimate the season, and it assumes the seasonal shape stays put, so a change in opening hours or in the shift pattern breaks it."
+"text": "Holt-Winters adds a seasonal equation to Holt. In the additive form the seasonal effect is a fixed amount added at each position in the cycle; in the multiplicative form it is a factor applied to the level. With weekly data the cycle is 7; with half-hourly data over a week it is 336. It needs at least two full cycles of history to estimate the season, and it assumes the seasonal shape stays put, so a change in opening hours or in the shift pattern breaks it.",
+"arText": "Holt-Winters بيضيف معادلة موسمية لـ Holt. في الشكل الجمعي الأثر الموسمي مبلغ ثابت بيتضاف في كل موضع في الدورة؛ وفي الشكل الضربي عامل بيتضرب في المستوى. بداتا أسبوعية الدورة 7؛ وبداتا نص ساعة على أسبوع الدورة 336. محتاج دورتين كاملتين تاريخ على الأقل لتقدير الموسم، وبيفترض إن الشكل الموسمي ثابت، فتغيير ساعات الفتح أو نمط الشيفتات بيكسره."
 },
 {
 "section": "The ETS taxonomy",
 "ar": "تصنيف ETS",
-"text": "The smoothing methods are usually written as ETS(error, trend, season): an error type (additive or multiplicative), a trend type (none, additive, additive damped, multiplicative) and a season type (none, additive, multiplicative). The notation matters because it says what each model assumes, and because model selection can then be automatic: fit the plausible combinations, compare them on information criteria or on held-out error, and keep the one that wins."
+"text": "The smoothing methods are usually written as ETS(error, trend, season): an error type (additive or multiplicative), a trend type (none, additive, additive damped, multiplicative) and a season type (none, additive, multiplicative). The notation matters because it says what each model assumes, and because model selection can then be automatic: fit the plausible combinations, compare them on information criteria or on held-out error, and keep the one that wins.",
+"arText": "طرق التمهيد بتتكتب عادةً كـ ETS(error, trend, season): نوع الخطأ (جمعي أو ضربي)، ونوع الاتجاه (بدون، جمعي، جمعي مثبَّط، ضربي)، ونوع الموسم (بدون، جمعي، ضربي). الترميز مهم لأنه بيقول كل موديل بيفترض إيه، ولأن اختيار الموديل يبقى تلقائي: طابق التوليفات المعقولة، قارنهم بمعايير معلومات أو بخطأ محجوز، وسيب اللي يكسب."
 },
 {
 "section": "Choosing between smoothing models",
 "ar": "اختيار طريقة التمهيد",
-"text": "Two criteria are used in practice. Information criteria such as AICc compare fit while penalising parameters, and they are cheap because they need no extra fitting. Held-out error is the honest test: fit on everything but the last weeks, forecast them, and compare. When the two disagree, prefer the held-out result, because AICc rewards a model that fits the noise as well as the pattern."
+"text": "Two criteria are used in practice. Information criteria such as AICc compare fit while penalising parameters, and they are cheap because they need no extra fitting. Held-out error is the honest test: fit on everything but the last weeks, forecast them, and compare. When the two disagree, prefer the held-out result, because AICc rewards a model that fits the noise as well as the pattern.",
+"arText": "معيارين بيستخدموا عملياً. معايير المعلومات زي AICc بتقارن المطابقة وبتعاقب البارامترات، ورخيصة لأنها مش محتاجة مطابقة زيادة. والخطأ المحجوز هو الاختبار الأمين: طابق على كل حاجة ما عدا آخر أسابيع، اعمل فوركاست ليها، وقارن. ولما يتعارضوا، رجّح نتيجة المحجوز، لأن AICc بيكافئ موديل بيطابق الضوضاء زي النمط."
 },
 {
 "section": "Double seasonal smoothing",
 "ar": "موسميتان في نفس الوقت",
-"text": "Contact volume has two seasons at once, the day (a morning ramp, a lunch dip, an evening peak) and the week (Monday heavy, Sunday light). A single seasonal cycle cannot hold both. Two routes work: model the day and the week as two seasonal components in one state space model, or forecast the week and the day separately and combine. Either way the model needs the second cycle named explicitly, or the forecast will carry one pattern and lose the other."
+"text": "Contact volume has two seasons at once, the day (a morning ramp, a lunch dip, an evening peak) and the week (Monday heavy, Sunday light). A single seasonal cycle cannot hold both. Two routes work: model the day and the week as two seasonal components in one state space model, or forecast the week and the day separately and combine. Either way the model needs the second cycle named explicitly, or the forecast will carry one pattern and lose the other.",
+"arText": "فوليوم الاتصالات فيه موسمين في نفس الوقت، اليوم (طلعة صبح، هبوط بعد الضهر، ذروة مسا) والأسبوع (الإتنين تقيل، الحد خفيف). دورة موسمية واحدة مش بتشيل الاتنين. طريقين بينفعوا: تعمل موديل لليوم وللأسبوع كجزءين موسميين في موديل state space واحد، أو تعمل فوركاست للأسبوع ولليوم كل واحد لوحده وتجمعهم. في الحالتين الموديل محتاج الدورة التانية مسمّاة صريح، وإلا الفوركاست هيشيل نمط واحد ويضيع التاني."
 },
 {
 "section": "Where smoothing fails on contact volume",
 "ar": "عيوب التمهيد على أحجام الاتصالات",
-"text": "Smoothing has no idea what caused a change. A holiday, a system outage, a price change or a new queue shifts the level, and the method treats it as the new normal and follows it. It also reacts slowly to a genuine step change, spreading the correction over several periods. Both failures are why smoothing is usually paired with an event calendar and with a person reviewing the result, not run unattended."
+"text": "Smoothing has no idea what caused a change. A holiday, a system outage, a price change or a new queue shifts the level, and the method treats it as the new normal and follows it. It also reacts slowly to a genuine step change, spreading the correction over several periods. Both failures are why smoothing is usually paired with an event calendar and with a person reviewing the result, not run unattended.",
+"arText": "التمهيد مالوش فكرة عن سبب التغيير. عيد، أو انقطاع سيستم، أو تغيير سعر، أو طابور جديد بيحرك المستوى، والطريقة بتعامله كالوضع الطبيعي الجديد وتمشي وراه. وكمان بتتفاعل ببطء مع تغيّر مستوى حقيقي، وبتوزّع التصحيح على كام فترة. الفشلين دول سبب إن التمهيد عادةً بيتجوزب تقويم أحداث وشخص بيراجع النتيجة، مش بيشتغل لوحده."
 }
 ]
 },
@@ -771,37 +787,44 @@
 {
 "section": "Regression with dummy variables",
 "ar": "الانحدار بالمتغيرات الوهمية",
-"text": "A regression forecast explains volume with variables rather than with its own past: day of week as six dummy variables, month as eleven, a holiday flag, a promotion flag. The coefficients are the average effect of each. This is the natural way to handle a calendar that is not a clean cycle, because the effect of a holiday does not repeat at a fixed interval the way a Monday does."
+"text": "A regression forecast explains volume with variables rather than with its own past: day of week as six dummy variables, month as eleven, a holiday flag, a promotion flag. The coefficients are the average effect of each. This is the natural way to handle a calendar that is not a clean cycle, because the effect of a holiday does not repeat at a fixed interval the way a Monday does.",
+"arText": "فوركاست بالانحدار بيفسّر الفوليوم بمتغيرات مش بماضيه: يوم الأسبوع كست dummy variables، والشهر كحداشر، وعلم عيد، وعلم حملة. المعاملات هي متوسط أثر كل واحد. دي الطريقة الطبيعية للتعامل مع تقويم مش دورة نضيفة، لأن أثر العيد مايتكررش بفاصل ثابت زي الإتنين."
 },
 {
 "section": "Special days and events",
 "ar": "الأعياد والأيام الخاصة والعطلات",
-"text": "A special day is a date whose effect is real but does not follow the seasonal cycle: a public holiday, the day after it, the start of a school term, a payday, a price change, a competitor's outage, a marketing campaign. The standard treatment is a flag per event, or a window of flags around it (the day before, the day, the day after), estimated from history. An event that has happened only once cannot be estimated; it has to be assumed and stated."
+"text": "A special day is a date whose effect is real but does not follow the seasonal cycle: a public holiday, the day after it, the start of a school term, a payday, a price change, a competitor's outage, a marketing campaign. The standard treatment is a flag per event, or a window of flags around it (the day before, the day, the day after), estimated from history. An event that has happened only once cannot be estimated; it has to be assumed and stated.",
+"arText": "اليوم الخاص تاريخ أثره حقيقي بس مش بيتبع الدورة الموسمية: عيد رسمي، واليوم اللي بعده، وبداية ترم دراسي، ويوم مرتب، وتغيير سعر، وانقطاع منافس، وحملة تسويق. المعالجة المعيارية علم لكل حدث، أو نافذة أعلام حواليه (اليوم اللي قبله، واليوم، واللي بعده)، بتتقدّر من التاريخ. وحدث حصل مرة واحدة ماينفعش يتقدّر؛ لازم يتفترض ويتقال."
 },
 {
 "section": "Dynamic regression: regression plus ARIMA errors",
 "ar": "الانحدار الديناميكي",
-"text": "When the residuals of a regression are correlated over time, the model is leaving pattern in the error, and ordinary regression standard errors and forecasts are wrong. Dynamic regression fixes this by modelling the error as an ARIMA process on top of the regression: the calendar explains the level, and the ARIMA part mops up the remaining autocorrelation. The textbook advice is to fit it this way by default rather than to test for it afterwards."
+"text": "When the residuals of a regression are correlated over time, the model is leaving pattern in the error, and ordinary regression standard errors and forecasts are wrong. Dynamic regression fixes this by modelling the error as an ARIMA process on top of the regression: the calendar explains the level, and the ARIMA part mops up the remaining autocorrelation. The textbook advice is to fit it this way by default rather than to test for it afterwards.",
+"arText": "لما بواقي الانحدار تبقى مترابطة على الوقت، الموديل سايب نمط في الخطأ، والأخطاء المعيارية والفوركاست بتاع الانحدار العادي يبقوا غلط. الانحدار الديناميكي بيصلّح ده بإنه يعمل موديل للخطأ كعملية ARIMA فوق الانحدار: التقويم بيفسّر المستوى، وجزء الـ ARIMA بيلمّ الترابط الذاتي الباقي. نصيحة الكتب إنك تطابقه كده افتراضياً بدل ما تختبره بعدين."
 },
 {
 "section": "Distributed lags: effects that take time",
 "ar": "التأثير المتأخر للأسعار والحملات",
-"text": "Some causes act with a delay. A price change shows in volume over the following weeks, a marketing campaign builds and then decays. A distributed lag includes the variable at several lags, so the model can say that the effect is 40% in week one, 30% in week two and so on. The sum of the lag coefficients is the total effect, which is usually what the planner wants to quote."
+"text": "Some causes act with a delay. A price change shows in volume over the following weeks, a marketing campaign builds and then decays. A distributed lag includes the variable at several lags, so the model can say that the effect is 40% in week one, 30% in week two and so on. The sum of the lag coefficients is the total effect, which is usually what the planner wants to quote.",
+"arText": "بعض الأسباب بتأثر بتأخير. تغيير السعر بيبان في الفوليوم على الأسابيع اللي بعده، والحملة بتكبر وبعدين بتخبو. الـ distributed lag بيدخل المتغير على كام تأخير، فالموديل يقدر يقول إن الأثر 40% في الأسبوع الأول و30% في التاني وهكذا. ومجموع معاملات التأخير هو الأثر الكلي، وده عادةً اللي المخطط عايز يقوله."
 },
 {
 "section": "Trend, season and holidays as one additive model",
 "ar": "نموذج الاتجاه والموسمية والأعياد",
-"text": "The structure used by large-scale forecasting systems, described in the Forecasting at Scale paper, is a sum of a piecewise trend with change points, a set of seasonal components (weekly, yearly) written as Fourier terms, and a list of holidays with windows around each. It is fitted as a curve-fitting problem and it is built to be adjusted by an analyst, which is the property that matters in planning: the person who knows about next month's campaign can move the trend or add a holiday without refitting a model."
+"text": "The structure used by large-scale forecasting systems, described in the Forecasting at Scale paper, is a sum of a piecewise trend with change points, a set of seasonal components (weekly, yearly) written as Fourier terms, and a list of holidays with windows around each. It is fitted as a curve-fitting problem and it is built to be adjusted by an analyst, which is the property that matters in planning: the person who knows about next month's campaign can move the trend or add a holiday without refitting a model.",
+"arText": "البنية اللي أنظمة الفوركاست الكبيرة بتستخدمها، والموصوفة في ورقة Forecasting at Scale، هي مجموع: اتجاه متقطع بنقاط تغيير، ومجموعة أجزاء موسمية (أسبوعي، سنوي) مكتوبة كحدود فورييه، ولستة أعياد بنوافذ حوالين كل واحد. بتتمطابق كمشكلة مطابقة منحنى وبتتبني عشان المحلل يعدّلها، ودي الخاصية اللي بتهم في التخطيط: الشخص اللي عارف حملة الشهر الجاي يقدر يحرك الاتجاه أو يضيف عيد من غير ما يعيد مطابقة موديل."
 },
 {
 "section": "Change points and level shifts",
 "ar": "نقاط التغير في المستوى",
-"text": "A change point is a date after which the trend has a different slope. Allowing the trend to change at a small number of automatically chosen points stops a model from averaging a step change into a gentle slope. In practice the change points are the interesting output: each one is a question, what happened here, and each answer belongs in the notes that go with the forecast."
+"text": "A change point is a date after which the trend has a different slope. Allowing the trend to change at a small number of automatically chosen points stops a model from averaging a step change into a gentle slope. In practice the change points are the interesting output: each one is a question, what happened here, and each answer belongs in the notes that go with the forecast.",
+"arText": "نقطة التغيير تاريخ بعده ميل الاتجاه يبقى مختلف. السماح للاتجاه يتغير في عدد صغير من النقط المختارة تلقائياً بيمنع الموديل من إنه يوسط تغيّر مستوى في ميل لطيف. عملياً نقاط التغيير هي الناتج المهم: كل واحدة سؤال، إيه اللي حصل هنا، وكل إجابة مكانها في الملاحظات اللي بتمشي مع الفوركاست."
 },
 {
 "section": "When regression beats smoothing",
 "ar": "متى يكون الانحدار أفضل",
-"text": "Regression wins when the drivers are known and measured: calendar, promotions, price, headcount of a sales team, a scheduled outage. It also wins when the question is 'what if': the coefficient on a driver answers what happens if that driver moves. Smoothing wins when the drivers are unknown or unmeasured, and it needs less history. The practical arrangement is a regression for the shape and a smoothing or ARIMA model for what the regression cannot explain."
+"text": "Regression wins when the drivers are known and measured: calendar, promotions, price, headcount of a sales team, a scheduled outage. It also wins when the question is 'what if': the coefficient on a driver answers what happens if that driver moves. Smoothing wins when the drivers are unknown or unmeasured, and it needs less history. The practical arrangement is a regression for the shape and a smoothing or ARIMA model for what the regression cannot explain.",
+"arText": "الانحدار بيكسب لما المحركات معروفة ومتقاسة: التقويم، والحملات، والسعر، وعدد فريق المبيعات، وانقطاع مجدول. وبيكسب كمان لما السؤال \"لو حصل إيه\": معامل محرك بيرد على إيه اللي يحصل لو المحرك ده اتحرك. والتمهيد بيكسب لما المحركات مجهولة أو مش متقاسة، ومحتاج تاريخ أقل. الترتيب العملي انحدار للشكل وتمهيد أو ARIMA للي الانحدار مش قادر يفسّره."
 }
 ]
 },
@@ -815,32 +838,38 @@
 {
 "section": "What a prediction interval means",
 "ar": "فترة الثقة في التوقع",
-"text": "A prediction interval is a range that the future value is expected to fall inside with a stated probability, given the model and the data. It is not a statement about the model being right. An 80% interval means that if the same situation were repeated, roughly 80% of actuals would land inside it. For contact volume the interval is usually asymmetric: volume cannot fall below zero, so a forecast of 200 with a symmetric interval of plus or minus 120 is telling you the model is wrong about the shape of the error."
+"text": "A prediction interval is a range that the future value is expected to fall inside with a stated probability, given the model and the data. It is not a statement about the model being right. An 80% interval means that if the same situation were repeated, roughly 80% of actuals would land inside it. For contact volume the interval is usually asymmetric: volume cannot fall below zero, so a forecast of 200 with a symmetric interval of plus or minus 120 is telling you the model is wrong about the shape of the error.",
+"arText": "فترة التنبؤ مدى متوقع إن القيمة المستقبلية تقع جواه باحتمال معلن، بالنظر للموديل والداتا. مش كلام عن إن الموديل صح. فترة 80% معناها إنه لو نفس الموقف اتكرر، حوالي 80% من الفعلي هيقع جواها. لفوليوم الاتصالات الفترة عادةً غير متماثلة: الفوليوم ماينفعش ينزل تحت الصفر، فوركاست 200 بفترة متماثلة زائد أو ناقص 120 بيقولك إن الموديل غلط في شكل الخطأ."
 },
 {
 "section": "Intervals widen with the horizon",
 "ar": "الفترة تزيد مع بعد الأفق",
-"text": "Uncertainty compounds: the further ahead the forecast, the wider the interval. For a random walk the width grows with the square root of the horizon, and most real series grow at least that fast once trend uncertainty is included. This is the arithmetic behind a familiar planning rule: next week's forecast is a plan, next quarter's is a scenario, and a capacity plan built on a single number for a date twelve months out is a plan without its uncertainty attached."
+"text": "Uncertainty compounds: the further ahead the forecast, the wider the interval. For a random walk the width grows with the square root of the horizon, and most real series grow at least that fast once trend uncertainty is included. This is the arithmetic behind a familiar planning rule: next week's forecast is a plan, next quarter's is a scenario, and a capacity plan built on a single number for a date twelve months out is a plan without its uncertainty attached.",
+"arText": "عدم اليقين بيتراكم: كل ما الفوركاست يبعد، الفترة تعرض. لـ random walk العرض بيكبر بجذر أفقي للفترة، ومعظم السلاسل الحقيقية بتكبر بسرعة زي دي على الأقل لما عدم يقين الاتجاه يتحسب. ده الحساب اللي ورا قاعدة تخطيط مألوفة: فوركاست الأسبوع الجاي خطة، وفوركاست الربع الجاي سيناريو، وخطة كاباسيتي مبنية على رقم واحد لتاريخ بعد 12 شهر خطة من غير عدم يقينها."
 },
 {
 "section": "Staffing uses the upper side",
 "ar": "التخطيط على الحد الأعلى",
-"text": "A forecast interval is symmetric in description and asymmetric in consequence. Under-staffing costs queue time that is visible to customers; over-staffing costs paid hours that are visible to the finance team. Many operations therefore staff to a percentile rather than the mean, for example the 60th or 70th percentile of the volume distribution, and state which one they used. The choice is a decision about which error the operation prefers to make, and it belongs in the plan rather than in the model."
+"text": "A forecast interval is symmetric in description and asymmetric in consequence. Under-staffing costs queue time that is visible to customers; over-staffing costs paid hours that are visible to the finance team. Many operations therefore staff to a percentile rather than the mean, for example the 60th or 70th percentile of the volume distribution, and state which one they used. The choice is a decision about which error the operation prefers to make, and it belongs in the plan rather than in the model.",
+"arText": "فترة الفوركاست متماثلة في الوصف وغير متماثلة في النتيجة. التزويد الناقص بيكلّف وقت طابور باين للعملاء؛ والتزويد الزيادة بيكلّف ساعات مدفوعة باينة لفريق المالية. كتير من العمليات بتزوّد على نسبة مئوية مش على المتوسط، مثلاً النسبة 60 أو 70 من توزيع الفوليوم، وبتقول أي واحدة استخدمت. الاختيار قرار عن أي غلطة العملية تفضّل تعملها، ومكانه الخطة مش الموديل."
 },
 {
 "section": "Residual checks before trusting a forecast",
 "ar": "فحص البواقي",
-"text": "Three checks catch most broken forecasts. Plot the residuals over time: a pattern means the model missed something. Look at their autocorrelation: significant spikes at lag 1 or lag 7 mean the model left structure behind. Look at their histogram and their largest values: a fat tail or a single huge outlier means the interval is not to be trusted. None of these needs a statistician; all three are a plot and a look."
+"text": "Three checks catch most broken forecasts. Plot the residuals over time: a pattern means the model missed something. Look at their autocorrelation: significant spikes at lag 1 or lag 7 mean the model left structure behind. Look at their histogram and their largest values: a fat tail or a single huge outlier means the interval is not to be trusted. None of these needs a statistician; all three are a plot and a look.",
+"arText": "تلات فحوص بيمسكوا معظم الفوركاستات المكسورة. ارسم البواقي على الوقت: وجود نمط معناه الموديل ساب حاجة. بص على الترابط الذاتي بتاعها: قمم واضحة عند تأخير 1 أو 7 معناها الموديل ساب بنية. وبص على الهيستوجرام وأكبر قيمها: ذيل تقيل أو قيمة شاذة واحدة ضخمة معناها الفترة مش موثوقة. ولا واحد من دول محتاج إحصائي؛ التلاتة شارت ونظرة."
 },
 {
 "section": "Backtesting with a rolling origin",
 "ar": "الاختبار الرجعي بنقطة متحركة",
-"text": "Backtesting re-runs the forecast as if you were standing at each past date: fit on data up to that point, forecast the next period, record the error, move the origin forward one period, repeat. It is the only honest way to compare methods, because it uses only information that would have been available. In planning it also answers the question the business actually asks: how wrong were we at one day out, at one week out, at four weeks out."
+"text": "Backtesting re-runs the forecast as if you were standing at each past date: fit on data up to that point, forecast the next period, record the error, move the origin forward one period, repeat. It is the only honest way to compare methods, because it uses only information that would have been available. In planning it also answers the question the business actually asks: how wrong were we at one day out, at one week out, at four weeks out.",
+"arText": "الـ backtesting بيعيد تشغيل الفوركاست كأنك واقف عند كل تاريخ فات: طابق على الداتا لحد النقطة دي، اعمل فوركاست للفترة الجاية، سجّل الخطأ، حرّك نقطة البداية فترة، وكرر. دي الطريقة الأمينة الوحيدة لمقارنة الطرق، لأنها بتستخدم بس المعلومات اللي كانت متاحة. وفي التخطيط بترد كمان على السؤال اللي البيزنس بيسأله فعلاً: كنا غلط قد إيه بعد يوم، وبعد أسبوع، وبعد أربع أسابيع."
 },
 {
 "section": "Aggregating a forecast destroys its interval",
 "ar": "تجميع التوقعات وتأثيره على الفترة",
-"text": "If two interval forecasts are added, the interval of the sum is not the sum of the intervals unless the errors are perfectly correlated. Adding widths overstates uncertainty; adding the central values and assuming the same relative width understates it. The safe habit is to keep the interval attached to the level it was computed at, and when the plan needs a weekly total, to derive that interval from the weekly forecast rather than from the interval of a single day."
+"text": "If two interval forecasts are added, the interval of the sum is not the sum of the intervals unless the errors are perfectly correlated. Adding widths overstates uncertainty; adding the central values and assuming the same relative width understates it. The safe habit is to keep the interval attached to the level it was computed at, and when the plan needs a weekly total, to derive that interval from the weekly forecast rather than from the interval of a single day.",
+"arText": "لو جمعت فوركاستين بفترات، فترة المجموع مش مجموع الفترات إلا لو الأخطاء مترابطة تماماً. جمع العروض بيزوّد عدم اليقين؛ وجمع القيم المركزية بافتراض نفس العرض النسبي بيقلله. العادة الآمنة إن الفترة تفضل ملزوقة بالمستوى اللي اتحسبت عنده، ولما الخطة تحتاج إجمالي أسبوعي، الفترة تتستخرج من فوركاست الأسبوع مش من فترة يوم واحد."
 }
 ]
 },
@@ -854,27 +883,32 @@
 {
 "section": "The levels a plan needs",
 "ar": "مستويات التوقع اليوم الأسبوع الفترة",
-"text": "One operation needs its volume at several levels at once: the year for the budget, the month for hiring, the week for the roster, the day for the schedule, the half hour for the requirement, and by skill or channel for routing. Each level can be forecast on its own, and each forecast will be slightly different, so the day forecasts will not add to the week forecast and the intervals will not add to the day. A plan built from numbers that do not add up is the most common way a forecast loses credibility in a meeting."
+"text": "One operation needs its volume at several levels at once: the year for the budget, the month for hiring, the week for the roster, the day for the schedule, the half hour for the requirement, and by skill or channel for routing. Each level can be forecast on its own, and each forecast will be slightly different, so the day forecasts will not add to the week forecast and the intervals will not add to the day. A plan built from numbers that do not add up is the most common way a forecast loses credibility in a meeting.",
+"arText": "العملية الواحدة محتاجة فوليومها على كام مستوى في نفس الوقت: السنة للموازنة، والشهر للتعيين، والأسبوع للروستر، واليوم للجدول، والنص ساعة للاحتياج، وبالمهارة أو القناة للتوجيه. كل مستوى ينفع يتعمله فوركاست لوحده، وكل فوركاست هيبقى مختلف شوية، ففوركاستات اليوم مش هتجمع لفوركاست الأسبوع والإنترفالات مش هتجمع لليوم. خطة مبنية على أرقام مش بتجمع هي أشهر طريقة يفقد بيها الفوركاست مصداقيته في اجتماع."
 },
 {
 "section": "Bottom-up, top-down and middle-out",
 "ar": "من الأسفل للأعلى ومن الأعلى للأسفل",
-"text": "Bottom-up forecasts each leaf and adds them: it keeps the detail, and it carries every leaf's error. Top-down forecasts the total and splits it by historical proportions: it is stable at the top and blind to a change in mix. Middle-out forecasts one level, disaggregates below it and aggregates above it. None is universally better; the choice follows where the information is. If the mix is stable, top-down is safe; if the mix moves, bottom-up is the only one that can see it."
+"text": "Bottom-up forecasts each leaf and adds them: it keeps the detail, and it carries every leaf's error. Top-down forecasts the total and splits it by historical proportions: it is stable at the top and blind to a change in mix. Middle-out forecasts one level, disaggregates below it and aggregates above it. None is universally better; the choice follows where the information is. If the mix is stable, top-down is safe; if the mix moves, bottom-up is the only one that can see it.",
+"arText": "من تحت لفوق بيعمل فوركاست لكل ورقة ويجمعهم: بيحافظ على التفصيل، وبيشيل خطأ كل ورقة. ومن فوق لتحت بيعمل فوركاست للإجمالي ويقسّمه بنسب تاريخية: مستقر في القمة وأعمى عن تغيّر الخلطة. والوسط بيعمل فوركاست لمستوى واحد، ويفصّل تحته ويجمع فوقه. مفيش واحد أفضل دايماً؛ الاختيار بيمشي ورا فين المعلومة. لو الخلطة مستقرة، فوق لتحت آمن؛ ولو الخلطة بتتحرك، تحت لفوق هو الوحيد اللي يشوفها."
 },
 {
 "section": "Reconciliation: making the daily forecast and the interval forecast add up",
 "ar": "التوفيق بين مستويات التوقع",
-"text": "To reconcile is to forecast every level and then adjust them so they add up, using the estimated error at each level to decide how much to move each one. A level with small error is trusted and moved little; a noisy leaf is corrected toward the total it belongs to. The result is coherent: the numbers add up by construction, and the adjustment is explained rather than arbitrary."
+"text": "To reconcile is to forecast every level and then adjust them so they add up, using the estimated error at each level to decide how much to move each one. A level with small error is trusted and moved little; a noisy leaf is corrected toward the total it belongs to. The result is coherent: the numbers add up by construction, and the adjustment is explained rather than arbitrary.",
+"arText": "المواءمة (reconciliation) إنك تعمل فوركاست لكل مستوى وبعدين تعدّلهم عشان يجمعوا، باستخدام الخطأ المقدّر في كل مستوى لتقرير قد إيه تحرك كل واحد. المستوى بخطأ صغير بيتوثق فيه ويتحرك قليل؛ والورقة المزعزعة بتتصحح ناحية الإجمالي اللي بتتبعه. الناتج متسق: الأرقام بتجمع بالبناء، والتعديل مفسّر مش عشوائي."
 },
 {
 "section": "Temporal hierarchies",
 "ar": "التوفيق الزمني بين الفترات والساعات",
-"text": "The same idea applies over time. A forecast of each half hour and a forecast of the day are two views of the same thing, and they usually disagree. Temporal reconciliation combines them so the half hours add to the day and the days add to the week, while keeping the shape of the day. For a planner this is the formal version of a habit: check the interval forecast against the daily total, and if they disagree, decide which one you believe and adjust the other."
+"text": "The same idea applies over time. A forecast of each half hour and a forecast of the day are two views of the same thing, and they usually disagree. Temporal reconciliation combines them so the half hours add to the day and the days add to the week, while keeping the shape of the day. For a planner this is the formal version of a habit: check the interval forecast against the daily total, and if they disagree, decide which one you believe and adjust the other.",
+"arText": "نفس الفكرة بتنطبق على الوقت. فوركاست لكل نص ساعة وفوركاست لليوم رأيين لنفس الحاجة، وعادةً بيختلفوا. المواءمة الزمنية بتجمعهم عشان الإنترفالات تجمع لليوم والأيام تجمع للأسبوع، مع الحفاظ على شكل اليوم. بمعنى المخطط دي النسخة الرسمية من عادة: راجع فوركاست الإنترفالات على إجمالي اليوم، ولو اختلفوا قرر مين تصدقه وعدّل التاني."
 },
 {
 "section": "Why coherence matters more than precision",
 "ar": "التناسق أهم من الدقة",
-"text": "An incoherent forecast costs more than an imprecise one. If the day total and the interval profile disagree by 4%, the schedule is built on one of them, the report is built on the other, and the first variance meeting spends its time on the discrepancy rather than on the operation. Coherence is a property you can check in a spreadsheet; precision is a property you can only estimate. Fix the first before arguing about the second."
+"text": "An incoherent forecast costs more than an imprecise one. If the day total and the interval profile disagree by 4%, the schedule is built on one of them, the report is built on the other, and the first variance meeting spends its time on the discrepancy rather than on the operation. Coherence is a property you can check in a spreadsheet; precision is a property you can only estimate. Fix the first before arguing about the second.",
+"arText": "الفوركاست غير المتسق بيكلّف أكتر من غير الدقيق. لو إجمالي اليوم وبروفايل الإنترفالات اختلفوا بـ 4%، الجدول اتبنى على واحد منهم، والتقرير على التاني، وأول اجتماع variance بيصرف وقته على التناقض مش على العملية. الاتساق خاصية تقدر تتأكد منها في شيت؛ والدقة خاصية تقدر تقدّرها بس. صلّح الأولى قبل ما تتخانق على التانية."
 }
 ]
 },
@@ -888,32 +922,38 @@
 {
 "section": "The interval is the unit of planning",
 "ar": "الفترة هي وحدة التخطيط",
-"text": "Staffing is decided per interval, so the forecast that matters is the interval forecast, not the daily total. A day forecast that is right to within 2% can still be useless if the morning is 15% heavy and the afternoon 15% light: the queue is built in the morning and the surplus is spent in the afternoon. This is why an interval forecast is judged by its own accuracy measure, and why a day-level accuracy figure cannot stand in for it."
+"text": "Staffing is decided per interval, so the forecast that matters is the interval forecast, not the daily total. A day forecast that is right to within 2% can still be useless if the morning is 15% heavy and the afternoon 15% light: the queue is built in the morning and the surplus is spent in the afternoon. This is why an interval forecast is judged by its own accuracy measure, and why a day-level accuracy figure cannot stand in for it.",
+"arText": "التزويد بيتقرر لكل إنترفال، فالفوركاست المهم هو فوركاست الإنترفال، مش إجمالي اليوم. فوركاست يوم صح في حدود 2% ممكن يبقى عديم الفايدة لو الصبح زيادة 15% وبعد الضهر ناقص 15%: الطابور بيتبني الصبح والزيادة بتتصرف بعد الضهر. وده سبب إن فوركاست الإنترفال بيتحاكم بمقياس دقته هو، وإن رقم دقة على مستوى اليوم ماينفعش يقوم مقامه."
 },
 {
 "section": "Arrivals are not plain Poisson",
 "ar": "الاتصالات مش بواسون بسيطة",
-"text": "The classical assumption is that arrivals in an interval follow a Poisson process, where the variance equals the mean. Real call data shows more variance than that, and the excess comes from the arrival rate itself moving: a busier-than-expected hour produces counts well above what a Poisson with the forecast rate would allow. The practical consequence is that an interval forecast needs a distribution wider than Poisson, and a staffing model that assumes Poisson will understate the risk of a heavy interval."
+"text": "The classical assumption is that arrivals in an interval follow a Poisson process, where the variance equals the mean. Real call data shows more variance than that, and the excess comes from the arrival rate itself moving: a busier-than-expected hour produces counts well above what a Poisson with the forecast rate would allow. The practical consequence is that an interval forecast needs a distribution wider than Poisson, and a staffing model that assumes Poisson will understate the risk of a heavy interval.",
+"arText": "الافتراض الكلاسيكي إن وصول الاتصالات في إنترفال بيتبع عملية Poisson، حيث التباين بيساوي المتوسط. داتا المكالمات الحقيقية بتوضح تباين أكتر من كده، والزيادة جاية من إن معدل الوصول نفسه بيتحرك: ساعة أزحم من المتوقع بتطلع أعداد أعلى بكتير مما يسمح بيه Poisson بمعدل الفوركاست. النتيجة العملية إن فوركاست الإنترفال محتاج توزيع أوسع من Poisson، وموديل تزويد بيفترض Poisson هيقلل خطر الإنترفال التقيل."
 },
 {
 "section": "The arrival rate is correlated across intervals",
 "ar": "ارتباط الأحجام بين الفترات",
-"text": "The analysis of a real call centre in the Wharton and Technion data found that arrival rates are not independent from one interval to the next, and that a previous day's volume helps predict the next day's. That correlation is useful: if the first two hours of today are running 10% high, the rest of the day is more likely to run high than to revert immediately. It is also the reason a re-forecast built on today's actuals beats a re-forecast that only re-uses the original profile."
+"text": "The analysis of a real call centre in the Wharton and Technion data found that arrival rates are not independent from one interval to the next, and that a previous day's volume helps predict the next day's. That correlation is useful: if the first two hours of today are running 10% high, the rest of the day is more likely to run high than to revert immediately. It is also the reason a re-forecast built on today's actuals beats a re-forecast that only re-uses the original profile.",
+"arText": "تحليل كول سنتر حقيقي في داتا وارتون وتكنيون لاقى إن معدلات الوصول مش مستقلة من إنترفال للتاني، وإن فوليوم يوم سابق بيساعد في توقع فوليوم اليوم اللي بعده. الترابط ده مفيد: لو أول ساعتين النهارده زيادة 10%، باقي اليوم أقرب يبقى زيادة بدل ما يرجع فوراً. وهو كمان سبب إن إعادة فوركاست مبنية على فعلي النهارده تكسب إعادة فوركاست بتعيد استخدام البروفايل الأصلي بس."
 },
 {
 "section": "What the method comparison found",
 "ar": "مقارنة طرق التوقع داخل اليوم",
-"text": "Taylor's comparison of univariate methods on intraday call volumes tested seasonal Holt-Winters, seasonal ARIMA and simpler alternatives across times of day. Two conclusions matter to a planner: methods that carry both the time-of-day cycle and the day-of-week cycle forecast materially better than methods with only one of them, and accuracy is not uniform across the day, so a single accuracy figure hides the intervals where the forecast is weakest."
+"text": "Taylor's comparison of univariate methods on intraday call volumes tested seasonal Holt-Winters, seasonal ARIMA and simpler alternatives across times of day. Two conclusions matter to a planner: methods that carry both the time-of-day cycle and the day-of-week cycle forecast materially better than methods with only one of them, and accuracy is not uniform across the day, so a single accuracy figure hides the intervals where the forecast is weakest.",
+"arText": "مقارنة تايلور للطرق الأحادية على فوليوم مكالمات اليوم اختبرت Holt-Winters الموسمي، وARIMA الموسمي، وبدائل أبسط على أوقات اليوم. نتيجتين مهمين للمخطط: الطرق اللي بتشيل دورة وقت اليوم ودورة يوم الأسبوع مع بعض بتعمل فوركاست أحسن بفرق واضح من الطرق اللي فيها واحدة بس، والدقة مش موحدة على اليوم، فمقياس دقة واحد بيخبي الإنترفالات اللي الفوركاست فيها أضعف."
 },
 {
 "section": "The profile as a starting point",
 "ar": "بروفايل اليوم كنقطة بداية",
-"text": "Most operations forecast the day total and multiply by a historical interval profile, then adjust for the day of week and for known events. It is a defensible method when the profile is stable, and it fails when it is not: a change in opening hours, in a campaign's timing or in a partner's routing moves the profile, and the multiplied forecast carries the old shape with the new total. The profile itself has to be re-estimated on recent weeks, not once a year."
+"text": "Most operations forecast the day total and multiply by a historical interval profile, then adjust for the day of week and for known events. It is a defensible method when the profile is stable, and it fails when it is not: a change in opening hours, in a campaign's timing or in a partner's routing moves the profile, and the multiplied forecast carries the old shape with the new total. The profile itself has to be re-estimated on recent weeks, not once a year.",
+"arText": "معظم العمليات بتعمل فوركاست لإجمالي اليوم وتضربه في بروفايل إنترفالات تاريخي، وبعدين تعدّل ليوم الأسبوع والأحداث المعروفة. طريقة قابلة للدفاع لما البروفايل يبقى مستقر، وبتفشل لما مايبقاش: تغيير ساعات الفتح، أو توقيت حملة، أو توجيه شريك بيحرك البروفايل، والفوركاست المضروب بيشيل الشكل القديم بالإجمالي الجديد. والبروفايل نفسه لازم يتقدّر تاني على أسابيع حديثة، مش مرة في السنة."
 },
 {
 "section": "Updating with the actuals you already have",
 "ar": "تحديث التوقع بالأرقام الفعلية",
-"text": "By mid-morning the day has already told you something. Two habits use it. The first is a ratio update: compare actual arrivals so far with the forecast for the same intervals, and apply the ratio to the remaining intervals, damped so that a single odd hour does not swing the rest of the day. The second is a re-fit: re-run the interval model with the day's actuals included and use the new forecast for the remaining intervals. Both need the discipline of recording the original forecast, or the improvement cannot be measured."
+"text": "By mid-morning the day has already told you something. Two habits use it. The first is a ratio update: compare actual arrivals so far with the forecast for the same intervals, and apply the ratio to the remaining intervals, damped so that a single odd hour does not swing the rest of the day. The second is a re-fit: re-run the interval model with the day's actuals included and use the new forecast for the remaining intervals. Both need the discipline of recording the original forecast, or the improvement cannot be measured.",
+"arText": "لحد نص الصبح اليوم قالك حاجة. عادتين بيستخدموها. الأولى تحديث بالنسبة: قارن الوصول الفعلي لحد دلوقتي بالفوركاست لنفس الإنترفالات، وطبّق النسبة على الإنترفالات الباقية، مثبَّطة عشان ساعة غريبة واحدة ماتقلبش باقي اليوم. والتانية إعادة مطابقة: شغّل موديل الإنترفالات تاني بفعلي اليوم داخل، واستخدم الفوركاست الجديد للإنترفالات الباقية. الاتنين محتاجين انضباط تسجيل الفوركاست الأصلي، وإلا التحسن مايتقاسش."
 }
 ]
 },
@@ -927,32 +967,38 @@
 {
 "section": "Accuracy targets follow volatility, not ambition",
 "ar": "هدف دقة التوقع حسب التقلب",
-"text": "A forecast accuracy target is only meaningful next to the volatility of the series it describes. A stable back-office queue can be forecast to within 3% a day; a queue fed by a marketing calendar cannot. The COPC standard ties the target to the volatility of transaction arrival rates, and asks for forecast accuracy to be measured and managed rather than merely produced. Setting a single accuracy target across queues is how a target stops meaning anything."
+"text": "A forecast accuracy target is only meaningful next to the volatility of the series it describes. A stable back-office queue can be forecast to within 3% a day; a queue fed by a marketing calendar cannot. The COPC standard ties the target to the volatility of transaction arrival rates, and asks for forecast accuracy to be measured and managed rather than merely produced. Setting a single accuracy target across queues is how a target stops meaning anything.",
+"arText": "هدف دقة الفوركاست ليه معنى بس جنب تغيّر السلسلة اللي بيوصفها. طابور باك أوفيس مستقر ينفع يتعمله فوركاست في حدود 3% في اليوم؛ وطابور بيتغذى من تقويم تسويقي لأ. معيار COPC بيربط الهدف بتغيّر معدلات وصول المعاملات، وبيطلب إن دقة الفوركاست تتقاس وتتدار مش تتعمل بس. تحديد هدف دقة واحد على كل الطوابير هو إزاي الهدف يبطّل يعني حاجة."
 },
 {
 "section": "The interval accuracy a staffing plan needs",
 "ar": "دقة الفترات المطلوبة للتخطيط",
-"text": "For scheduling, the relevant measure is the share of intervals whose forecast staffing requirement falls inside a band around the plan, computed interval by interval. The COPC standard describes it that way, as a percentage of intervals within a stated plus or minus band, measured at interval level. A day-level percentage cannot be substituted, because the schedule is built interval by interval and that is where the error does its damage."
+"text": "For scheduling, the relevant measure is the share of intervals whose forecast staffing requirement falls inside a band around the plan, computed interval by interval. The COPC standard describes it that way, as a percentage of intervals within a stated plus or minus band, measured at interval level. A day-level percentage cannot be substituted, because the schedule is built interval by interval and that is where the error does its damage.",
+"arText": "للـ scheduling، المقياس المعني هو حصة الإنترفالات اللي احتياج الـ staffing المتوقع فيها وقع جوه نطاق حوالين الخطة، محسوب إنترفال بإنترفال. معيار COPC بيوصفه كده، كنسبة إنترفالات جوه نطاق زائد أو ناقص معلن، وبيتقاس على مستوى الإنترفال. نسبة على مستوى اليوم ماينفعش تحل محله، لأن الجدول بيتبني إنترفال بإنترفال وهناك الخطأ بيعمل ضرره."
 },
 {
 "section": "Peak and run-rate accuracy",
 "ar": "دقة الذروة والمعدل",
-"text": "Two coarser measures are used where the plan is monthly or weekly: peak accuracy, the percentage of days whose peak volume was forecast within a band, and run-rate accuracy, the same for the day's overall level. They are useful for a capacity plan and useless for a schedule, and the COPC standard lists both as forecast accuracy metrics for the capacity and scheduling plans. Naming which one a report uses is not pedantry; the two can differ by ten points on the same data."
+"text": "Two coarser measures are used where the plan is monthly or weekly: peak accuracy, the percentage of days whose peak volume was forecast within a band, and run-rate accuracy, the same for the day's overall level. They are useful for a capacity plan and useless for a schedule, and the COPC standard lists both as forecast accuracy metrics for the capacity and scheduling plans. Naming which one a report uses is not pedantry; the two can differ by ten points on the same data.",
+"arText": "مقياسين أخشن بيستخدموا لما الخطة شهرية أو أسبوعية: دقة الذروة، نسبة الأيام اللي ذروة فوليومها اتوقعت جوه نطاق، ودقة الـ run rate، نفس الحاجة للمستوى العام لليوم. مفيدين لخطة كاباسيتي وعديمي الفايدة لجدول، ومعيار COPC بيذكر الاتنين كمقاييس دقة فوركاست لخطتي الكاباسيتي والـ scheduling. تسمية أي واحد التقرير بيستخدمه مش تنطع؛ الاتنين يفرقوا عشر نقط على نفس الداتا."
 },
 {
 "section": "Report accuracy by horizon",
 "ar": "تقرير الدقة حسب أفق التوقع",
-"text": "Accuracy at one day out and accuracy at eight weeks out are different products. A single figure averages them and hides the one that is failing. The useful report is a small table: horizon down the side (one day, one week, four weeks, twelve weeks), error measure across the top, and the same measure for the same horizon last quarter. That table shows whether the forecast is improving where it is used, which is the only place it matters."
+"text": "Accuracy at one day out and accuracy at eight weeks out are different products. A single figure averages them and hides the one that is failing. The useful report is a small table: horizon down the side (one day, one week, four weeks, twelve weeks), error measure across the top, and the same measure for the same horizon last quarter. That table shows whether the forecast is improving where it is used, which is the only place it matters.",
+"arText": "الدقة بعد يوم والدقة بعد تمن أسابيع منتجين مختلفين. رقم واحد بيوسطهم وبيخبي اللي بيفشل. التقرير المفيد جدول صغير: الأفق على الجنب (يوم، أسبوع، أربع أسابيع، 12 أسبوع)، ومقياس الخطأ فوق، ونفس المقياس لنفس الأفق الربع اللي فات. الجدول ده بيوضح إذا كان الفوركاست بيتحسن في المكان اللي بيتستخدم فيه، وهو المكان الوحيد اللي بيهم."
 },
 {
 "section": "Forecast value added, not forecast error",
 "ar": "القيمة المضافة للتوقع",
-"text": "The question that improves a process is not how accurate the forecast was but whether the work put into it made it better than the naive alternative. Compare the final forecast with the benchmark it replaced: last week same day, or the same interval a week ago. If the elaborate model is no better than the benchmark, the effort is not buying anything, and the honest move is to simplify and spend the time on the inputs that are wrong."
+"text": "The question that improves a process is not how accurate the forecast was but whether the work put into it made it better than the naive alternative. Compare the final forecast with the benchmark it replaced: last week same day, or the same interval a week ago. If the elaborate model is no better than the benchmark, the effort is not buying anything, and the honest move is to simplify and spend the time on the inputs that are wrong.",
+"arText": "السؤال اللي بيحسّن عملية مش قد إيه الفوركاست كان دقيق، لكن هل الشغل اللي اتحط فيه خلاه أحسن من البديل الساذج. قارن الفوركاست النهائي بالمرجع اللي استبدله: نفس اليوم الأسبوع اللي فات، أو نفس الإنترفال قبل أسبوع. لو الموديل المتطور مش أحسن من المرجع، المجهود مابيشتريش حاجة، والحركة الأمينة إنك تبسّط وتصرف الوقت على المدخلات الغلط."
 },
 {
 "section": "The review that changes something",
 "ar": "مراجعة التوقع",
-"text": "A forecast review earns its hour when it ends with changes, not with a number. Three questions do that: which intervals were worst and was there a cause (an event, an outage, a mis-keyed input), what will be different next period, and what will we change in the method or the inputs as a result. The record of those answers is also what makes next month's variance meeting shorter, because the explanation is already written down."
+"text": "A forecast review earns its hour when it ends with changes, not with a number. Three questions do that: which intervals were worst and was there a cause (an event, an outage, a mis-keyed input), what will be different next period, and what will we change in the method or the inputs as a result. The record of those answers is also what makes next month's variance meeting shorter, because the explanation is already written down.",
+"arText": "مراجعة الفوركاست تستاهل ساعتها لما تخلص بتغييرات مش برقم. تلات أسئلة بيعملوا كده: أنهي إنترفالات كانت الأسوأ وهل كان ليها سبب (حدث، انقطاع، مدخل متكتب غلط)، وإيه اللي هيبقى مختلف الفترة الجاية، وإيه اللي هنغيّره في الطريقة أو المدخلات نتيجة لذلك. وتسجيل الإجابات دي هو كمان اللي بيخلي اجتماع variance الشهر الجاي أقصر، لأن التفسير مكتوب أصلاً."
 }
 ]
 },
@@ -3014,27 +3060,33 @@
 "chunks": [
 {
 "section": "A holiday is a variable, not an assumption",
-"text": "A public holiday can be carried into a forecast as a yes or no predictor, coded one on the holiday and zero otherwise, so the model estimates the effect from the data instead of the planner assuming it. The estimate is what makes the plan defensible: a holiday that moved volume by a measured amount is a number, not an opinion."
+"text": "A public holiday can be carried into a forecast as a yes or no predictor, coded one on the holiday and zero otherwise, so the model estimates the effect from the data instead of the planner assuming it. The estimate is what makes the plan defensible: a holiday that moved volume by a measured amount is a number, not an opinion.",
+"arText": "العيد الرسمي ينفع يدخل الفوركاست كمؤشر نعم أو لأ، متكوّد بواحد على العيد وصفر غيره، فالموديل يقدّر الأثر من الداتا بدل ما المخطط يفترضه. التقدير هو اللي بيخلي الخطة قابلة للدفاع: عيد حرّك الفوليوم بمقدار متقاس يبقى رقم، مش رأي."
 },
 {
 "section": "One-off events get their own column",
-"text": "A special event, such as a tournament or a one-time campaign, is handled with a dummy that is one for that period and zero everywhere else, which removes its effect from the series rather than deleting the day from the history. Deleting the day loses the level around it; coding it keeps the rest of the week usable."
+"text": "A special event, such as a tournament or a one-time campaign, is handled with a dummy that is one for that period and zero everywhere else, which removes its effect from the series rather than deleting the day from the history. Deleting the day loses the level around it; coding it keeps the rest of the week usable.",
+"arText": "حدث خاص، زي بطولة أو حملة لمرة واحدة، بيتعالج بـ dummy بيبقى واحد للفترة دي وصفر في كل حتة تانية، وده بيشيل أثره من السلسلة بدل ما يمسح اليوم من التاريخ. مسح اليوم بيضيّع المستوى اللي حواليه؛ وتكويده بيحافظ على باقي الأسبوع قابل للاستخدام."
 },
 {
 "section": "Day of week needs the right number of columns",
-"text": "Day of week is coded with one fewer dummy than there are categories, because the omitted category is captured by the intercept. Adding the seventh day is the dummy variable trap: there is one parameter too many to estimate and the regression fails. The same rule scales to months and quarters."
+"text": "Day of week is coded with one fewer dummy than there are categories, because the omitted category is captured by the intercept. Adding the seventh day is the dummy variable trap: there is one parameter too many to estimate and the regression fails. The same rule scales to months and quarters.",
+"arText": "يوم الأسبوع بيتكوّد بـ dummy أقل بواحد من عدد الفئات، لأن الفئة المسقطة بيمسكها الـ intercept. إضافة اليوم السابع هي فخ الـ dummy variable: فيه بارامتر زيادة عن اللازم تقديره والانحدار بيفشل. نفس القاعدة بتتوسع للشهور والأرباع."
 },
 {
 "section": "A spike is not a step",
-"text": "An intervention that lasts one period is a spike; an intervention that changes the level permanently is a step, coded zero before the change and one from that point on. The distinction decides the plan: a spike is absorbed in one interval, a step changes the requirement for every interval after it, and treating a step as a spike under-staffs the rest of the year."
+"text": "An intervention that lasts one period is a spike; an intervention that changes the level permanently is a step, coded zero before the change and one from that point on. The distinction decides the plan: a spike is absorbed in one interval, a step changes the requirement for every interval after it, and treating a step as a spike under-staffs the rest of the year.",
+"arText": "التدخل اللي بياخد فترة واحدة سبايك؛ والتدخل اللي بيغيّر المستوى بشكل دائم خطوة (step)، متكوّدة صفر قبل التغيير وواحد من النقطة دي. التمييز بيقرر الخطة: السبايك بيتستوعب في إنترفال واحد، والخطوة بتغيّر الاحتياج في كل إنترفال بعدها، والتعامل مع خطوة كسبايك بيقلل تزويد باقي السنة."
 },
 {
 "section": "Moving holidays break fixed rules",
-"text": "Easter is the standard case: it does not fall on the same date each year and its effect can last several days, so it is coded where it actually falls, split proportionally when it straddles two months. A planning calendar that hard-codes last year's dates will misplace the peak in the years the holiday moves."
+"text": "Easter is the standard case: it does not fall on the same date each year and its effect can last several days, so it is coded where it actually falls, split proportionally when it straddles two months. A planning calendar that hard-codes last year's dates will misplace the peak in the years the holiday moves.",
+"arText": "عيد القيامة الحالة المعيارية: مش بيقع في نفس التاريخ كل سنة وأثره ممكن يستمر كام يوم، فبيتكوّد فين ما يقع فعلاً، ومقسوم بالتناسب لو عدّى على شهرين. تقويم تخطيط بيثبّت تواريخ السنة اللي فاتت هيحط الذروة في المكان الغلط في السنين اللي العيد بيتحرك فيها."
 },
 {
 "section": "Long seasons and the staffing consequence",
-"text": "Where the seasonal pattern is long, Fourier terms approximate it with a few sine and cosine pairs instead of a dummy for every period, and eleven monthly terms reproduce eleven dummies exactly. For the planner the point is not the method but the split: a holiday week moves volume and available hours at the same time, because the same week removes people from the roster, so the requirement has to be recomputed rather than scaled."
+"text": "Where the seasonal pattern is long, Fourier terms approximate it with a few sine and cosine pairs instead of a dummy for every period, and eleven monthly terms reproduce eleven dummies exactly. For the planner the point is not the method but the split: a holiday week moves volume and available hours at the same time, because the same week removes people from the roster, so the requirement has to be recomputed rather than scaled.",
+"arText": "لما النمط الموسمي يبقى طويل، حدود فورييه بتقاربه بكام زوج من الجيب والجيب التمام بدل dummy لكل فترة، وحداشر حد شهري بيعيدوا حداشر dummy بالظبط. بمعنى المخطط النقطة مش الطريقة لكن التقسيم: أسبوع العيد بيحرك الفوليوم والساعات المتاحة في نفس الوقت، لأن نفس الأسبوع بيشيل ناس من الروستر، فالاحتياج لازم يتحسب تاني مش يتضاعف."
 }
 ]
 },

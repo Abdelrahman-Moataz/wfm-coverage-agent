@@ -328,7 +328,12 @@ export function search(index, query, { k = 5, minMatch = 0.34, semantic = true }
   // common word, and an off-topic question would look answered.
   const covered = new Set();
   const best = hits[0] && hits[0].chunk;
+  // The heading is part of the passage: it is printed as the citation. A question
+  // whose terms are in the section heading is covered by that passage even when
+  // the body phrases it differently, which is what "Volume forecasting" does for
+  // "إزاي أعمل forecast للـ volume".
   if (best) for (const t of best.tokens) if (weigh.includes(t)) covered.add(t);
+  if (best) for (const t of best.headSet) if (weigh.includes(t)) covered.add(t);
   const match = [...covered].reduce((s, t) => s + idf(index, t), 0) / total;
 
   // He writes Arabic sentences with the technical term in English: "shrinkageبتاعنا
