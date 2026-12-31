@@ -96,10 +96,23 @@ function similar(a, b) {
   return shared / Math.min(ta.size, tb.size) > 0.55;
 }
 
-function pushLine(lines, line) {
+function pushLine(lines, line, against = []) {
   if (!line) return;
   if (lines.some((l) => similar(l, line))) return;
+  // A line that restates the opening is the same point twice, even though it is
+  // not in the detail yet: check it against what the answer already said.
+  if (against.some((l) => similar(l, line))) return;
   lines.push(line);
+}
+
+// The example owns the numbers. A detail line that repeats two of the example's
+// figures, or works its own sum ("11 / (0.70 x 0.95) = 16.5"), is the same point
+// made a second time - and with different numbers it reads like a second answer.
+const numbersIn = (s) => new Set((String(s || "").match(/\d+(?:\.\d+)?/g) || []));
+function repeatsExample(line, example) {
+  if (/\d[^=]{0,24}=\s*\d/.test(line)) return true;
+  const ex = numbersIn(example);
+  return [...numbersIn(line)].filter((n) => ex.has(n)).length >= 2;
 }
 
 // The document title for a glossary entry, from the index it points into.
@@ -179,17 +192,18 @@ export function composeAnswer(index, glossary, question, hits) {
     lead = line(t);
     const detail = [];
     const pr = practice(t);
-    pushLine(detail, pr);
+    pushLine(detail, pr, [lead]);
     const extra = pickSentences(passages, question, { limit: 3, skip: [lead, pr] });
-    for (const e of extra) pushLine(detail, e.s);
-    if (detail.length) sections.push({ heading: L.detail, lines: detail });
+    for (const e of extra) pushLine(detail, e.s, [lead]);
     example = exampleOf(t);
-    sources.push(sourceOf(titleFor(index, t.doc), t.section));
-    for (const e of extra) sources.push(sourceOf(e.chunk.docTitle, e.chunk.section));
     if (!example) {
       const withNumbers = pickSentences(passages, question, { limit: 1 }).find((e) => /\d/.test(e.s));
       if (withNumbers) example = withNumbers.s;
     }
+    const kept = example ? detail.filter((l) => !repeatsExample(l, example)) : detail;
+    if (kept.length) sections.push({ heading: L.detail, lines: kept });
+    sources.push(sourceOf(titleFor(index, t.doc), t.section));
+    for (const e of extra) sources.push(sourceOf(e.chunk.docTitle, e.chunk.section));
     if (matched.length > 1) {
       const others = matched.slice(1).map((m) => m.keys[0]);
       gaps.push(lang === "ar" ? `السؤال بيسأل كمان عن ${others.join(" و")}، وده مش في نفس الإجابة؛ اسأل عنه لوحده.` : `the question also mentions ${others.join(" and ")} - ask about that separately and I will answer it on its own.`);
