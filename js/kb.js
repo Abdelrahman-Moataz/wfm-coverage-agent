@@ -223,7 +223,7 @@ const HEAD_BOOST = 2.2;
 // defines the thing asked about ("Occupancy", "Service level", "What shrinkage is").
 const DEFINITION_BOOST = 2;
 const PHRASE_BOOST = 1.25;
-const AR_BOOST = 1.7;
+const AR_BOOST = 1.4;
 // What a shared concept is worth at most, in the same units as the lexical
 // score. Squashed, so the difference between "about it" and "mentions it" cannot
 // grow without limit; banded, so a passage about the right concept can outrank a
@@ -316,7 +316,12 @@ export function search(index, query, { k = 5, minMatch = 0.34, semantic = true }
   const specific = [...qSig.objects].reduce((m, id) => Math.max(m, strengthOf(id)), 0);
   const band = SEMANTIC_BAND * (specific >= 0.8 ? 1 : 0.35);
   const ranked = scored
-    .map((s) => ({ ...s, score: s.lexical + band * (s.concept / strongest) }))
+    // Squared, so being entirely about the question's concept leads being partly
+    // about it by more than proportion: a passage that defines the thing asked
+    // about ("What shrinkage is") beats a passage that mentions it inside another
+    // subject ("A break is shrinkage at a point in time"), which is the difference
+    // between answering the question and answering its neighbour.
+    .map((s) => ({ ...s, score: s.lexical + band * (s.concept / strongest) ** 2 }))
     .sort((a, b) => b.score - a.score || b.lexical - a.lexical || a.chunk.n - b.chunk.n);
   const hits = ranked.slice(0, Math.max(1, k));
 
