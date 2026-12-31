@@ -71,6 +71,18 @@ const allDropped = checkModelReply(state, nonsense);
 ok("an entirely unsupported reply is replaced, not shown", !allDropped.reply.includes("proprietary algorithm"), allDropped.reply.slice(0, 80));
 ok("and it says why", /Nothing in the shelf backs that answer/.test(allDropped.reply));
 
+console.log("a reply in the wrong language is labelled, not gutted");
+{
+  const state = createState({});
+  state.kbIndex = index;
+  state.kb = { query: "what is shrinkage", match: 1, hits, passages: [] };
+  const arabicReply = "الهدر هو الوقت المجدول اللي مش بيتصرف على المكالمات، وبيتحسب 11 / 0.70 = 16.9 منصب مدفوع.";
+  const out = checkModelReply(state, arabicReply);
+  ok("the answer is kept, not emptied", out.reply.includes("الهدر"), out.reply.slice(0, 60));
+  ok("the verdict says why it was not traced", /Answered in Arabic though the question was in English/.test(state.kbVerdictLine), state.kbVerdictLine);
+  ok("the arithmetic is still checked", out.reply.includes("15.7"), out.reply);
+}
+
 console.log("the mode brief the model is given");
 const teach = MODE_BRIEF({ mode: "teach" });
 const discuss = MODE_BRIEF({ mode: "discuss" });

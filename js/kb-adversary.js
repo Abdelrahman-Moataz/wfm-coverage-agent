@@ -100,6 +100,9 @@ export function findUncostedFigures(lines, { facts = [], question = "", hits = [
   }
   const out = [];
   for (const line of lines) {
+    // A question is not an assertion: the figures in "11 / 0.70 = ?" are the
+    // inputs he is being asked to work with, not a claim that has to be costed.
+    if (/\?\s*$/.test(line) || /=\s*\?/.test(line)) continue;
     const stray = numbersIn(line).filter((n) => !allowed.has(n));
     if (stray.length) out.push({ line, figures: [...new Set(stray)] });
   }

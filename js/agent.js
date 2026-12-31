@@ -45,7 +45,7 @@ import {
 import { askModel, PROVIDERS } from "./providers.js";
 import { search as kbSearch, passagesForPrompt, passagesForPage, loadKnowledgeBase, shelfSummary } from "./kb.js";
 import { composeAnswer, renderAnswer } from "./kb-answer.js";
-import { verifyAnswer, verifyText } from "./kb-verify.js";
+import { verifyAnswer, verifyText, checkArithmetic } from "./kb-verify.js";
 import { challengeText, assumptionsFrom } from "./kb-adversary.js";
 import {
   MODE,
@@ -1517,10 +1517,29 @@ export function checkModelReply(state, message) {
     state.kbVerdictLine = verdict.lang === "ar" ? "إجابة الموديل، مش متأكدة من المكتبة" : "The model's own answer - not checked against the shelf";
     return { reply: message, verdict };
   }
-  const out = verifyText(message, { hits, glossary: state.kbIndex ? state.kbIndex.glossary : null });
+  // The verdict speaks the language of the question, not of whatever language the
+  // model chose to answer in: he asked in English, the check reads in English.
+  const askedLang = /[\u0600-\u06FF]/.test(String((state.kb && state.kb.query) || "")) ? "ar" : "en";
+  const out = verifyText(message, { hits, glossary: state.kbIndex ? state.kbIndex.glossary : null, lang: askedLang });
   // Then the second pass, on the same text: it looks for the exception, the
   // uncosted figure, the unnamed assumption and the overreach, and fixes what it
   // finds before the reply is shown.
+  // A reply in a different language from the question cannot be traced against
+  // English passages: the words do not overlap, so every sentence would look
+  // unsupported and the answer would be gutted. Say that plainly instead, and
+  // still work whatever arithmetic it contains.
+  const replyLang = /[\u0600-\u06FF]/.test(String(message || "")) ? "ar" : "en";
+  if (replyLang !== askedLang) {
+    const arithmetic = checkArithmetic(String(message || ""));
+    const verdict = { ok: true, passages: 0, figures: arithmetic.equations.length, corrections: arithmetic.corrections, unconfirmed: [], lang: askedLang };
+    state.kbVerdict = verdict;
+    state.kbVerdictLine =
+      askedLang === "en"
+        ? `Answered in Arabic though the question was in English - not traced to the shelf's English passages${arithmetic.corrections.length ? ", one figure corrected" : ""}`
+        : `الإجابة بالإنجليزي والسؤال بالعربي - مش اتتبعت للمقاطع${arithmetic.corrections.length ? "، ورقم واحد اتصلح" : ""}`;
+    return { reply: arithmetic.text, verdict };
+  }
+
   const factsObj = factsFor(state);
   const factsList = factsObj ? Object.values(factsObj).filter((v) => Number.isFinite(v)) : [];
   const second = challengeText(out.text || message, {
@@ -1532,8 +1551,13 @@ export function checkModelReply(state, message) {
   state.kbVerdict = out.verdict;
   state.kbVerdictLine = [out.line, second.line].filter(Boolean).join(" · ");
   if (second.changes.length) state.kbSecondPass = second.changes;
-  // Nothing traced: do not hand back the original text as if it had passed.
-  if (!out.text) {
+  // Nothing traced, or only a source line left standing: do not hand back a
+  // citation with no answer above it, which reads as if something were said.
+  const substantive = String(out.text || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !/^Source:/i.test(l) && !/^\*\*[^*]+\*\*:?$/.test(l));
+  if (!out.text || !substantive.length) {
     return {
       reply:
         "Nothing in the shelf backs that answer, so I have not given it. Ask it another way, or open the Knowledge tab to see what the shelf does cover.",

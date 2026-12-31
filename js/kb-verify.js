@@ -389,8 +389,9 @@ export function verifyText(text, { hits = [], glossary = null, lang = null } = {
   }
   const parts = [passages.size ? W.checked(passages.size, figures) : W.noPassages];
   if (corrections.length) parts.push(W.corrected(corrections.length));
-  if (dropped.length === 1) parts.push(`${W.droppedOne}: "${dropped[0]}"`);
-  else if (dropped.length > 1) parts.push(`${W.droppedMany(dropped.length)}: ${dropped.map((d) => `"${d}"`).join("; ")}`);
+  const short = (t) => (String(t).length > 80 ? `${String(t).slice(0, 80).trim()}...` : String(t));
+  if (dropped.length === 1) parts.push(`${W.droppedOne}: "${short(dropped[0])}"`);
+  else if (dropped.length > 1) parts.push(`${W.droppedMany(dropped.length)} (first: "${short(dropped[0])}")`);
 
   return {
     text: kept.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
