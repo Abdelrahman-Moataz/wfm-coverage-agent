@@ -245,8 +245,6 @@ console.log("the questions a planner actually asks");
   }
 }
 
-console.log(`\n${pass} passed, ${fail} failed`);
-if (fail) process.exit(1);
 
 console.log("an Arabic question reaches the Arabic passage");
 {
@@ -301,3 +299,9 @@ console.log("mixed scripts: he types Arabic around an English term");
   ok("the passage carrying the named term leads", adherence.hits[0] && /Adherence/.test(adherence.hits[0].chunk.docTitle), adherence.hits[0] && adherence.hits[0].chunk.docTitle);
   ok("and it is treated as covered", adherence.match >= 0.34, String(adherence.match));
 }
+
+// The summary and the exit belong at the end: while this block sat in the middle
+// of the file, fifty lines of tests ran after it, printed FAIL, and the process
+// still exited 0 - so `node --test` called the file green.
+console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exit(1);
