@@ -34,7 +34,7 @@ const DOMAINS = [
     id: "forecasting",
     title: "Forecasting and accuracy",
     keywords: ["forecast", "forecasting", "accuracy", "bias", "season", "seasonality", "trend", "smoothing", "holt", "winters", "regression", "interval", "wape", "mape", "mae", "rmse", "reconcil", "intraday arrivals", "special day"],
-    docs: ["forecasting", "accuracy", "fc-decomposition", "fc-smoothing", "fc-regression", "fc-intervals", "fc-hierarchy", "fc-intraday", "fc-review"],
+    docs: ["forecasting", "accuracy", "fc-decomposition", "fc-smoothing", "fc-regression", "fc-intervals", "fc-hierarchy", "fc-intraday", "fc-review", "ops-seasonality"],
   },
   {
     id: "staffing",
@@ -57,14 +57,14 @@ const DOMAINS = [
   {
     id: "capacity",
     title: "Capacity, hiring and money",
-    keywords: ["capacity", "hiring", "recruit", "ramp", "training", "attrition", "turnover", "headcount", "fte", "budget", "cost per contact", "cost to serve"],
-    docs: ["capacity", "hiring", "ramp", "attrition", "headcount", "budget"],
+    keywords: ["capacity", "hiring", "recruit", "ramp", "training", "attrition", "turnover", "headcount", "fte", "budget", "cost per contact", "cost to serve", "site", "location", "network", "offshore"],
+    docs: ["capacity", "hiring", "ramp", "attrition", "headcount", "budget", "ops-sites"],
   },
   {
     id: "operations",
     title: "Running the day",
-    keywords: ["real time", "intraday", "escalation", "daily call", "variance", "root cause", "plan review", "reskill"],
-    docs: ["rt-day", "daily-call", "plan-review", "variance"],
+    keywords: ["real time", "intraday", "escalation", "daily call", "variance", "root cause", "plan review", "reskill", "report", "reporting", "review", "governance", "escalation level"],
+    docs: ["rt-day", "daily-call", "plan-review", "variance", "ops-escalation", "ops-governance", "ops-reporting"],
   },
   {
     id: "multichannel",

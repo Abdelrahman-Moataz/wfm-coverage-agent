@@ -1,7 +1,7 @@
 {
  "built": "2026-12-31",
- "documents": 67,
- "passages": 428,
+ "documents": 72,
+ "passages": 457,
  "glossary": {
   "terms": [
    {
@@ -519,10 +519,10 @@
    "id": "forecasting",
    "title": "Forecasting and accuracy",
    "file": "parts/forecasting.json",
-   "documents": 9,
-   "passages": 60,
-   "bytes": 36961,
-   "gz": 12891,
+   "documents": 10,
+   "passages": 66,
+   "bytes": 39779,
+   "gz": 13757,
    "keywords": [
     "forecast",
     "forecasting",
@@ -617,10 +617,10 @@
    "id": "capacity",
    "title": "Capacity, hiring and money",
    "file": "parts/capacity.json",
-   "documents": 6,
-   "passages": 34,
-   "bytes": 20920,
-   "gz": 7597,
+   "documents": 7,
+   "passages": 40,
+   "bytes": 24641,
+   "gz": 9035,
    "keywords": [
     "capacity",
     "hiring",
@@ -633,17 +633,21 @@
     "fte",
     "budget",
     "cost per contact",
-    "cost to serve"
+    "cost to serve",
+    "site",
+    "location",
+    "network",
+    "offshore"
    ]
   },
   {
    "id": "operations",
    "title": "Running the day",
    "file": "parts/operations.json",
-   "documents": 4,
-   "passages": 21,
-   "bytes": 12302,
-   "gz": 5014,
+   "documents": 7,
+   "passages": 38,
+   "bytes": 20831,
+   "gz": 7903,
    "keywords": [
     "real time",
     "intraday",
@@ -652,7 +656,12 @@
     "variance",
     "root cause",
     "plan review",
-    "reskill"
+    "reskill",
+    "report",
+    "reporting",
+    "review",
+    "governance",
+    "escalation level"
    ]
   },
   {

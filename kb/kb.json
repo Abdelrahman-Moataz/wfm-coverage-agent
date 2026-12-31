@@ -2545,6 +2545,167 @@
      "text": "The rhythm is the cadence the operation runs on: a short daily review of yesterday and today, a weekly review of the plan against the week, a monthly review of service, cost and people. Each has a different question and a different audience, and a centre with only a monthly review is managing by history."
     }
    ]
+  },
+  {
+   "id": "ops-sites",
+   "title": "Sites, network and where the work sits",
+   "publisher": "Fitzsimmons and Fitzsimmons, Service Management: Operations, Strategy, Information Technology, 7th edition (McGraw-Hill), chapter 10, Service Facility Location",
+   "url": "https://eli.johogo.com/Class/CCU/ServIM/SIMT_books/Service%20Management_%20Operations_7.pdf",
+   "note": "Six passages on location and network decisions, paraphrased from chapter 10 and read back against workforce planning.",
+   "chunks": [
+    {
+     "section": "A site decision outlives the plan",
+     "text": "Choosing where to put a new site, or whether to expand the one you run, is a long-term commitment with capital attached, so it is chosen for flexibility as much as for today's demand: the ability to respond to future economic, demographic and competitive change. A network spread across regions spreads the risk that one region's downturn lands on the whole operation. For a planning team that means the site list is a constraint the roster inherits for years, not a variable the plan can move."
+    },
+    {
+     "section": "Labour is the location driver when customers do not travel",
+     "text": "Where the customer does not come to the site, the physical attributes that matter to a shopfront stop mattering, and labour becomes the deciding factor: skilled people, available at the wage the model needs, in the shifts the operation runs. Fitzsimmons records call centres placed for access to educated, English-speaking staff at low cost, and a network of centres sited around the world so that each runs a normal daylight shift. That is a capacity decision dressed as a property decision, because the site sets the hours you can staff cheaply."
+    },
+    {
+     "section": "Front office and back office need not sit together",
+     "text": "Separating the front office from the back office is a design choice with its own questions: whether co-location is necessary at all, whether the work can be done from home, whether offshoring is an option, and how communication is carried if the two are apart. Once the back office is detached, its site can be chosen on labour and cost alone, and its queue can be managed against its own service standard rather than the phone queue's."
+    },
+    {
+     "section": "Cannibalisation and clustering",
+     "text": "Sites placed close together can take demand from each other, so a growth plan needs a pattern for expansion rather than opportunistic additions. In some services the opposite holds: clustering near competitors raises demand for all of them, and the same firm can group its own outlets tightly where the traffic justifies it. The planner's version of the question is whether a second site adds capacity or splits the same demand across two sets of fixed costs."
+    },
+    {
+     "section": "Screening a candidate site against the sites you already run",
+     "text": "When an operator already runs many sites, its own history is the best model for a new one: collect the factors at existing sites, fit the relationship, and use it to forecast how a candidate will perform before committing. La Quinta did this across 35 candidate factors to screen real estate for new inns. For service operations the same logic applies to a new centre or a new region, where the factors that matter are labour supply, wage level, language coverage and attrition, not traffic counts."
+    },
+    {
+     "section": "Covering an area rather than picking a point",
+     "text": "Where service is delivered at the customer's location, the question is not the best single site but the smallest set of sites that covers every demand point within an agreed response distance. The set covering formulation answers it, and it usually has more than one acceptable answer, which leaves room to choose between equally covering networks on cost or on labour availability."
+    }
+   ]
+  },
+  {
+   "id": "ops-governance",
+   "title": "Governance of the plan: ownership, targets, review",
+   "publisher": "COPC CX Standard for Customer Operations, Release 7.0, section 1.0 Leadership and Planning and 2.6 forecast accuracy",
+   "url": "https://cx.copc.com/hubfs/PDF/COPC_2021_CX_Standard_for_Customer_Operations_Release_7.0.pdf",
+   "note": "Five passages paraphrased from the leadership and planning category, read against a workforce plan.",
+   "chunks": [
+    {
+     "section": "The plan is a business plan, not a spreadsheet",
+     "text": "COPC's leadership category requires that plans be documented and carry quantified financial and non-financial objectives, the actions to reach them, milestones, and who is responsible for implementation. A workforce plan that lives as a spreadsheet with no named owner and no milestones is not a plan under that test. It is a forecast wearing the word plan."
+    },
+    {
+     "section": "Direction first, then numbers",
+     "text": "The standard asks for a documented statement of overall direction, and for plans that consistently support each other and are understood by the people who execute them. A workforce plan has to trace back to that direction: a plan built to a service level nobody chose, or to a cost line from an older budget, fails the alignment test before any arithmetic in it is checked."
+    },
+    {
+     "section": "Targets are set, reviewed, and raised",
+     "text": "Targets must be clearly identified for every required metric, set at high performance levels unless that conflicts with the statement of direction, reviewed annually, and improved where performance is routinely better than target. A service level target that has been beaten for four quarters and never revisited is a governance failure, not a comfort."
+    },
+    {
+     "section": "The review has a documented shape",
+     "text": "The standard requires a documented approach to reviewing performance against plans and against targets, with formal quarterly analysis, actions where results fall below target, and evidence that the actions produced sustained improvement. The quarterly analysis is where the plan and the delivery meet. A review that produces no action is not a review."
+    },
+    {
+     "section": "Accuracy is a governed number too",
+     "text": "Forecast accuracy is a required metric, measured and analysed monthly, and the standard treats the gap between forecast and actual as something to be managed rather than explained away. Governance means the accuracy of each stage of the plan has an owner, a measure and a monthly conversation, because a miss that nobody owns becomes a permanent feature of the plan."
+    }
+   ]
+  },
+  {
+   "id": "ops-reporting",
+   "title": "Reporting depth: what a review actually needs",
+   "publisher": "COPC CX Standard Release 7.0, Exhibit 2 and metric definitions; COPC Global Benchmarking Series 2023, Contact Center Workforce Management",
+   "url": "https://cx.copc.com/hubfs/COPC.com%20PDF%20and%20Docs/GBS%202023/5.%20Global%20Benchmarking%20Series%202023_Contact%20Center%20WFM.pdf",
+   "note": "Six passages on accuracy measures, adherence intervals, occupancy and the shape of a review, from the standard's metric definitions and the 2023 survey.",
+   "chunks": [
+    {
+     "section": "Accuracy, defined so the weekly report can be argued about",
+     "text": "A weekly service report needs an agreed definition before it needs a chart: COPC defines forecast accuracy as the quantified difference between the forecast and the actual, expressed as a percentage of the forecast, and requires it to be measured and analysed monthly. The definition matters because without an agreed denominator two teams can report different accuracy figures from the same week and both be honest."
+    },
+    {
+     "section": "Two accuracy numbers, not one",
+     "text": "The standard separates forecast accuracy for the peak from forecast accuracy for the run rate: the share of days the actual peak fell inside a tolerance of the forecast peak, and the share of days the arrival rate did. A centre can be right about the shape of the day and wrong about how busy it is, or the reverse, and those two failures need different fixes."
+    },
+    {
+     "section": "The metrics everyone measures are the outcomes",
+     "text": "In COPC's 2023 global workforce management survey, 98% of respondents measured service level and a similar share measured average handle time, while fewer than 80% measured staffing forecast accuracy or scheduling forecast accuracy. The numbers that describe the result are near-universal; the numbers that explain it are the ones often missing from the report."
+    },
+    {
+     "section": "Interval choice is a reporting decision",
+     "text": "Adherence is measured over intervals, and the interval should match the work: smaller intervals for real-time channels such as calls and chat, larger intervals for deferred work such as email and cases. The same week reported at fifteen minutes and at a day gives two different adherence figures, so the interval belongs in the report's definitions, not in a footnote."
+    },
+    {
+     "section": "Occupancy tells you whether the plan was feasible",
+     "text": "COPC defines frontline occupancy as productive time plus available time over paid hours on site, with a benchmark around 86%, and requires it monthly. Read with service level it separates a plan that was wrong from a plan that was right and under-resourced: high occupancy with a missed service level points at headcount, low occupancy with a missed service level points at the shape of the day."
+    },
+    {
+     "section": "A report that can place the miss",
+     "text": "A review that reports only service level can say that the week failed but not where. Reporting one accuracy number per stage of the plan, forecast and requirement and schedule and real time, lets the miss be placed on the stage that produced it. That is the difference between a report that starts an argument and one that starts a fix."
+    }
+   ]
+  },
+  {
+   "id": "ops-seasonality",
+   "title": "Holidays, calendars and seasonal peaks",
+   "publisher": "Hyndman and Athanasopoulos, Forecasting: Principles and Practice (3rd edition), OTexts, CC BY-NC-ND 4.0, chapter 7",
+   "url": "https://otexts.com/fpp3/useful-predictors.html",
+   "note": "Six passages on holiday and event coding, from the regression chapter, each read back to what it does to a staffing requirement.",
+   "chunks": [
+    {
+     "section": "A holiday is a variable, not an assumption",
+     "text": "A public holiday can be carried into a forecast as a yes or no predictor, coded one on the holiday and zero otherwise, so the model estimates the effect from the data instead of the planner assuming it. The estimate is what makes the plan defensible: a holiday that moved volume by a measured amount is a number, not an opinion."
+    },
+    {
+     "section": "One-off events get their own column",
+     "text": "A special event, such as a tournament or a one-time campaign, is handled with a dummy that is one for that period and zero everywhere else, which removes its effect from the series rather than deleting the day from the history. Deleting the day loses the level around it; coding it keeps the rest of the week usable."
+    },
+    {
+     "section": "Day of week needs the right number of columns",
+     "text": "Day of week is coded with one fewer dummy than there are categories, because the omitted category is captured by the intercept. Adding the seventh day is the dummy variable trap: there is one parameter too many to estimate and the regression fails. The same rule scales to months and quarters."
+    },
+    {
+     "section": "A spike is not a step",
+     "text": "An intervention that lasts one period is a spike; an intervention that changes the level permanently is a step, coded zero before the change and one from that point on. The distinction decides the plan: a spike is absorbed in one interval, a step changes the requirement for every interval after it, and treating a step as a spike under-staffs the rest of the year."
+    },
+    {
+     "section": "Moving holidays break fixed rules",
+     "text": "Easter is the standard case: it does not fall on the same date each year and its effect can last several days, so it is coded where it actually falls, split proportionally when it straddles two months. A planning calendar that hard-codes last year's dates will misplace the peak in the years the holiday moves."
+    },
+    {
+     "section": "Long seasons and the staffing consequence",
+     "text": "Where the seasonal pattern is long, Fourier terms approximate it with a few sine and cosine pairs instead of a dummy for every period, and eleven monthly terms reproduce eleven dummies exactly. For the planner the point is not the method but the split: a holiday week moves volume and available hours at the same time, because the same week removes people from the roster, so the requirement has to be recomputed rather than scaled."
+    }
+   ]
+  },
+  {
+   "id": "ops-escalation",
+   "title": "Escalation: levels, triggers and handing it up",
+   "publisher": "NHS England, Integrated operational pressures escalation levels (OPEL) framework 2026 to 2028",
+   "url": "https://www.england.nhs.uk/long-read/integrated-opel-framework/",
+   "note": "Six passages on escalation design, paraphrased from the OPEL framework, which is an NHS operational pressures framework; the design rules transfer, the clinical detail does not.",
+   "chunks": [
+    {
+     "section": "Pre-agreed levels with pre-agreed actions",
+     "text": "The OPEL framework scores operational pressure against a set of parameters, converts the score into an escalation level from one to four, and attaches a defined set of actions to each level. The value is that the actions are decided before the pressure arrives, so nobody is negotiating what to do while the queue is failing."
+    },
+    {
+     "section": "Assess on a cadence, faster as it worsens",
+     "text": "Every provider must complete an assessment at least once every 24 hours, done by a fixed time each morning, and more often in response to changes, with the frequency directed by the current level. The rule is the useful part: escalation depends on a measurement that happens whether or not anyone feels like checking."
+    },
+    {
+     "section": "You may act above your level",
+     "text": "Enacting an action is discretionary to local operational management on its own assessment of risk, and an organisation may implement actions for a higher level than the one it is at if it can justify that the risk warrants it, with the governance for those decisions defined in local policy in advance. Discretion is allowed; undocumented discretion is what the policy exists to prevent."
+    },
+    {
+     "section": "De-escalation is a decision with an owner",
+     "text": "Standing down is treated as deliberately as escalating: actions are de-escalated by local operational management on the same assessment of risk, and the framework expects the decision to be recorded rather than allowed to lapse. A level that quietly stays up after the pressure passes teaches everyone to ignore the level."
+    },
+    {
+     "section": "Report by exception, whatever the level",
+     "text": "If the organisation decides an action will not be implemented, or circumstances prevent it, that is reported to the layer above by exception regardless of the escalation level. The rule protects the escalation from becoming a claim of compliance: what matters is which actions actually happened."
+    },
+    {
+     "section": "Escalating gives the layer above a job",
+     "text": "When a provider escalates, the tier above is required to respond in defined ways, including reviewing and enacting its own actions at the matching level. Escalation is therefore a request with an owner on the receiving side, not a notification; if the receiving layer has no defined duty, the escalation is only an alarm."
+    }
+   ]
   }
  ],
  "glossary": {
