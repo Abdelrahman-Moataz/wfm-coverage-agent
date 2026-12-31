@@ -1795,7 +1795,18 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
     if (signal?.aborted) throw new Error("stopped");
     let raw;
     try {
-      raw = await askModel({ provider, key, model, system: `${SYSTEM(state)}\n\n${MODE_BRIEF(state)}\n\nCurrent state:\n${stateBrief(state)}`, messages });
+      // Said per turn, next to the question, because a rule buried in a long system
+      // prompt is a rule the model can ignore: the sources are English, so an
+      // answer in the wrong language cannot be traced, which makes this part of
+      // being checkable rather than a matter of style.
+      const replyLang = hasArabic(userMessage) ? "Arabic" : "English";
+      raw = await askModel({
+        provider,
+        key,
+        model,
+        system: `${SYSTEM(state)}\n\n${MODE_BRIEF(state)}\n\nReply language: ${replyLang}. Write your entire reply in ${replyLang}, even when the passages are in English.\n\nCurrent state:\n${stateBrief(state)}`,
+        messages,
+      });
     } catch (err) {
       // A busy provider is not a broken key, and telling him to check the key sends
       // him looking at something that works. Say which one it is.
@@ -1810,7 +1821,18 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
       // a prose reply is taken as a candidate, run through the same check, and kept
       // if it survives - which also means the page no longer depends on one model
       // behaving in one particular way.
-      const prose = String(raw || "").trim();
+      // The page asks for JSON, so a model that is not calling a tool often wraps
+      // its answer in one: {"answer": "..."} is a paragraph, not a tool call.
+      let prose = String(raw || "").trim();
+      const wrapped = parsed && !parsed.tool ? parsed : null;
+      if (wrapped) {
+        for (const key of ["answer", "message", "reply", "text", "response", "content"]) {
+          if (typeof wrapped[key] === "string" && wrapped[key].trim().length > 20) {
+            prose = wrapped[key].trim();
+            break;
+          }
+        }
+      }
       if (looksLikeFinalAnswer(prose)) {
         const checked = checkModelReply(state, prose);
         if (!checked.blocked && String(checked.reply || "").trim().length >= 20) {

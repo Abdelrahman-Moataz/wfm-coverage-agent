@@ -375,7 +375,12 @@ export function verifyText(text, { hits = [], glossary = null, lang = null } = {
     corrections.push(...arithmetic.corrections);
     const plain = arithmetic.text.replace(/\*\*/g, "");
     const { score, tokens } = traceLine(plain, support);
-    if (tokens >= 3 && score < TRACE_FLOOR) {
+    // A claim about what the sources do NOT say cannot be traced to a passage -
+    // there is no passage to point at. When the subject of the sentence is on the
+    // shelf and the sentence is a negative, the absence is the evidence, so it is
+    // kept rather than deleted: "the standard sets no maximum" is an answer.
+    const negative = /\b(does not|doesn't|do not|is not|isn't|no maximum|no legal|not covered|not specified|not define|sets no)\b/i.test(plain);
+    if (tokens >= 3 && score < TRACE_FLOOR && !(negative && score > 0.15)) {
       dropped.push(plain.slice(0, 160));
       continue;
     }
