@@ -22,6 +22,11 @@ function ok(name, cond, extra = "") {
     console.log(`  ok  ${name}`);
   } else {
     fail++;
+    // A failing assertion sets the exit code at the moment it fails, not at the
+    // end of the file: an assertion that runs after the file's own `process.exit`
+    // check - in an async block, or in a section added below it - used to print
+    // FAIL and still exit 0, which is how a broken harness reports a green run.
+    process.exitCode = 1;
     console.log(`FAIL  ${name} ${extra}`);
   }
 }
@@ -83,6 +88,9 @@ const TARGETS = [
   ["how many days off do people need", ["working-time-law", "headcount"]],
   ["what is the effect of a bad forecast on cost", ["sl-cost", "budget"]],
   ["how do I report performance to the client", ["ops-reporting", "metrics-delivery", "daily-call"]],
+  // Fixed on 31 Dec: a question about how many people are needed leads with the
+  // requirement passage rather than with a passage about the interval.
+  ["عايز أعرف أحسب محتاج كام موظف في الساعة", ["copc-wfm", "capacity", "erlang", "headcount"]],
 ];
 for (const [q, docs] of TARGETS) {
   const r = search(index, q, { k: 3 });
@@ -96,7 +104,6 @@ for (const [q, docs] of TARGETS) {
 // neighbouring document. Each needs its own lexicon work, not a bigger weight.
 const KNOWN_GAPS = [
   ["how many people should I hire next quarter", "the hiring plan and the ramp document compete"],
-  ["عايز أعرف أحسب محتاج كام موظف في الساعة", "the interval passages outscore the requirement ones"],
   ["what's a fair way to split weekends and nights", "a strong lexical match on 'split' beats the fairness concept"],
   ["إزاي أعرف إن الفوركاست بتاعي غلط", "Arabic coverage is still partial: a translated passage about governance now outranks the untranslated accuracy ones"],
   ["why does my service level swing every day", "same cause in English: the translated budget and occupancy passages now carry more concept weight than the untranslated variance ones, and the right passage is fourth"],

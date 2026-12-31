@@ -33,7 +33,7 @@ passage covers, weighted by how rare each word is. Below 0.34 the page refuses.
 | 12 | how do I handle Ramadan hours | erlang/Sizing an interval from volume and handle time | 0.32 | ops-seasonality/Moving holidays break fixed rules | 0.85 | **no -> yes** |
 | 13 | what happens if AHT goes up 10 percent | queueing/Why the last few percent of load cost so much | 0.00 | copc-wfm/Average handle time (AHT) and talk time | 0.85 | **no -> yes** |
 | 14 | people are burning out on nights | working-time-law/Night work under the directive | 0.27 | wellbeing/Breaks, meals and the length of a night | 0.85 | yes -> yes |
-| 15 | عايز أعرف أحسب محتاج كام موظف في الساعة | capacity/From workload hours to FTE | 0.27 | shrinkage/The interval where shrinkage lands | 0.85 | yes -> no |
+| 15 | عايز أعرف أحسب محتاج كام موظف في الساعة | capacity/From workload hours to FTE | 0.27 | copc-wfm/Demand requirement: unloaded and loaded | 0.85 | yes -> yes |
 | 16 | إزاي أعرف إن الفوركاست بتاعي غلط | rt-day/Do not fix tomorrow with today's panic | 0.30 | accuracy/The tracking signal | 0.85 | **no -> yes** |
 | 17 | what is the effect of a bad forecast on cost | rt-day/Log it before you forget it | 0.66 | sl-cost/Overstaffing and understaffing are not symmetric | 0.85 | **no -> yes** |
 | 18 | how many days off do people need | rt-day/Tell the people who will ask | 0.45 | working-time-law/Egyptian labour law | 0.85 | **no -> yes** |
@@ -59,7 +59,7 @@ passage covers, weighted by how rare each word is. Below 0.34 the page refuses.
 | 38 | how do I clear a backlog of emails | email-backlog/Little's law on the backlog | 1.00 | email-backlog/Little's law on the backlog | 1.00 | yes -> yes |
 | 39 | what is the busiest hour and how do I staff it | capacity/Average FTE and peak FTE | 0.84 | capacity/Average FTE and peak FTE | 0.84 | no -> no |
 
-Targets: right document first 39% -> 87%, right document in the top three 61% -> 96%, exact section first 9% -> 52%, answered instead of refused 48% -> 100%.
+Targets: right document first 39% -> 91%, right document in the top three 61% -> 96%, exact section first 9% -> 57%, answered instead of refused 48% -> 100%.
 Controls: right document first 88% -> 88%, top three 100% -> 100%, exact section first 75% -> 75%.
 Off-topic questions refused: 89% -> 100%.
 
@@ -73,3 +73,24 @@ Off-topic set (must stay refused):
 - how do I learn to play the guitar: 0.24 -> 0.24 refused
 - how much does a laptop cost: 0.20 -> 0.20 refused
 - who won the match yesterday: 0.00 -> 0.22 refused
+
+## What it does not do
+
+One target question still lands in a neighbouring document rather than the right one. It is a lexicon problem,
+not a weighting problem, and it is listed in `tests/kb-semantic.test.mjs` as a known gap:
+
+- **what's a fair way to split weekends and nights** lands on the roster-optimisation document, because "split"
+  is a strong lexical match there ("split shifts") and the fairness document says "fair" once.
+
+Two questions that used to be on this list are fixed, and both fixes are in the retrieval rather than in the
+questions. **عايز أعرف أحسب محتاج كام موظف في الساعة** now leads with `copc-wfm/Demand requirement: unloaded and
+loaded`: the question names a specific concept (the requirement) and a general one (the interval), the general
+one was counting the same as the specific one, and a passage that was all interval outscored the passage that
+states the requirement. A general concept is now discounted when the question carries a specific one, and a
+passage that is substantially more about the specific concept leads. **how many people should I hire next
+quarter** now leads with `capacity/Average FTE hides the peak`, which the target counts as the right document.
+
+One pre-existing false positive is untouched: a two-word question whose only content word happens to appear in a
+passage ("what is the weather" against a passage about absence in bad weather) is still answered. It behaved the
+same way before this change, and fixing it means changing the refusal rule for one-word questions, which is a
+separate decision.

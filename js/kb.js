@@ -229,6 +229,12 @@ const AR_BOOST = 1.4;
 // grow without limit; banded, so a passage about the right concept can outrank a
 // passage that merely shares a word.
 const SEMANTIC_BAND = 10;
+// When a question names both a specific concept and a general one, the general one
+// frames the question rather than being its subject.
+const GENERIC_WHEN_SPECIFIC = 0.35;
+// What it takes for a passage to count as touching a concept the question names, when
+// the question is deciding which of its concepts leads.
+const TOUCHES = 0.5;
 // A passage that does the right thing to the right concept (lower it, measure
 // it) edges ahead of the passages that only name it.
 const INTENT_BONUS = 0.45;
@@ -281,11 +287,19 @@ export function search(index, query, { k = 5, minMatch = 0.34, semantic = true }
     // of the passages that only name it.
     let concept = 0;
     if (qSig.objects.size && c.objects && c.objects.size) {
+      // A question can name a specific concept and a general one - "how many staff
+      // do I need per hour" names the requirement and the interval. The specific one
+      // is what the question is about; the general one is the frame it is asked in.
+      // Counting them equally lets a passage that is all interval and only mentions
+      // the requirement outscore the passage that states the requirement, so a
+      // generic concept is discounted when the question carries a specific one.
+      const asksSpecific = [...qSig.objects].some((id) => strengthOf(id) >= 0.8);
       let weight = 0;
       for (const id of qSig.objects) {
         const about = c.objects.get(id);
         if (!about) continue;
-        weight += (0.5 + strengthOf(id)) * (conceptWeights.get(id) || 1) * about;
+        const generic = asksSpecific && strengthOf(id) < 0.8 ? GENERIC_WHEN_SPECIFIC : 1;
+        weight += (0.5 + strengthOf(id)) * (conceptWeights.get(id) || 1) * about * generic;
       }
       if (weight) {
         let intentHit = false;
@@ -406,6 +420,40 @@ export function search(index, query, { k = 5, minMatch = 0.34, semantic = true }
     if (pick > 0) {
       const [moved] = hits.splice(pick, 1);
       hits.unshift(moved);
+    }
+
+    // The concept the question is really about, when it names a specific one. A
+    // passage that is substantially more about it than the leader - twice as much
+    // or more - is the passage that answers the question; the leader mentions the
+    // concept inside a different subject. "How many staff do I need per hour" is
+    // about the requirement, and a passage about where shrinkage lands in the
+    // interval mentions the requirement without ever stating it.
+    const primary = [...qSig.objects]
+      .filter((id) => strengthOf(id) >= 0.8)
+      .sort((a, b) => (conceptWeights.get(b) || 1) - (conceptWeights.get(a) || 1))[0];
+    // Only when the question names more than one concept and the candidate covers
+    // all of them: a question that asks how many staff it needs per hour is
+    // answered by the passage that states the requirement for an interval, not by
+    // one that is about the requirement and silent on the interval, and not by one
+    // that mentions the requirement while answering something else.
+    const coversAll = (chunk) => [...qSig.objects].every((id) => (chunk.objects && (chunk.objects.get(id) || 0)) >= TOUCHES);
+    if (primary && qSig.objects.size > 1 && hits.length > 1) {
+      const aboutOf = (chunk) => (chunk.objects && chunk.objects.get(primary)) || 0;
+      const lead = aboutOf(hits[0].chunk);
+      let best = 0;
+      let bestAbout = lead;
+      for (let i = 1; i < hits.length; i++) {
+        const a = aboutOf(hits[i].chunk);
+        if (a >= ABOUT && a > bestAbout * 2 && coversAll(hits[i].chunk)) {
+          best = i;
+          bestAbout = a;
+        }
+      }
+      if (best > 0) {
+        const [moved] = hits.splice(best, 1);
+        hits.unshift(moved);
+        pickShare = shareOf(moved.chunk);
+      }
     }
     if (specificTotal && pickShare.specificShare >= 0.75) finalMatch = Math.max(finalMatch, SEMANTIC_COVERED);
     else if (specificTotal && pickShare.specificShare >= 0.5) finalMatch = Math.max(finalMatch, 0.6);
