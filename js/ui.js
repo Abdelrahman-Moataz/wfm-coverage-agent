@@ -1,4 +1,5 @@
 import { PROVIDERS } from "./providers.js";
+import { createThread, saveThread } from "./thread.js";
 import { createState, runAgent, runTool, addDay, ROLES, ensureKnowledge } from "./agent.js";
 import { sampleForecast, DEFAULT_PARAMS, fmtTime, normalizeForecast, intervalView, coverageGrid, combinedShrinkage, varianceGrid } from "./engine.js";
 import { parseWorkbook } from "./files.js";
@@ -73,6 +74,8 @@ const els = {
   exportXlsx: $("export-xlsx"),
   exportPdf: $("export-pdf"),
   statusText: $("status-text"),
+  clearThread: $("clear-thread"),
+  empty: $("empty"),
   statusDot: $("status-dot"),
 };
 
@@ -221,6 +224,20 @@ function addMessage(role, text, { markdown = role !== "user" } = {}) {
 // What the answer was read from: the document and section, linked, with the
 // passage itself behind a click. Deterministic - it lists the passages the agent
 // was given, not the citations the model claimed.
+// The check that ran on the answer, in one line under it: how many passages it
+// was traced to, how many figures were worked again, and anything that could not
+// be confirmed. Small and always visible - it is the promise the answer rests on.
+function addVerdict(line, ok) {
+  if (!line) return null;
+  const el = document.createElement("div");
+  el.className = `msg msg-verdict ${ok ? "ok" : "warn"}`;
+  el.dir = "auto";
+  el.innerHTML = `<span class="verdict-mark" aria-hidden="true">${ok ? "&#10003;" : "!"}</span><span class="verdict-text">${escapeHtml(line)}</span>`;
+  els.messages.appendChild(el);
+  els.messages.scrollTop = els.messages.scrollHeight;
+  return el;
+}
+
 function addSources(passages) {
   if (!passages || !passages.length) return null;
   const el = document.createElement("div");
@@ -377,6 +394,7 @@ async function send(text) {
     addMessage("agent", res.reply || "(no reply)");
     if (state.dataUsed) addDataSources(state.dataUsed);
     addSources(state.kbUsed);
+    if (state.kbVerdictLine) addVerdict(state.kbVerdictLine, Boolean(state.kbVerdict && state.kbVerdict.ok));
     pushHistory("assistant", res.reply || "");
     setStatus(`Done in ${((Date.now() - started) / 1000).toFixed(1)}s · ${els.trace.querySelectorAll(".step").length} steps`, "done");
   } catch (err) {
@@ -396,6 +414,22 @@ async function send(text) {
 }
 
 els.send.addEventListener("click", () => send());
+
+// Clearing the thread clears the conversation, not his work: the file, the plan
+// and the settings stay, so he can start a new line of questioning without
+// reloading and re-attaching everything.
+els.clearThread?.addEventListener("click", () => {
+  state.thread = createThread();
+  saveThread(state.thread);
+  state.kb = null;
+  state.kbUsed = [];
+  state.kbVerdict = null;
+  state.kbVerdictLine = null;
+  els.messages.innerHTML = "";
+  document.querySelectorAll(".msg-sources, .msg-data, .msg-verdict").forEach((el) => el.remove());
+  if (els.empty) els.empty.hidden = false;
+  setStatus("Ready");
+});
 els.message.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();

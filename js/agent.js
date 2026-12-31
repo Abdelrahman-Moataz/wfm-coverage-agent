@@ -45,6 +45,20 @@ import {
 import { askModel, PROVIDERS } from "./providers.js";
 import { search as kbSearch, passagesForPrompt, passagesForPage, loadKnowledgeBase, shelfSummary } from "./kb.js";
 import { composeAnswer, renderAnswer } from "./kb-answer.js";
+import { verifyAnswer } from "./kb-verify.js";
+import {
+  MODE,
+  loadThread,
+  saveThread,
+  pushTurn,
+  resolveFollowUp,
+  detectMode,
+  knowledgeTurn,
+  gradeCheck,
+  feedbackReply,
+  subjectOf,
+  stripModeWords,
+} from "./thread.js";
 import { dataBrief, dataQuestion, classifyDataQuestion, answerDataQuestion, dataUsedFor, hasArabic } from "./data-answers.js";
 
 // ------------------------------------------------------------------ state
@@ -1387,8 +1401,99 @@ export function knowledgeAnswer(state, message) {
   recordKnowledge(state, message, res);
   const composed = composeAnswer(state.kbIndex, state.kbIndex.glossary, message, res.hits);
   if (!composed) return { covered: false, passages: [], reply: refusal };
-  const reply = renderAnswer(composed);
-  return { covered: true, passages: state.kb.passages, reply };
+  // Nothing reaches the page until it has been traced and its arithmetic worked
+  // again: an answer that sounds certain and is wrong is the failure that matters.
+  const checked = verifyAnswer(composed, { hits: res.hits, glossary: state.kbIndex.glossary });
+  state.kbVerdict = checked.verdict;
+  state.kbVerdictLine = checked.line;
+  const reply = renderAnswer(checked.result);
+  return { covered: true, passages: state.kb.passages, reply, verdict: checked.verdict, verdictLine: checked.line };
+}
+
+// The thread-aware knowledge turn.
+//
+// Three things happen here that a single lookup cannot do: a follow-up borrows
+// the subject that was already on the table, the mode decides whether this is an
+// answer, a lesson or a decision, and an answer to the last lesson's question is
+// graded instead of being searched for. The check runs inside knowledgeTurn, so
+// whatever comes back has already been traced and its arithmetic worked again.
+function factsFor(state) {
+  const m = (state.evaluation && state.evaluation.metrics) || {};
+  const peak =
+    (state.staffing && state.staffing.summary && (state.staffing.summary.peakFte ?? state.staffing.summary.peak)) ??
+    (state.capacity && state.capacity.summary && state.capacity.summary.peakFte) ??
+    null;
+  const out = {
+    coverage: Number.isFinite(m.coveragePct) ? m.coveragePct : null,
+    peakFte: Number.isFinite(peak) ? peak : null,
+    paidHours: Number.isFinite(m.scheduledHours) ? m.scheduledHours : null,
+    shortHours: Number.isFinite(m.understaffHours) ? m.understaffHours : null,
+    overHours: Number.isFinite(m.overstaffHours) ? m.overstaffHours : null,
+  };
+  return Object.values(out).some((v) => v != null) ? out : null;
+}
+
+// Is this message an answer to the check question, or a new question? A short
+// reply with no question word of its own is an answer; anything that asks
+// something new is treated as new, and "just answer it" always is.
+function looksLikeAnswer(message) {
+  const s = String(message || "").trim();
+  if (!s) return false;
+  if (/^(just answer|stop teaching|no lesson)/i.test(s)) return false;
+  if (/^-?\d/.test(s)) return true;
+  const words = s.split(/\s+/).filter(Boolean).length;
+  if (words > 16) return false;
+  return !/^(what|why|how|which|when|where|who|teach|should|is it|can you|tell me|explain|اشرح|ليه|ايه|ازاي|امتى|كام)\b/i.test(s);
+}
+
+function knowledgeTurnFor(state, message) {
+  const thread = state.thread || (state.thread = loadThread());
+  const lang = /[\u0600-\u06FF]/.test(String(message || "")) ? "ar" : "en";
+
+  if (thread.pendingCheck && looksLikeAnswer(message)) {
+    const grade = gradeCheck(thread.pendingCheck.check, message);
+    const feedback = feedbackReply(thread.pendingCheck.lesson, grade, thread.pendingCheck.lang || lang);
+    pushTurn(thread, { role: "user", text: message, mode: MODE.teach, graded: grade.verdict });
+    thread.pendingCheck = null;
+    saveThread(thread);
+    return { covered: true, graded: true, reply: feedback, mode: MODE.teach };
+  }
+
+  const { query, borrowed } = resolveFollowUp(message, thread);
+  // The mode words say how he wants the answer, not what it is about: take them
+  // out before retrieval, or "teach me shrinkage" reads as a question about teaching.
+  const searchQuery = stripModeWords(query) || query;
+  // A follow-up that names its own subject is answered on that subject; the
+  // borrowed one only takes over when the question has nothing to search on
+  // ("why?", "and for chat?"), where the previous subject is the only handle.
+  const ownQuery = stripModeWords(message) || message;
+  const own = kbSearch(state.kbIndex, ownQuery, { k: 6 });
+  const res = own.hits.length && own.match >= KB_COVERED ? own : kbSearch(state.kbIndex, searchQuery, { k: 6 });
+  if (!res.hits.length || res.match < KB_COVERED) {
+    state.kb = null;
+    state.kbUsed = [];
+    return { covered: false };
+  }
+  recordKnowledge(state, message, res);
+  const mode = detectMode(message);
+  const turn = knowledgeTurn({
+    question: searchQuery,
+    index: state.kbIndex,
+    hits: res.hits,
+    glossary: state.kbIndex.glossary,
+    thread,
+    facts: factsFor(state),
+    mode,
+  });
+  if (!turn) return { covered: false };
+  if (turn.lesson && turn.lesson.check) thread.pendingCheck = { check: turn.lesson.check, lesson: turn.lesson, lang: turn.lang };
+  pushTurn(thread, { role: "user", text: message, mode: turn.mode, query: searchQuery, borrowed: borrowed ? borrowed.label : null, subject: subjectOf(searchQuery, res.hits) });
+  pushTurn(thread, { role: "assistant", text: turn.reply, mode: turn.mode, verdict: turn.verdictLine });
+  saveThread(thread);
+  state.kbVerdict = turn.verdict;
+  state.kbVerdictLine = turn.verdictLine;
+  state.kbMode = turn.mode;
+  return { covered: true, reply: turn.reply, verdict: turn.verdict, verdictLine: turn.verdictLine, mode: turn.mode };
 }
 
 // --------------------------------------------------------------- prompting
@@ -1882,18 +1987,20 @@ function runLocalLoop(state, emit, userMessage, { resume = false, modelFailed = 
     // A question in his own words that the shelf covers is answered from the
     // shelf, plan loaded or not: it is not a request to rebuild the plan.
     if (state.kbIndex && !localCommand(userMessage, state)) {
-      const shelfAnswer = knowledgeAnswer(state, userMessage);
+      const shelfAnswer = knowledgeTurnFor(state, userMessage);
       if (shelfAnswer && shelfAnswer.covered) {
-        index++;
-        emit({
-          type: "tool",
-          index,
-          tool: "search_knowledge",
-          args: { query: userMessage },
-          thought: "A question about the practice, so answer from the knowledge base.",
-          summary: { query: state.kb.query, coverage: Number(state.kb.match.toFixed(2)), passages: state.kb.passages.map((p) => ({ document: p.title, section: p.section })) },
-          detail: { kind: "knowledge", knowledge: state.kb },
-        });
+        if (!shelfAnswer.graded) {
+          index++;
+          emit({
+            type: "tool",
+            index,
+            tool: "search_knowledge",
+            args: { query: userMessage },
+            thought: "A question about the practice, so answer from the knowledge base.",
+            summary: { query: state.kb.query, coverage: Number(state.kb.match.toFixed(2)), passages: state.kb.passages.map((p) => ({ document: p.title, section: p.section })) },
+            detail: { kind: "knowledge", knowledge: state.kb },
+          });
+        }
         emit({ type: "answer", message: shelfAnswer.reply });
         return { reply: shelfAnswer.reply, steps: index };
       }
@@ -1948,19 +2055,22 @@ function runLocalLoop(state, emit, userMessage, { resume = false, modelFailed = 
       `or "forecast next week" for the projection.`;
   } else if (state.kbIndex && !localCommand(userMessage, state)) {
     // A question in his own words: the shelf answers with the passage and its
-    // source, or says it does not have it. It never guesses.
-    const kb = knowledgeAnswer(state, userMessage);
+    // source, or says it does not have it. It never guesses - and the thread is
+    // what makes "and the shifts?" a follow-up rather than a fresh question.
+    const kb = knowledgeTurnFor(state, userMessage);
     if (kb && kb.covered) {
-      index++;
-      emit({
-        type: "tool",
-        index,
-        tool: "search_knowledge",
-        args: { query: userMessage },
-        thought: "A question about the practice, so answer from the knowledge base.",
-        summary: { query: state.kb.query, coverage: Number(state.kb.match.toFixed(2)), passages: state.kb.passages.map((p) => ({ document: p.title, section: p.section })) },
-        detail: { kind: "knowledge", knowledge: state.kb },
-      });
+      if (!kb.graded) {
+        index++;
+        emit({
+          type: "tool",
+          index,
+          tool: "search_knowledge",
+          args: { query: userMessage },
+          thought: "A question about the practice, so answer from the knowledge base.",
+          summary: { query: state.kb.query, coverage: Number(state.kb.match.toFixed(2)), passages: state.kb.passages.map((p) => ({ document: p.title, section: p.section })) },
+          detail: { kind: "knowledge", knowledge: state.kb },
+        });
+      }
       reply = kb.reply;
     } else {
       reply = capabilityReply(state, { modelFailed, kb });
