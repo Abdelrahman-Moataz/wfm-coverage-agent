@@ -2706,6 +2706,31 @@
      "text": "When a provider escalates, the tier above is required to respond in defined ways, including reviewing and enacting its own actions at the matching level. Escalation is therefore a request with an owner on the receiving side, not a notification; if the receiving layer has no defined duty, the escalation is only an alarm."
     }
    ]
+  },
+  {
+   "id": "ops-tools",
+   "title": "Tools and technology: what the survey shows they do",
+   "publisher": "COPC Global Benchmarking Series 2023, Contact Center Workforce Management (survey of WFM practice)",
+   "url": "https://cx.copc.com/hubfs/COPC.com%20PDF%20and%20Docs/GBS%202023/5.%20Global%20Benchmarking%20Series%202023_Contact%20Center%20WFM.pdf",
+   "note": "Four passages of survey evidence on WFM tools, intervals and planning horizons. Data, not vendor description.",
+   "chunks": [
+    {
+     "section": "What a workforce tool is actually used for",
+     "text": "In COPC's 2023 global survey, 72% of organisations reported using a tool for workforce management, and 66% of those were satisfied with it. The top applications were scheduling, staffing planning and adherence management. That list is the honest definition of the tool's job: it builds the schedule, computes the requirement behind it, and tracks what happened against it. A third of the users being dissatisfied is the other half of the finding."
+    },
+    {
+     "section": "Technology that removes the wait instead of staffing it",
+     "text": "Twenty-seven percent of organisations in the same survey used virtual hold technology, which offers a callback instead of making the customer wait on the line. For planning it is a different kind of lever from headcount: the wait is removed rather than served, so the requirement changes without anyone being hired, and the cost shows up as a callback queue that has its own service standard to hit."
+    },
+    {
+     "section": "The interval a tool computes at",
+     "text": "Eighty-five percent of organisations used intervals of up to 30 minutes to calculate staffing requirements for inbound calls, and 73% used the same interval for chat. The interval is a design decision with consequences: a thirty minute bucket cannot staff a ten minute spike inside it, and moving to fifteen minutes roughly doubles the arithmetic the plan has to carry while making the day more visible."
+    },
+    {
+     "section": "How far ahead the plan actually looks",
+     "text": "Eighty-seven percent of respondents forecast volumes and 85% forecast handle times, but only 41% combined historical data with budgeted shrinkage to forecast shrinkage. On horizon, 28% said long-term forecasts cover more than twelve months while 50% said short-term forecasts cover up to one month. The picture is a discipline strong on the two inputs everyone owns and thin on the third, with most planning effort concentrated inside a month."
+    }
+   ]
   }
  ],
  "glossary": {

@@ -1,7 +1,7 @@
 {
  "built": "2026-12-31",
- "documents": 72,
- "passages": 457,
+ "documents": 73,
+ "passages": 461,
  "glossary": {
   "terms": [
    {
@@ -695,10 +695,10 @@
    "id": "ops-management",
    "title": "Operations management",
    "file": "parts/ops-management.json",
-   "documents": 11,
-   "passages": 72,
-   "bytes": 28418,
-   "gz": 10163,
+   "documents": 12,
+   "passages": 76,
+   "bytes": 30841,
+   "gz": 11059,
    "keywords": [
     "operations",
     "strategy",
@@ -723,7 +723,12 @@
     "service quality",
     "recovery",
     "governance",
-    "operating rhythm"
+    "operating rhythm",
+    "tool",
+    "software",
+    "technology",
+    "virtual hold",
+    "callback"
    ]
   },
   {

@@ -75,8 +75,8 @@ const DOMAINS = [
   {
     id: "ops-management",
     title: "Operations management",
-    keywords: ["operations", "strategy", "performance objectives", "process", "bottleneck", "lean", "waste", "six sigma", "control chart", "variation", "yield", "demand", "scheduling", "job shop", "inventory", "supply chain", "bullwhip", "customer contact", "waiting", "servqual", "service quality", "recovery", "governance", "operating rhythm"],
-    docs: ["ops-strategy", "ops-process", "ops-lean", "ops-variation", "ops-capacity", "ops-scheduling", "ops-inventory", "ops-contact-model", "ops-wait-psychology", "ops-service-quality", "ops-quality-rhythm"],
+    keywords: ["operations", "strategy", "performance objectives", "process", "bottleneck", "lean", "waste", "six sigma", "control chart", "variation", "yield", "demand", "scheduling", "job shop", "inventory", "supply chain", "bullwhip", "customer contact", "waiting", "servqual", "service quality", "recovery", "governance", "operating rhythm", "tool", "software", "technology", "virtual hold", "callback"],
+    docs: ["ops-strategy", "ops-process", "ops-lean", "ops-variation", "ops-capacity", "ops-scheduling", "ops-inventory", "ops-contact-model", "ops-wait-psychology", "ops-service-quality", "ops-quality-rhythm", "ops-tools"],
   },
   {
     id: "worked",
