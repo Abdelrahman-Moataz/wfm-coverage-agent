@@ -500,8 +500,8 @@
    "file": "parts/foundations.json",
    "documents": 6,
    "passages": 44,
-   "bytes": 26057,
-   "gz": 8709,
+   "bytes": 53853,
+   "gz": 16641,
    "keywords": [
     "workforce",
     "wfm",
@@ -743,8 +743,8 @@
    "file": "parts/worked.json",
    "documents": 1,
    "passages": 8,
-   "bytes": 4224,
-   "gz": 1795,
+   "bytes": 8526,
+   "gz": 3481,
    "keywords": [
     "worked example",
     "arithmetic",

@@ -10,91 +10,110 @@
 "chunks": [
 {
 "section": "Forecasting and capacity planning (Item 2.4)",
-"text": "The standard requires an operation to understand its own history of transaction volume, handle time and shrinkage, and to forecast each of those for every human-assisted channel it runs (voice, email, chat, and others). It has to measure and manage forecast accuracy, not just produce a forecast. The capacity plan has to use a proper demand-requirement calculation per channel, be built far enough ahead that recruiting and training can happen in time, and take as inputs the target service level or cycle time plus the forecasts of volume, handle time and shrinkage. Capacity plans are to be produced on weekly or daily data."
+"text": "The standard requires an operation to understand its own history of transaction volume, handle time and shrinkage, and to forecast each of those for every human-assisted channel it runs (voice, email, chat, and others). It has to measure and manage forecast accuracy, not just produce a forecast. The capacity plan has to use a proper demand-requirement calculation per channel, be built far enough ahead that recruiting and training can happen in time, and take as inputs the target service level or cycle time plus the forecasts of volume, handle time and shrinkage. Capacity plans are to be produced on weekly or daily data.",
+"arText": "المعيار بيطلب من العملية إنها تفهم تاريخها في فوليوم المعاملات، والـ handle time، والـ shrinkage، وتعمل فوركاست لكل واحد فيهم لكل قناة بمساعدة بشرية بتشتغل عليها (صوت، إيميل، شات، وغيرهم). ولازم تقيس وتدير دقة الفوركاست، مش تعمل فوركاست بس. وخطة الكاباسيتي لازم تستخدم حساب demand requirement سليم لكل قناة، وتتبني بفترة كافية قبلها عشان التعيين والتدريب يلحقوا، وتاخد كـ inputs هدف الـ service level أو الـ cycle time زائد فوركاست الفوليوم والـ handle time والـ shrinkage. وخطط الكاباسيتي تتعمل على داتا أسبوعية أو يومية."
 },
 {
 "section": "Scheduling (Item 2.5.1)",
-"text": "Scheduling has to calculate the staff required at the relevant interval using the demand-requirement calculation, then build a schedule that serves both the service-level target and the cost target by keeping the gap between required and available staff small in every interval. The schedule must carry the service-level or cycle-time target and the forecasts of volume, handle time and shrinkage, and must be built on intervals appropriate to the cycle time being targeted. The standard also asks for a periodic review of scheduling and work practices to find the ones that limit the ability to staff to forecast, and for those practices to change."
+"text": "Scheduling has to calculate the staff required at the relevant interval using the demand-requirement calculation, then build a schedule that serves both the service-level target and the cost target by keeping the gap between required and available staff small in every interval. The schedule must carry the service-level or cycle-time target and the forecasts of volume, handle time and shrinkage, and must be built on intervals appropriate to the cycle time being targeted. The standard also asks for a periodic review of scheduling and work practices to find the ones that limit the ability to staff to forecast, and for those practices to change.",
+"arText": "الـ scheduling لازم يحسب الـ staff المطلوب في الإنترفال المعني باستخدام حساب demand requirement، وبعدين يبني جدول يخدم هدف الـ service level وهدف التكلفة مع بعض بتقليل الفرق بين المطلوب والموجود في كل إنترفال. والجدول لازم يشيل هدف الـ service level أو الـ cycle time وفوركاست الفوليوم والـ handle time والـ shrinkage، ويتبني على إنترفالات مناسبة للـ cycle time المستهدف. والمعيار بيطلب كمان مراجعة دورية للـ scheduling وممارسات الشغل لمعرفة اللي بيحدّ من القدرة على التزويد حسب الفوركاست، وإن الممارسات دي تتغير."
 },
 {
 "section": "Real-time management (Item 2.5.2)",
-"text": "Real-time management has to be structured, not improvised: taking defined actions during the day when actual performance diverges significantly from the assumptions the forecast and schedule were built on; re-planning staffing and scheduling for the near term when the plan no longer matches its inputs; managing adherence - the supply side - at interval level; and measuring the real-time metrics the standard lists. Where transactions are shared across a network or several sites, overall network and site performance are monitored in real time."
+"text": "Real-time management has to be structured, not improvised: taking defined actions during the day when actual performance diverges significantly from the assumptions the forecast and schedule were built on; re-planning staffing and scheduling for the near term when the plan no longer matches its inputs; managing adherence - the supply side - at interval level; and measuring the real-time metrics the standard lists. Where transactions are shared across a network or several sites, overall network and site performance are monitored in real time.",
+"arText": "إدارة الـ real time لازم تبقى منظمة مش ارتجالية: تصرفات محددة خلال اليوم لما الأداء الفعلي يبعد بشكل واضح عن الافتراضات اللي الفوركاست والجدول اتبنوا عليها؛ وإعادة تخطيط الـ staffing والـ scheduling للمدى القريب لما الخطة مابقاش تمشي مع مدخلاتها؛ وإدارة الـ adherence - ناحية التوريد - على مستوى الإنترفال؛ وقياس مقاييس الـ real time اللي المعيار بيذكرها. ولما المعاملات تكون مشتركة على شبكة أو كذا موقع، أداء الشبكة والمواقع بيتتابع في الـ real time."
 },
 {
 "section": "Demand requirement: unloaded and loaded",
 "text": "The demand requirement is the calculation of the staff expected to be needed, given the target service level (or cycle time), the forecast volume and the forecast handle time - that is the unloaded demand. The loaded demand is the same calculation with forecast shrinkage included. Staffing is then the estimated number of people, by period, required to handle the forecast transaction load, whoever is actually assigned to it. Keeping the two apart matters: the unloaded figure is the work, the loaded figure is the people you have to pay for.",
-"ar": "حساب الاحتياج"
+"ar": "حساب الاحتياج",
+"arText": "الـ demand requirement هو حساب الـ staff المتوقع احتياجه، على هدف الـ service level (أو الـ cycle time)، وفوليوم الفوركاست، والـ handle time المتوقع - ده الـ unloaded demand. والـ loaded demand هو نفس الحساب مع الـ shrinkage المتوقع. والـ staffing بعد كده هو العدد التقديري للناس، بالفترة، المطلوب للتعامل مع حمل المعاملات المتوقع، أي كان مين اللي متخصص له. والفصل بين الاتنين مهم: رقم الـ unloaded هو الشغل، ورقم الـ loaded هو الناس اللي لازم تدفع لهم."
 },
 {
 "section": "Interval",
 "text": "An interval is the slice of time a forecast, staffing figure or schedule is built on. For inbound phone transactions the usual intervals are 15 or 30 minutes. For deferred work such as email, the interval normally follows the target cycle time and is often measured in hours, because a contact that may be answered within a day does not need a half-hour plan.",
-"ar": "الفترة الزمنية"
+"ar": "الفترة الزمنية",
+"arText": "الإنترفال هو الشريحة الزمنية اللي الفوركاست أو رقم الـ staffing أو الجدول بيتبنى عليها. للمكالمات الجاية، الإنترفالات المعتادة 15 أو 30 دقيقة. للشغل المؤجل زي الإيميل، الإنترفال عادةً بيمشي مع الـ cycle time المستهدف وبيتقاس بالساعات كتير، لأن اتصال ممكن يترد عليه في خلال يوم مش محتاج خطة نص ساعة."
 },
 {
 "section": "Lag time (operational lag time)",
 "text": "Lag time is the gap between preparing a forecast and the action it triggers being completed. If six weeks are needed to recruit, train and assign new people to handle an expected volume, the forecast has to be ready at least six weeks before that volume arrives. A forecast that is accurate but late cannot be staffed to.",
-"ar": "وقت التأخير للتخطيط"
+"ar": "وقت التأخير للتخطيط",
+"arText": "الـ lag time هو الفرق بين تجهيز الفوركاست وتنفيذ الإجراء اللي هو بيثيره. لو محتاج ست أسابيع تعيّن وتدرّب وتخصص ناس جداد عشان يستوعبوا فوليوم متوقع، الفوركاست لازم يبقى جاهز ست أسابيع على الأقل قبل ما الفوليوم ده يوصل. فوركاست دقيق بس متأخر مينفعش يتزوّد عليه."
 },
 {
 "section": "Service level",
 "text": "Service level is the percentage of transactions responded to within a specified timeframe. A target written 80/30 means 80% of offered contacts are answered within 30 seconds. It can be a target or a measure of what actually happened. The percentage is taken on the transactions offered to the queue, not only on the ones that were answered - which is what makes abandonment part of the picture rather than something that disappears from it.",
-"ar": "مستوى الخدمة"
+"ar": "مستوى الخدمة",
+"arText": "الـ service level هو نسبة المعاملات اللي اترد عليها في خلال وقت محدد. هدف مكتوب 80/30 معناه 80% من الاتصالات المعروضة اترد عليها في خلال 30 ثانية. وينفع يبقى هدف أو قياس للي حصل فعلاً. والنسبة بتتاخد على المعاملات المعروضة على الطابور، مش على اللي اترد عليها بس - وده اللي بيخلي الـ abandonment جزء من الصورة مش حاجة تختفي منها."
 },
 {
 "section": "Service level and ASA: the same queue, different questions",
-"text": "Service level and average speed of answer describe the same queue in different ways, and they are not interchangeable. Service level is a proportion: the share of offered contacts answered inside the target, so it measures the tail of the wait. ASA is an average: the mean wait across contacts, which a small number of very long waits can pull up while most contacts are answered quickly. The standard's guidance is that where ASA is the metric, the distribution of answer speed around the average is looked at as well, and that service level must be based on the transactions offered to the queue rather than only the ones answered. A queue can meet 80/20 and still show an ASA that looks poor, or show a comfortable ASA while a fifth of its contacts wait minutes."
+"text": "Service level and average speed of answer describe the same queue in different ways, and they are not interchangeable. Service level is a proportion: the share of offered contacts answered inside the target, so it measures the tail of the wait. ASA is an average: the mean wait across contacts, which a small number of very long waits can pull up while most contacts are answered quickly. The standard's guidance is that where ASA is the metric, the distribution of answer speed around the average is looked at as well, and that service level must be based on the transactions offered to the queue rather than only the ones answered. A queue can meet 80/20 and still show an ASA that looks poor, or show a comfortable ASA while a fifth of its contacts wait minutes.",
+"arText": "الـ service level والـ average speed of answer بيوصفوا نفس الطابور بطريقتين مختلفتين، ومش بدائل لبعض. الـ service level نسبة: حصة الاتصالات المعروضة اللي اترد عليها جوه الهدف، فبيقيّس آخر الطابور. والـ ASA متوسط: متوسط الانتظار على الاتصالات، وعدد صغير من الانتظارات الطويلة يقدر يرفعه بينما معظم الاتصالات اترد عليها بسرعة. إرشاد المعيار إنه لما الـ ASA يبقى المقياس، يتشاف كمان توزيع سرعة الرد حوالين المتوسط، وإن الـ service level لازم يتبني على المعاملات المعروضة على الطابور مش على اللي اترد عليها بس. طابور ممكن يحقق 80/20 والـ ASA يبان وحش، أو الـ ASA يبان مريح وخُمس الاتصالات مستنية دقايق."
 },
 {
 "section": "Average speed of answer (ASA)",
 "text": "Average speed of answer is the average time all customers wait in queue before their calls or chats are answered. Because abandoned contacts distort it, the definition has to say whether and how abandoned contacts are counted. Where ASA is the metric used, the standard asks for the distribution of answer speed around the average to be looked at too: an average of 20 seconds can hide most contacts answered at once and a long tail waiting minutes.",
-"ar": "متوسط سرعة الرد وقت الانتظار"
+"ar": "متوسط سرعة الرد وقت الانتظار",
+"arText": "الـ average speed of answer هو متوسط الوقت اللي كل العملاء بيستنوه في الطابور قبل ما مكالماتهم أو شاتاتهم تترد. ولأن الاتصالات المسيوبة بتحرّفه، التعريف لازم يقول إذا كانت بتتحسب وإزاي. ولما الـ ASA يبقى المقياس المستخدم، المعيار بيطلب إن توزيع سرعة الرد حوالين المتوسط يتشاف كمان: متوسط 20 ثانية يقدر يخبي معظم الاتصالات اترد عليها فوراً وذيل طويل مستني دقايق."
 },
 {
 "section": "Abandonment rate",
 "text": "Abandonment rate is the number of contacts that hang up after the IVR but before reaching a person, as a percentage of contacts offered. Where there is an IVR or a message system, the standard says a very short abandon threshold should not be used, so a caller who gives up in the first few seconds of a message is not counted as an abandon.",
-"ar": "نسبة التخلي"
+"ar": "نسبة التخلي",
+"arText": "الـ abandonment rate هو عدد الاتصالات اللي بتتقفل بعد الـ IVR وقبل ما توصل لإنسان، كنسبة من الاتصالات المعروضة. ولما يبقى فيه IVR أو نظام رسايل، المعيار بيقول مايستخدمش حد أدنى قصير جداً للتخلي، عشان المتصل اللي يسيب في أول كام ثانية من رسالة مايتحسبش تخلي."
 },
 {
 "section": "Average handle time (AHT) and talk time",
 "text": "Average handle time is the average time staff spend processing a transaction, including the conversation, any hold time, and the wrap-up after the customer has left. Average talk time is the time actually in conversation, ideally excluding hold. Handle time is the input the staffing maths needs; talk time alone understates the work.",
-"ar": "زمن المعالجة"
+"ar": "زمن المعالجة",
+"arText": "الـ average handle time هو متوسط الوقت اللي الـ staff بيقضيه في معالجة معاملة، بما فيه المحادثة، وأي وقت هولد، والشغل بعد ما العميل يمشي. والـ average talk time هو الوقت اللي في المحادثة فعلاً، والأفضل من غير الهولد. الـ handle time هو الـ input اللي حساب التزويد محتاجه؛ ووقت الكلام لوحده بيقلل الشغل."
 },
 {
 "section": "Occupancy",
 "text": "Occupancy is an efficiency measure calculated as transaction handle time divided by the sum of handle time and available time. Available time is the time between transactions when a person is ready to take the next one. Occupancy therefore shows how well people are scheduled against the arrival of work: high occupancy means little idle time between contacts.",
-"ar": "الإشغال"
+"ar": "الإشغال",
+"arText": "الـ occupancy مقياس كفاءة بيتحسب بوقت معالجة المعاملة مقسوم على (وقت المعالجة + الوقت المتاح). والوقت المتاح هو الوقت بين المعاملات لما الشخص يبقى جاهز ياخد اللي بعدها. فالـ occupancy بيوضح قد إيه الناس متجدولة كويس مقابل وصول الشغل: occupancy عالي معناه وقت فاضي قليل بين الاتصالات."
 },
 {
 "section": "Utilization",
 "text": "Utilization is the share of paid onsite time spent either handling customer interactions or waiting for one: (handle time + available time) divided by paid onsite time, excluding paid time off and unpaid breaks. It shows how much of the paid day is actually available to handle contacts. The standard's Exhibit 2 lists CSS utilization with a benchmark / best-practice target of 86%.",
-"ar": "الاستغلال"
+"ar": "الاستغلال",
+"arText": "الـ utilization هي حصة وقت الحضور المدفوع اللي بيتصرف إما على التعامل مع تفاعلات العملاء أو على الاستعداد لها: (وقت المعالجة + الوقت المتاح) مقسوم على وقت الحضور المدفوع، من غير الإجازات المدفوعة والبريكات غير المدفوعة. بيوضح قد إيه من اليوم المدفوع متاح فعلاً لمعالجة الاتصالات. Exhibit 2 بتاع المعيار بيذكر CSS utilization بمعيار / أفضل ممارسة 86%."
 },
 {
 "section": "Shrinkage (lost time)",
 "text": "Shrinkage is the estimated amount of scheduled time that will not be realised, because of absenteeism, sick or late time, training, coaching, team meetings and similar activity that is not included in the work schedule. It is an estimate made in advance and used to gross a productive requirement up to the people who have to be paid and rostered.",
-"ar": "نقص الوقت المجدول"
+"ar": "نقص الوقت المجدول",
+"arText": "الـ shrinkage هو المقدار التقديري من الوقت المجدول اللي مش هيتحقق، بسبب الغياب، والمرض، والتأخير، والتدريب، والكوتشينج، واجتماعات الفريق، ونشاط مشابه مش داخل في جدول الشغل. تقدير بيتعمل مقدماً وبيستخدم لرفع الاحتياج الإنتاجي للناس اللي لازم تتدفع وتتجدول."
 },
 {
 "section": "Schedule adherence",
 "text": "The standard notes there are several definitions of schedule adherence, and that the numerator and denominator move with the definition - comparing actual and scheduled work by time of day and by type of work (handling contacts, in a meeting, on a break). Its worked illustration: a 15-minute break scheduled for 10:00 but taken between 10:05 and 10:20 scores (15 - 5 minutes late start - 5 minutes late return) / 15 scheduled = 33%.",
-"ar": "الالتزام بالجدول"
+"ar": "الالتزام بالجدول",
+"arText": "المعيار بيقول إن فيه تعريفات كتير للـ schedule adherence، وإن البسط والمقام بيتحركوا مع التعريف - بمقارنة الشغل الفعلي بالمجدول بوقت اليوم ونوع الشغل (معالجة اتصالات، في اجتماع، في بريك). ومثاله المحسوب: بريك 15 دقيقة مجدول 10:00 واتاخد بين 10:05 و10:20 بياخد (15 - 5 دقايق تأخير بداية - 5 دقايق تأخير رجوع) / 15 مجدولة = 33%."
 },
 {
 "section": "Schedule attainment",
-"text": "Schedule attainment is the percentage of the required staffing that is actually available in a period. It can be measured as the share of intervals staffed within an agreed band around the requirement - for example, 85% of intervals between 95% and 115% of requirement - or as the share of scheduled hours actually covered. It answers a different question from adherence: whether the right number was there, rather than whether each person followed their own plan."
+"text": "Schedule attainment is the percentage of the required staffing that is actually available in a period. It can be measured as the share of intervals staffed within an agreed band around the requirement - for example, 85% of intervals between 95% and 115% of requirement - or as the share of scheduled hours actually covered. It answers a different question from adherence: whether the right number was there, rather than whether each person followed their own plan.",
+"arText": "الـ schedule attainment هي نسبة الـ staffing المطلوب الموجود فعلاً في فترة. تنفع تتقاس كحصة الإنترفالات المزوّدة جوه نطاق متفق عليه حوالين الاحتياج - مثلاً 85% من الإنترفالات بين 95% و115% من الاحتياج - أو كحصة الساعات المجدولة المغطاة فعلاً. بترد على سؤال مختلف عن الـ adherence: هل العدد الصح كان موجود، مش هل كل شخص مشي على خطته."
 },
 {
 "section": "Forecast accuracy",
 "text": "Forecast accuracy is the quantified difference between a forecast number (volume, handle time, required staff) and the actual, expressed as a percentage of the forecast. The standard separates two staffing views. Staffing forecast accuracy is the average of the absolute weekly or daily percentage variances between forecast and required staffing, measured at least weekly and allowing for the lag in hiring and training. Scheduling forecast accuracy is the share of intervals whose requirement falls inside a band around the forecast requirement, measured at interval level.",
-"ar": "دقة التوقع"
+"ar": "دقة التوقع",
+"arText": "دقة الفوركاست هي الفرق المقياس بين رقم فوركاست (فوليوم، handle time، staff مطلوب) والفعلي، كنسبة من الفوركاست. المعيار بيفصل نظرتين للـ staffing. دقة فوركاست الـ staffing هي متوسط الفروق المئوية المطلقة الأسبوعية أو اليومية بين الفوركاست والـ staffing المطلوب، بتتقاس أسبوعياً على الأقل وبتحسب الـ lag في التعيين والتدريب. ودقة فوركاست الـ scheduling هي حصة الإنترفالات اللي احتياجها وقع جوه نطاق حوالين احتياج الفوركاست، وبتتقاس على مستوى الإنترفال."
 },
 {
 "section": "The adherence metric family",
-"text": "For real-time management the standard requires no single adherence metric; it names the family and what each part answers. Schedule attainment asks whether the right number of people were present in each interval compared with the schedule. Schedule adherence asks whether each person followed the schedule as planned. Schedule conformance asks whether the total available hours matched the scheduled hours."
+"text": "For real-time management the standard requires no single adherence metric; it names the family and what each part answers. Schedule attainment asks whether the right number of people were present in each interval compared with the schedule. Schedule adherence asks whether each person followed the schedule as planned. Schedule conformance asks whether the total available hours matched the scheduled hours.",
+"arText": "لإدارة الـ real time، المعيار مابيطلبش مقياس adherence واحد؛ هو بيسمّي العيلة وكل جزء بيرد على إيه. الـ schedule attainment بيسأل هل العدد الصح من الناس كان موجود في كل إنترفال مقارنة بالجدول. والـ schedule adherence بيسأل هل كل شخص مشي على الجدول زي ما اتخطط. والـ schedule conformance بيسأل هل إجمالي الساعات المتاحة طابق الساعات المجدولة."
 },
 {
 "section": "Paid time, available time and auxiliary time",
-"text": "Paid time is working time that is paid for the workday, excluding paid time off and lunch breaks. Available time is the time between transactions when someone is ready to accept the next one. Auxiliary time is logged non-phone work - training, breaks, meetings, projects, and similar - usually captured through aux states on the phone system, and unusually long aux segments are a signal worth looking at."
+"text": "Paid time is working time that is paid for the workday, excluding paid time off and lunch breaks. Available time is the time between transactions when someone is ready to accept the next one. Auxiliary time is logged non-phone work - training, breaks, meetings, projects, and similar - usually captured through aux states on the phone system, and unusually long aux segments are a signal worth looking at.",
+"arText": "الوقت المدفوع هو وقت الشغل اللي بيتدفع عليه في يوم العمل، من غير الإجازات المدفوعة وبريكات الغدا. والوقت المتاح هو الوقت بين المعاملات لما حد يبقى جاهز ياخد اللي بعدها. والـ auxiliary time هو شغل مسجل بره التليفون - تدريب، وبريكات، واجتماعات، ومشاريع، وما شابه - بيتسجل عادةً من خلال aux states على سيستم التليفون، والقطع الـ aux الطويلة بشكل غير عادي إشارة تستاهل النظر."
 }
 ]
 },
@@ -584,35 +603,43 @@
 "chunks": [
 {
 "section": "Worked example: load for one interval",
-"text": "Take an interval of 30 minutes with 45 contacts offered and an average handle time of 310 seconds. Load in erlangs = contacts x handle time / interval length in seconds = 45 x 310 / 1800 = 7.75 erlangs. That is the average number of agents who would be busy continuously if nobody ever waited and no work was lost - the workload, before any service-level target is applied."
+"text": "Take an interval of 30 minutes with 45 contacts offered and an average handle time of 310 seconds. Load in erlangs = contacts x handle time / interval length in seconds = 45 x 310 / 1800 = 7.75 erlangs. That is the average number of agents who would be busy continuously if nobody ever waited and no work was lost - the workload, before any service-level target is applied.",
+"arText": "خد إنترفال 30 دقيقة فيه 45 اتصال معروض ومتوسط handle time 310 ثانية. الحمل بالإيرلانج = الاتصالات × الـ handle time ÷ طول الإنترفال بالثواني = 45 × 310 ÷ 1800 = 7.75 إيرلانج. ده متوسط عدد الـ agents اللي هيكونوا مشغولين باستمرار لو محدش استنى أبداً ومفيش شغل ضاع - حجم الشغل، قبل تطبيق أي هدف service level."
 },
 {
 "section": "Worked example: the headcount a service level needs",
-"text": "At 7.75 erlangs with a 310-second handle time and a target of 80% answered in 20 seconds: 10 agents give a waiting probability of 0.356 and a service level of 69.2%; 11 agents give a waiting probability of 0.209, occupancy of 70.5% and a service level of 83.1%; 12 agents give 91.2% at 64.6% occupancy. So 11 agents is the smallest number that meets 80/20, and it clears the target by 3 points - the step from 10 to 11 is worth 14 points of service level, which is what the curve looks like near the target."
+"text": "At 7.75 erlangs with a 310-second handle time and a target of 80% answered in 20 seconds: 10 agents give a waiting probability of 0.356 and a service level of 69.2%; 11 agents give a waiting probability of 0.209, occupancy of 70.5% and a service level of 83.1%; 12 agents give 91.2% at 64.6% occupancy. So 11 agents is the smallest number that meets 80/20, and it clears the target by 3 points - the step from 10 to 11 is worth 14 points of service level, which is what the curve looks like near the target.",
+"arText": "على حمل 7.75 إيرلانج بـ handle time 310 ثانية وهدف 80% رد في 20 ثانية: 10 agents بيدّوا احتمال انتظار 0.356 وservice level 69.2%؛ و11 agent بيدّوا احتمال انتظار 0.209 وoccupancy 70.5% وservice level 83.1%؛ و12 agent بيدّوا 91.2% على occupancy 64.6%. يعني 11 agent هو أقل عدد يحقق 80/20، وبيعدّي الهدف بـ 3 نقط - والخطوة من 10 لـ 11 بتساوي 14 نقطة service level، وده شكل المنحنى قرب الهدف."
 },
 {
 "section": "Worked example: the shrinkage uplift",
-"text": "The 11 agents above are the productive requirement: people on the phones. With 30% shrinkage and 5% absence the paid positions are 11 / (0.70 x 0.95) = 16.5, so 17. The gap between 11 and 17 is not overstaffing; it is the breaks, the coaching, the meetings and the people who do not turn up."
+"text": "The 11 agents above are the productive requirement: people on the phones. With 30% shrinkage and 5% absence the paid positions are 11 / (0.70 x 0.95) = 16.5, so 17. The gap between 11 and 17 is not overstaffing; it is the breaks, the coaching, the meetings and the people who do not turn up.",
+"arText": "الـ 11 agent اللي فوق هما الاحتياج الإنتاجي: ناس على التليفون. مع shrinkage 30% وغياب 5% المقاعد المدفوعة = 11 ÷ (0.70 × 0.95) = 16.5، يعني 17. والفرق بين 11 و17 مش زيادة في التزويد؛ هو البريكات والكوتشينج والاجتماعات والناس اللي مابيجوش."
 },
 {
 "section": "Worked example: workload hours to FTE",
-"text": "A day with 1,000 contacts at an average handle time of 300 seconds carries 1,000 x 300 / 3600 = 83.3 workload hours. At 30% shrinkage and 5% absence that is 83.3 / 0.665 = 125.3 paid hours, and at 8.5 paid hours per full-time person that is 14.7 FTE for the day. The day's peak interval still decides the headcount that has to be on the roster."
+"text": "A day with 1,000 contacts at an average handle time of 300 seconds carries 1,000 x 300 / 3600 = 83.3 workload hours. At 30% shrinkage and 5% absence that is 83.3 / 0.665 = 125.3 paid hours, and at 8.5 paid hours per full-time person that is 14.7 FTE for the day. The day's peak interval still decides the headcount that has to be on the roster.",
+"arText": "يوم فيه 1,000 اتصال بمتوسط handle time 300 ثانية بيشيل 1,000 × 300 ÷ 3600 = 83.3 ساعة شغل. عند shrinkage 30% وغياب 5% ده 83.3 ÷ 0.665 = 125.3 ساعة مدفوعة، وبـ 8.5 ساعة مدفوعة للشخص بدوام كامل ده 14.7 FTE لليوم. إنترفال الذروة في اليوم لسه هو اللي بيحدد عدد الرؤوس اللي لازم تكون على الروستر."
 },
 {
 "section": "Worked example: ASA from the same queue",
-"text": "With a load of 7.75 erlangs, 11 agents and a 310-second handle time, the average wait among contacts that do wait is 310 / (11 - 7.75) = 95.4 seconds. The probability of waiting is 0.209, so the average wait across all contacts offered is 0.209 x 95.4 = 19.9 seconds. Both are modelled figures for a queue where nobody abandons: a real queue with abandonment will show a lower average wait and a non-zero abandon rate."
+"text": "With a load of 7.75 erlangs, 11 agents and a 310-second handle time, the average wait among contacts that do wait is 310 / (11 - 7.75) = 95.4 seconds. The probability of waiting is 0.209, so the average wait across all contacts offered is 0.209 x 95.4 = 19.9 seconds. Both are modelled figures for a queue where nobody abandons: a real queue with abandonment will show a lower average wait and a non-zero abandon rate.",
+"arText": "بحمل 7.75 إيرلانج و11 agent وhandle time 310 ثانية، متوسط الانتظار بين الاتصالات اللي بتستنى فعلاً = 310 ÷ (11 - 7.75) = 95.4 ثانية. واحتمال الانتظار 0.209، فمتوسط الانتظار على كل الاتصالات المعروضة = 0.209 × 95.4 = 19.9 ثانية. الاتنين أرقام موديل لطابور محدش بيسيبه: طابور حقيقي فيه تخلي هيبان بمتوسط انتظار أقل ومعدل تخلي مش صفر."
 },
 {
 "section": "Worked example: reading a coverage gap",
-"text": "Coverage compares the paid hours the plan delivers with the hours it needs: 733 overstaff hours against 554 understaff hours on a day means the plan is net over on hours while still short in some intervals - the hours are in the wrong place rather than missing. That is a shift-mix problem, not a headcount problem, and the fix is in start times and shift lengths rather than in hiring."
+"text": "Coverage compares the paid hours the plan delivers with the hours it needs: 733 overstaff hours against 554 understaff hours on a day means the plan is net over on hours while still short in some intervals - the hours are in the wrong place rather than missing. That is a shift-mix problem, not a headcount problem, and the fix is in start times and shift lengths rather than in hiring.",
+"arText": "التغطية بتقارن الساعات المدفوعة اللي الخطة بتديها بالساعات اللي محتاجاها: 733 ساعة زيادة مقابل 554 ساعة نقص في يوم معناه إن الخطة صافي زيادة في الساعات وبرضه ناقصة في إنترفالات - الساعات في المكان الغلط مش ناقصة. دي مشكلة خلطة شيفتات مش مشكلة عدد رؤوس، والتصليح في مواعيد البداية وأطوال الشيفتات مش في التعيين."
 },
 {
 "section": "Worked example: the square-root check on a large queue",
-"text": "A half hour carrying 300 contacts at a 300 second handle time is 50 erlangs of load. Erlang C at an 80/20 target needs 57 agents, which gives 84.5% answered within 20 seconds at 87.7% occupancy; 56 agents give 79.3%. The square-root rule with beta of 1 gives 50 + 1 x 7.07 = 57.1, so 57 agents, which agrees with Erlang C here. With beta of 0.5 it gives 53.5, so 54 agents, and 54 agents deliver 63.7% at 92.6% occupancy. That is what beta buys and what it costs in this queue."
+"text": "A half hour carrying 300 contacts at a 300 second handle time is 50 erlangs of load. Erlang C at an 80/20 target needs 57 agents, which gives 84.5% answered within 20 seconds at 87.7% occupancy; 56 agents give 79.3%. The square-root rule with beta of 1 gives 50 + 1 x 7.07 = 57.1, so 57 agents, which agrees with Erlang C here. With beta of 0.5 it gives 53.5, so 54 agents, and 54 agents deliver 63.7% at 92.6% occupancy. That is what beta buys and what it costs in this queue.",
+"arText": "نص ساعة فيه 300 اتصال بـ handle time 300 ثانية يعني حمل 50 إيرلانج. الـ Erlang C على هدف 80/20 محتاج 57 agent، وده بيدّي 84.5% رد في 20 ثانية على occupancy 87.7%؛ و56 agent بيدّوا 79.3%. وقاعدة الجذر التربيعي بـ beta = 1 بتدّي 50 + 1 × 7.07 = 57.1، يعني 57 agent، وده متفق مع Erlang C هنا. وبـ beta = 0.5 بتدّي 53.5، يعني 54 agent، و54 agent بيدّوا 63.7% على occupancy 92.6%. ده اللي الـ beta بيشتريه وده اللي بيكلّفه في الطابور ده."
 },
 {
 "section": "Worked example: what one point of service level costs",
-"text": "In the same half hour, moving from 56 to 57 agents moves the service level from 79.3% to 84.5%, which is 5.2 points for half a paid hour in that interval. Over a month of 22 working days with four such intervals a day, that is 44 extra paid hours. This is the arithmetic to put in front of the business when a target is being set: a point of service level is not free, and it is cheapest just below the knee of the curve, where the same half hour buys several points instead of five."
+"text": "In the same half hour, moving from 56 to 57 agents moves the service level from 79.3% to 84.5%, which is 5.2 points for half a paid hour in that interval. Over a month of 22 working days with four such intervals a day, that is 44 extra paid hours. This is the arithmetic to put in front of the business when a target is being set: a point of service level is not free, and it is cheapest just below the knee of the curve, where the same half hour buys several points instead of five.",
+"arText": "في نفس النص ساعة، الانتقال من 56 لـ 57 agent بينقل الـ service level من 79.3% لـ 84.5%، يعني 5.2 نقطة بنص ساعة مدفوعة في الإنترفال ده. على شهر 22 يوم شغل بأربع إنترفالات زي دي في اليوم، دي 44 ساعة مدفوعة زيادة. ده الحساب اللي يتقدم للبيزنس وقت تحديد الهدف: النقطة في الـ service level مش ببلاش، وأرخصها تحت رُكبة المنحنى بشوية، حيث نفس النص ساعة بيشتري كذا نقطة بدل خمسة."
 }
 ]
 },
@@ -625,15 +652,18 @@
 "chunks": [
 {
 "section": "Call centre and contact centre",
-"text": "A call centre is an operation that receives or transmits a large volume of enquiries by telephone; an inbound centre handles product, service and information enquiries, an outbound centre runs sales, collections, research or notifications. A contact centre extends the same operation to other channels - email, chat, messaging, social media, letters - and most large organisations run one as part of their customer-relationship infrastructure, either in-house or through an outsourced provider."
+"text": "A call centre is an operation that receives or transmits a large volume of enquiries by telephone; an inbound centre handles product, service and information enquiries, an outbound centre runs sales, collections, research or notifications. A contact centre extends the same operation to other channels - email, chat, messaging, social media, letters - and most large organisations run one as part of their customer-relationship infrastructure, either in-house or through an outsourced provider.",
+"arText": "الكول سنتر عملية بتستقبل أو تبعت كمية كبيرة من الاستفسارات بالتليفون؛ والمركز الجاي بيتعامل مع استفسارات المنتج والخدمة والمعلومة، والمركز الصادر بيعمل مبيعات أو تحصيل أو أبحاث أو إشعارات. والكونتاكت سنتر بيوسّع نفس العملية لقنوات تانية - إيميل، شات، ماسنجر، سوشيال ميديا، خطابات - ومعظم المؤسسات الكبيرة بتشغّل واحد كجزء من بنيتها التحتية لعلاقة العملاء، إما داخلياً أو عن طريق مزوّد خارجي."
 },
 {
 "section": "What the channels change for planning",
-"text": "Real-time voice work is planned in intervals because a caller is present and waiting. Deferred work - email, cases, back office - is planned against a cycle time instead, with the interval following the target, and the constraint is backlog rather than a queue of waiting people. A plan that uses voice intervals for deferred work will staff to the wrong shape."
+"text": "Real-time voice work is planned in intervals because a caller is present and waiting. Deferred work - email, cases, back office - is planned against a cycle time instead, with the interval following the target, and the constraint is backlog rather than a queue of waiting people. A plan that uses voice intervals for deferred work will staff to the wrong shape.",
+"arText": "شغل الصوت اللحظي بيتخطط بالإنترفالات لأن المتصل موجود ومستني. والشغل المؤجل - إيميل، كيسات، باك أوفيس - بيتخطط على cycle time بدلها، والإنترفال بيمشي مع الهدف، والقيد بقى الـ backlog مش طابور ناس مستنية. خطة بتستخدم إنترفالات الصوت للشغل المؤجل هتزوّد بشكل غلط."
 },
 {
 "section": "How automation is moving the work",
-"text": "Automation and AI assistants increasingly resolve routine enquiries without a person, which shifts the human workload toward complex troubleshooting and de-escalation. The planning consequence is not simply fewer contacts: handle times rise as the easy contacts leave the human queue, so a volume reduction does not translate one-for-one into a headcount reduction."
+"text": "Automation and AI assistants increasingly resolve routine enquiries without a person, which shifts the human workload toward complex troubleshooting and de-escalation. The planning consequence is not simply fewer contacts: handle times rise as the easy contacts leave the human queue, so a volume reduction does not translate one-for-one into a headcount reduction.",
+"arText": "الأتمتة ومساعدين الـ AI بقوا بيحلّوا الاستفسارات الروتينية بشكل متزايد من غير إنسان، وده بينقل شغل الإنسان ناحية استكشاف المشاكل المعقدة وتهدية الموقف. النتيجة التخطيطية مش مجرد اتصالات أقل: الـ handle times بترتفع لما الاتصالات السهلة تسيب الطابور البشري، فتقليل الفوليوم مابيتحولش واحد بواحد لتقليل عدد الرؤوس."
 }
 ]
 },
@@ -1621,37 +1651,44 @@
 {
 "section": "Service level: offered, not answered",
 "ar": "مستوى الخدمة على المعروض",
-"text": "Service level is the percentage of contacts answered within a target time, and the denominator is the contacts offered to the queue, not the contacts answered. The COPC standard says this explicitly: service level must be based on transactions offered to the customer service staff queue. Using answered contacts as the denominator removes abandonment from the figure, so an operation can improve its service level by answering fewer people, which is the definitional trick most worth knowing about in a review."
+"text": "Service level is the percentage of contacts answered within a target time, and the denominator is the contacts offered to the queue, not the contacts answered. The COPC standard says this explicitly: service level must be based on transactions offered to the customer service staff queue. Using answered contacts as the denominator removes abandonment from the figure, so an operation can improve its service level by answering fewer people, which is the definitional trick most worth knowing about in a review.",
+"arText": "الـ service level هو نسبة الاتصالات اللي اترد عليها في وقت مستهدف، والمقام هو الاتصالات المعروضة على الطابور، مش اللي اترد عليها. معيار COPC بيقول ده صريح: الـ service level لازم يتبني على المعاملات المعروضة على طابور خدمة العملاء. استخدام الاتصالات المترد عليها كمقام بيشيل الـ abandonment من الرقم، فالعملية تقدر تحسّن service level بأنها ترد على ناس أقل، وده أكثر تعريف جدير بالمعرفة في أي مراجعة."
 },
 {
 "section": "Average speed of answer",
 "ar": "متوسط سرعة الرد",
-"text": "ASA is the average time contacts wait before being answered. Two choices hide inside it: whether the average is over answered contacts only or over all contacts (with the abandoned counted at their abandon time), and whether the abandon time is included at all. The COPC standard's guidance is that if ASA is used, the distribution of answer speed around the average must also be reported, because two queues with the same ASA can have very different tails."
+"text": "ASA is the average time contacts wait before being answered. Two choices hide inside it: whether the average is over answered contacts only or over all contacts (with the abandoned counted at their abandon time), and whether the abandon time is included at all. The COPC standard's guidance is that if ASA is used, the distribution of answer speed around the average must also be reported, because two queues with the same ASA can have very different tails.",
+"arText": "الـ ASA هو متوسط الوقت اللي الاتصالات بتستناه قبل ما يترد عليها. فيه اختيارين مستخبيين جواه: هل المتوسط على الاتصالات المترد عليها بس ولا على كل الاتصالات (باحتساب المسيوبة بوقت سيبها)، وهل وقت السيب داخل أصلاً. إرشاد معيار COPC إنه لو الـ ASA مستخدم، لازم يتقرير كمان توزيع سرعة الرد حوالين المتوسط، لأن طابورين بنفس الـ ASA ممكن يبقى عندهم ذيول مختلفة جداً."
 },
 {
 "section": "Abandonment rate",
 "ar": "نسبة التخلي",
-"text": "Abandonment rate is the share of contacts that hang up after the automated menu but before reaching a person, as a percentage of contacts offered. The definition depends on the abandon threshold: a queue that counts only abandonments after five seconds will report a lower rate than one that counts every hang-up. The COPC standard notes that where there is an automated menu a short abandon threshold should not be used, and that abandon and speed-of-answer targets should be mathematically consistent with each other."
+"text": "Abandonment rate is the share of contacts that hang up after the automated menu but before reaching a person, as a percentage of contacts offered. The definition depends on the abandon threshold: a queue that counts only abandonments after five seconds will report a lower rate than one that counts every hang-up. The COPC standard notes that where there is an automated menu a short abandon threshold should not be used, and that abandon and speed-of-answer targets should be mathematically consistent with each other.",
+"arText": "الـ abandonment rate هي حصة الاتصالات اللي بتتقفل بعد القائمة الآلية وقبل ما توصل لإنسان، كنسبة من الاتصالات المعروضة. التعريف بيعتمد على حد التخلي: طابور بيحسب التخلي بعد خمس ثواني بس هيبلّغ نسبة أقل من واحد بيحسب كل قفل. معيار COPC بيقول إنه لما يبقى فيه قائمة آلية مايستخدمش حد تخلي قصير، وإن أهداف الـ abandon وسرعة الرد لازم يبقوا متسقين رياضياً مع بعض."
 },
 {
 "section": "Average handle time",
 "ar": "متوسط زمن المعالجة",
-"text": "Handle time is the time spent handling a transaction, including talk time, hold time and after-call work, divided by transactions handled. The COPC standard's definition includes after-call work explicitly. Systems differ in what they count: some exclude hold, some round per call, some start the clock at the menu rather than at the agent. Two reports of handle time from two systems in the same operation will rarely agree, and the difference is usually the after-call work."
+"text": "Handle time is the time spent handling a transaction, including talk time, hold time and after-call work, divided by transactions handled. The COPC standard's definition includes after-call work explicitly. Systems differ in what they count: some exclude hold, some round per call, some start the clock at the menu rather than at the agent. Two reports of handle time from two systems in the same operation will rarely agree, and the difference is usually the after-call work.",
+"arText": "الـ handle time هو الوقت اللي بيتصرف في معالجة معاملة، بما فيه وقت الكلام، ووقت الهولد، والشغل بعد المكالمة، مقسوم على المعاملات المعالجة. تعريف معيار COPC بيشمل الشغل بعد المكالمة صريح. والأنظمة بتختلف في اللي بتحسبه: بعضها بيستثني الهولد، وبعضها بيقرّب لكل مكالمة، وبعضها بيبدأ الساعة من القائمة مش من الـ agent. تقريرين للـ handle time من سيستمين في نفس العملية نادراً ما يتفقوا، والفرق عادةً هو الشغل بعد المكالمة."
 },
 {
 "section": "Occupancy and utilization divide by different things",
 "ar": "الإشغال والاستغلال",
-"text": "Occupancy is handle time divided by handle time plus available time. Utilization is productive time plus available time, divided by paid onsite hours. The first asks how busy people are when they are on the queue; the second asks how much of the paid day goes to the queue at all. Neither is above the other by definition: the gap between them is paid time off the queue (breaks, meetings, coaching), so whichever comes out larger depends on which is bigger in that operation, the off-queue time or the idle-but-ready time."
+"text": "Occupancy is handle time divided by handle time plus available time. Utilization is productive time plus available time, divided by paid onsite hours. The first asks how busy people are when they are on the queue; the second asks how much of the paid day goes to the queue at all. Neither is above the other by definition: the gap between them is paid time off the queue (breaks, meetings, coaching), so whichever comes out larger depends on which is bigger in that operation, the off-queue time or the idle-but-ready time.",
+"arText": "الـ occupancy هو وقت المعالجة مقسوم على وقت المعالجة + الوقت المتاح. والـ utilization هو الوقت الإنتاجي + الوقت المتاح، مقسوم على ساعات الحضور المدفوعة. الأول بيسأل قد إيه الناس مشغولين وهم على الطابور؛ والتاني بيسأل قد إيه من اليوم المدفوع بيروح للطابور أصلاً. مفيش واحد فيهم أعلى من التاني بالتعريف: الفرق بينهم هو وقت مدفوع بره الطابور (بريكات، اجتماعات، كوتشينج)، فاللي يطلع أكبر بيعتمد على الأكبر في العملية دي، الوقت اللي بره الطابور ولا الوقت اللي فاضي بس جاهز."
 },
 {
 "section": "Adherence, conformance and attainment",
 "ar": "الالتزام بالجدول",
-"text": "The three measures answer different questions and the COPC standard lists them as examples rather than prescribing one. Schedule adherence asks whether each person followed their own schedule as planned. Schedule conformance asks whether the total available hours matched the hours scheduled. Schedule attainment asks whether the right number of people were present in each interval compared to the schedule. A team can conform, in total hours, while failing adherence, because the hours landed in the wrong intervals."
+"text": "The three measures answer different questions and the COPC standard lists them as examples rather than prescribing one. Schedule adherence asks whether each person followed their own schedule as planned. Schedule conformance asks whether the total available hours matched the hours scheduled. Schedule attainment asks whether the right number of people were present in each interval compared to the schedule. A team can conform, in total hours, while failing adherence, because the hours landed in the wrong intervals.",
+"arText": "التلات مقاييس بيردوا على أسئلة مختلفة ومعيار COPC بيذكرهم كأمثلة مش بيفرض واحد. الـ schedule adherence بيسأل هل كل شخص مشي على جدوله زي ما اتخطط. والـ schedule conformance بيسأل هل إجمالي الساعات المتاحة طابق الساعات المجدولة. والـ schedule attainment بيسأل هل العدد الصح كان موجود في كل إنترفال مقارنة بالجدول. فريق يقدر يعمل conformance في إجمالي الساعات ويفشل في الـ adherence، لأن الساعات وقعت في الإنترفالات الغلط."
 },
 {
 "section": "Attrition and shrinkage definitions",
 "ar": "الدوران ونقص الوقت",
-"text": "Attrition is leavers who were backfilled as a percentage of total heads, measured in heads and not FTE, annualised from at least one month of data, excluding people who leave during training. Shrinkage has several definitions; the one the COPC standard finds most useful is the estimated amount of scheduled time that will not be realised because of absenteeism, sick and late time, training, coaching, team meetings and similar activities that are not in the work schedule."
+"text": "Attrition is leavers who were backfilled as a percentage of total heads, measured in heads and not FTE, annualised from at least one month of data, excluding people who leave during training. Shrinkage has several definitions; the one the COPC standard finds most useful is the estimated amount of scheduled time that will not be realised because of absenteeism, sick and late time, training, coaching, team meetings and similar activities that are not in the work schedule.",
+"arText": "الـ attrition هو الخارجين اللي اتعوضوا كنسبة من إجمالي الرؤوس، بالعدد مش بالـ FTE، ومسنوي من شهر داتا على الأقل، وباستثناء اللي بيسيبوا أثناء التدريب. والـ shrinkage ليه تعريفات كتير؛ واللي معيار COPC بيلاقيه أنفع هو المقدار التقديري من الوقت المجدول اللي مش هيتحقق بسبب الغياب والمرض والتأخير والتدريب والكوتشينج واجتماعات الفريق وأنشطة مشابهة مش في جدول الشغل."
 }
 ]
 },
@@ -1665,27 +1702,32 @@
 {
 "section": "One queue, two questions",
 "ar": "مستوى الخدمة ومتوسط الانتظار",
-"text": "Service level asks how often the queue was fast enough; ASA asks how long the average wait was. They are not interchangeable. A queue that answers 80% within twenty seconds can have a comfortable ASA and a terrible tail, because the last 20% waited a long time. A queue can also have a good ASA and a poor service level if most waits are just over the threshold. Reporting one without the other hides the shape of the experience."
+"text": "Service level asks how often the queue was fast enough; ASA asks how long the average wait was. They are not interchangeable. A queue that answers 80% within twenty seconds can have a comfortable ASA and a terrible tail, because the last 20% waited a long time. A queue can also have a good ASA and a poor service level if most waits are just over the threshold. Reporting one without the other hides the shape of the experience.",
+"arText": "الـ service level بيسأل الطابور كان سريع كفاية قد إيه؛ والـ ASA بيسأل متوسط الانتظار كان قد إيه. مش بدائل. طابور بيرد على 80% في خلال عشرين ثانية ممكن يكون ASA مريح وذيل فظيع، لأن آخر 20% استنوا كتير. وطابور ممكن يكون ASA كويس وservice level ضعيف لو معظم الانتظارات عدّت الحد بشوية. تبليغ واحد من غير التاني بيخبي شكل التجربة."
 },
 {
 "section": "The tail is where the complaints are",
 "ar": "آخر الطابور",
-"text": "The average wait is a summary that a long tail barely moves. The 90th percentile answer time is the measure that tracks what customers describe when they say they were left waiting, and it is cheap to compute from the same data. A plan that holds the average and lets the 90th percentile drift is a plan that looks stable in the report and feels worse on the phone."
+"text": "The average wait is a summary that a long tail barely moves. The 90th percentile answer time is the measure that tracks what customers describe when they say they were left waiting, and it is cheap to compute from the same data. A plan that holds the average and lets the 90th percentile drift is a plan that looks stable in the report and feels worse on the phone.",
+"arText": "متوسط الانتظار ملخص بيحرّكه الذيل الطويل بصعوبة. وقت الرد عند النسبة المئوية 90 هو المقياس اللي بيتابع اللي العملاء بيوصفوه لما يقولوا إنهم اتسابوا مستنيين، وحسابه رخيص من نفس الداتا. خطة بتحافظ على المتوسط وتسيب الـ 90 تزيغ هي خطة بتبان مستقرة في التقرير ووحشة على التليفون."
 },
 {
 "section": "Deferred channels use cycle time",
 "ar": "القنوات المؤجلة",
-"text": "Email, cases and messages are measured by on-time completion against a cycle time, and by backlog, not by service level in seconds. The COPC standard separates real-time transactions, where the customer is present and waiting, from deferred transactions, where the centre decides when to process, and sets different metrics for each. Applying a twenty-second target to email produces a requirement that no operation can meet and no customer asked for."
+"text": "Email, cases and messages are measured by on-time completion against a cycle time, and by backlog, not by service level in seconds. The COPC standard separates real-time transactions, where the customer is present and waiting, from deferred transactions, where the centre decides when to process, and sets different metrics for each. Applying a twenty-second target to email produces a requirement that no operation can meet and no customer asked for.",
+"arText": "الإيميل والكيسات والرسايل بتتقاس بالإنجاز في الوقت مقابل cycle time، وبالـ backlog، مش بـ service level بالثواني. معيار COPC بيفصل المعاملات اللحظية، اللي العميل فيها موجود ومستني، عن المؤجلة، اللي المركز بيقرر إمتى يعالجها، وبيحدد مقاييس مختلفة لكل واحدة. تطبيق هدف عشرين ثانية على الإيميل بينتج احتياج مفيش عملية تقدر تحققه ومفيش عميل طلبه."
 },
 {
 "section": "Reporting that survives a review",
 "ar": "التقرير اللي يصمد",
-"text": "A service report that survives a review states the denominator, the threshold, the interval grain and the period, and it shows the distribution beside the average. It also separates the intervals that missed from the day that missed, because a day at 79% against an 80% target can be one bad hour and nineteen fine ones, and the action is different in each case."
+"text": "A service report that survives a review states the denominator, the threshold, the interval grain and the period, and it shows the distribution beside the average. It also separates the intervals that missed from the day that missed, because a day at 79% against an 80% target can be one bad hour and nineteen fine ones, and the action is different in each case.",
+"arText": "تقرير خدمة بيعيش في مراجعة بيقول المقام، والحد، وحبيبة الإنترفال، والفترة، وبيوضح التوزيع جنب المتوسط. وكمان بيفصل الإنترفالات اللي ضيّعت عن اليوم اللي ضيّع، لأن يوم عند 79% مقابل هدف 80% ممكن يكون ساعة وحشة وتسعتاشر كويسة، والتصرف مختلف في كل حالة."
 },
 {
 "section": "Targets that pull against each other",
 "ar": "أهداف متعارضة",
-"text": "A service level target, an occupancy target and an abandonment target cannot all be set independently: for a given volume and handle time, choosing two determines the third. An operation that sets a high service level, a high occupancy and a low abandonment has set an impossible target and will spend the year explaining why one of the three is missed. The planning team's job is to show the three-way trade before the targets are fixed."
+"text": "A service level target, an occupancy target and an abandonment target cannot all be set independently: for a given volume and handle time, choosing two determines the third. An operation that sets a high service level, a high occupancy and a low abandonment has set an impossible target and will spend the year explaining why one of the three is missed. The planning team's job is to show the three-way trade before the targets are fixed.",
+"arText": "هدف service level وهدف occupancy وهدف abandonment ماينفعوش يتحددوا كلهم مستقلين: لفوليوم وhandle time معينين، اختيار اتنين بيحدد التالت. العملية اللي بتحط service level عالي وoccupancy عالي وabandonment واطي حطت هدف مستحيل وهتقضي السنة تشرح ليه واحد من التلاتة بيضيع. شغلة فريق التخطيط إنه يوضح المقايضة التلاتية قبل ما الأهداف تتثبت."
 }
 ]
 },
@@ -1699,27 +1741,32 @@
 {
 "section": "Adherence at interval level",
 "ar": "الالتزام على مستوى الفترة",
-"text": "Adherence is an interval measure. Compute it per interval and then report the intervals that missed, not only the day's average, because a day at 92% can be eleven clean intervals and one where half the team was late back from break. The COPC standard's real-time item asks for adherence to be managed at interval level, which is the level at which the queue feels it."
+"text": "Adherence is an interval measure. Compute it per interval and then report the intervals that missed, not only the day's average, because a day at 92% can be eleven clean intervals and one where half the team was late back from break. The COPC standard's real-time item asks for adherence to be managed at interval level, which is the level at which the queue feels it.",
+"arText": "الـ adherence مقياس إنترفالات. احسبه لكل إنترفال وبعدها بلّغ الإنترفالات اللي ضيّعت، مش متوسط اليوم بس، لأن يوم عند 92% ممكن يكون حداشر إنترفال نضيف وواحد نص الفريق رجع فيه متأخر من البريك. بند الـ real-time في معيار COPC بيطلب إدارة الـ adherence على مستوى الإنترفال، وهو المستوى اللي الطابور بيحسه."
 },
 {
 "section": "The tolerance decides the number",
 "ar": "هامش السماح",
-"text": "Adherence needs a tolerance: whether a break taken five minutes late counts as adhered. A tight tolerance produces a low adherence figure that is mostly noise, and a loose one produces a high figure that hides real gaps. Most operations publish the tolerance with the number, for example within five minutes of the scheduled time, and apply it consistently to breaks, starts and finishes. Changing the tolerance to improve the figure is the most common way an adherence report stops being believed."
+"text": "Adherence needs a tolerance: whether a break taken five minutes late counts as adhered. A tight tolerance produces a low adherence figure that is mostly noise, and a loose one produces a high figure that hides real gaps. Most operations publish the tolerance with the number, for example within five minutes of the scheduled time, and apply it consistently to breaks, starts and finishes. Changing the tolerance to improve the figure is the most common way an adherence report stops being believed.",
+"arText": "الـ adherence محتاج tolerance: هل بريك اتاخد متأخر خمس دقايق يتحسب التزام. Tolerance ضيق بينتج رقم adherence واطي أغلبه ضوضاء، وواسع بينتج رقم عالي بيخبي فجوات حقيقية. معظم العمليات بتعلن الـ tolerance مع الرقم، مثلاً في خلال خمس دقايق من الميعاد المجدول، وبتطبقه بثبات على البريكات والبدايات والنهايات. تغيير الـ tolerance لتحسين الرقم أشهر طريقة يفقد بيها تقرير adherence مصداقيته."
 },
 {
 "section": "Conformance and attainment answer different questions",
 "ar": "المطابقة والتحقيق",
-"text": "Conformance compares the total hours available with the total hours scheduled, so it can be perfect while the hours are in the wrong places. Attainment compares the staff present in each interval with the staff required, so it can be poor while conformance is perfect. A report that shows only one of the two invites the wrong fix: conformance problems are rostering problems, attainment problems are usually adherence or forecast problems."
+"text": "Conformance compares the total hours available with the total hours scheduled, so it can be perfect while the hours are in the wrong places. Attainment compares the staff present in each interval with the staff required, so it can be poor while conformance is perfect. A report that shows only one of the two invites the wrong fix: conformance problems are rostering problems, attainment problems are usually adherence or forecast problems.",
+"arText": "الـ conformance بيقارن إجمالي الساعات المتاحة بإجمالي الساعات المجدولة، فيقدر يبقى كامل والساعات في الأماكن الغلط. والـ attainment بيقارن الـ staff الموجود في كل إنترفال بالـ staff المطلوب، فيقدر يبقى وحش والـ conformance كامل. تقرير بيوضح واحد بس من الاتنين بيدعو للتصليح الغلط: مشاكل الـ conformance مشاكل rostering، ومشاكل الـ attainment عادةً مشاكل adherence أو فوركاست."
 },
 {
 "section": "Forecast accuracy as a delivery measure",
 "ar": "دقة التوقع كمقياس",
-"text": "Forecast accuracy is a delivery measure in the same family, because the plan is only as good as the numbers it was built from. For scheduling, the useful form is the percentage of intervals whose forecast staffing requirement was within a stated band of the plan, measured interval by interval. For capacity, peak accuracy and run-rate accuracy, the share of days whose peak or overall level was within the band, are the ones the COPC standard names."
+"text": "Forecast accuracy is a delivery measure in the same family, because the plan is only as good as the numbers it was built from. For scheduling, the useful form is the percentage of intervals whose forecast staffing requirement was within a stated band of the plan, measured interval by interval. For capacity, peak accuracy and run-rate accuracy, the share of days whose peak or overall level was within the band, are the ones the COPC standard names.",
+"arText": "دقة الفوركاست مقياس تنفيذ في نفس العيلة، لأن الخطة قد ما هي كويسة بقدر الأرقام اللي اتبنت عليها. للـ scheduling، الشكل المفيد هو نسبة الإنترفالات اللي احتياج الـ staffing المتوقع فيها كان جوه نطاق معلن من الخطة، بقياس إنترفال بإنترفال. وللكاباسيتي، دقة الذروة ودقة الـ run rate، أي حصة الأيام اللي ذروتها أو مستواها العام كان جوه النطاق، هما اللي معيار COPC بيسمّيهم."
 },
 {
 "section": "One dashboard, four questions",
 "ar": "لوحة واحدة أربع أسئلة",
-"text": "A delivery dashboard that answers four questions is enough: did we forecast the demand (accuracy), did we schedule enough people (attainment against requirement), did they arrive (adherence and conformance), and did the customer get served (service level, ASA, abandonment). Each question has a different owner, and a dashboard that mixes them lets each owner point at someone else's number."
+"text": "A delivery dashboard that answers four questions is enough: did we forecast the demand (accuracy), did we schedule enough people (attainment against requirement), did they arrive (adherence and conformance), and did the customer get served (service level, ASA, abandonment). Each question has a different owner, and a dashboard that mixes them lets each owner point at someone else's number.",
+"arText": "داشبورد تنفيذ بيرد على أربع أسئلة كفاية: عملنا فوركاست للطلب (الدقة)، وجدولنا ناس كفاية (الـ attainment مقابل الاحتياج)، وحضروا (الـ adherence والـ conformance)، والعميل اخدم (service level، ASA، abandonment). كل سؤال ليه مالك مختلف، وداشبورد بيخلطهم بيخلي كل مالك يشاور على رقم حد تاني."
 }
 ]
 },
@@ -1733,27 +1780,32 @@
 {
 "section": "Cost per paid hour and cost per productive hour",
 "ar": "تكلفة الساعة",
-"text": "Two costs matter and they are different. Cost per paid hour is the wage, the employer contributions and the overhead divided by paid hours; it is what the budget is built from. Cost per productive hour is the same money divided by the hours actually on the queue, so it is higher by the shrinkage factor: at 30% shrinkage a paid hour of 100 costs 143 as a productive hour. Plans are budgeted in the first and argued in the second, which is why the two figures should be shown together."
+"text": "Two costs matter and they are different. Cost per paid hour is the wage, the employer contributions and the overhead divided by paid hours; it is what the budget is built from. Cost per productive hour is the same money divided by the hours actually on the queue, so it is higher by the shrinkage factor: at 30% shrinkage a paid hour of 100 costs 143 as a productive hour. Plans are budgeted in the first and argued in the second, which is why the two figures should be shown together.",
+"arText": "فيه تكلفتين مهمين ومختلفين. التكلفة لكل ساعة مدفوعة هي الأجر ومساهمات صاحب العمل والتكاليف العامة مقسومة على الساعات المدفوعة؛ وهي اللي الموازنة بتتبني عليها. والتكلفة لكل ساعة إنتاجية هي نفس الفلوس مقسومة على الساعات اللي على الطابور فعلاً، فبتبقى أعلى بمعامل الـ shrinkage: عند shrinkage 30% الساعة المدفوعة بـ 100 تكلّف 143 كساعة إنتاجية. الخطط بتتموّل بالأولى وتتناقش بالتانية، وده سبب إن الرقمين لازم يتعرضوا مع بعض."
 },
 {
 "section": "Cost per contact",
 "ar": "تكلفة الاتصال",
-"text": "Cost per contact is total cost divided by contacts handled, and it moves with three things: handle time, the wage, and the occupancy achieved. A fall in cost per contact can mean a better operation or a queue that is running hot and losing contacts, because the contacts that abandoned are not in the denominator. Reported beside service level and abandonment, it is a useful figure; reported alone, it rewards exactly the behaviour a service operation should avoid."
+"text": "Cost per contact is total cost divided by contacts handled, and it moves with three things: handle time, the wage, and the occupancy achieved. A fall in cost per contact can mean a better operation or a queue that is running hot and losing contacts, because the contacts that abandoned are not in the denominator. Reported beside service level and abandonment, it is a useful figure; reported alone, it rewards exactly the behaviour a service operation should avoid.",
+"arText": "التكلفة لكل اتصال هي التكلفة الكلية مقسومة على الاتصالات المعالجة، وبتتحرك بتلات حاجات: الـ handle time، والأجر، والـ occupancy المحقق. نزول في التكلفة لكل اتصال ممكن يعني عملية أحسن أو طابور شغال سخن وبيفقد اتصالات، لأن الاتصالات اللي سابت مش في المقام. مقروءة جنب الـ service level والـ abandonment، رقم مفيد؛ ومقروءة لوحدها، بتكافئ بالظبط السلوك اللي عملية خدمة المفروض تتجنبه."
 },
 {
 "section": "Utilization as the standard measures it",
 "ar": "الاستغلال في المعيار",
-"text": "The COPC standard defines CSS utilization as productive time plus available time, divided by paid onsite hours, and lists 86% as the benchmark for it. Productive time includes handling contacts and working on other customer transactions; available time is time waiting for a transaction. That definition deliberately excludes breaks, meetings and training, which is what makes it a different number from occupancy and why the two should never be compared directly."
+"text": "The COPC standard defines CSS utilization as productive time plus available time, divided by paid onsite hours, and lists 86% as the benchmark for it. Productive time includes handling contacts and working on other customer transactions; available time is time waiting for a transaction. That definition deliberately excludes breaks, meetings and training, which is what makes it a different number from occupancy and why the two should never be compared directly.",
+"arText": "معيار COPC بيعرّف CSS utilization كالوقت الإنتاجي + الوقت المتاح، مقسوم على ساعات الحضور المدفوعة، وبيذكر 86% كمعيار ليها. الوقت الإنتاجي بيشمل معالجة الاتصالات والشغل على معاملات عملاء تانية؛ والوقت المتاح هو وقت انتظار معاملة. التعريف ده بيستثني عن قصد البريكات والاجتماعات والتدريب، وده اللي بيخليه رقم مختلف عن الـ occupancy وسبب إن الاتنين مايتقارنوش مباشرة."
 },
 {
 "section": "Handle time is a quality measure in disguise",
 "ar": "زمن المعالجة والجودة",
-"text": "Average handle time is the most gamed number in the operation, because it is the one an agent can move. Cutting after-call work short raises the volume handled and lowers the cost per contact while pushing work into repeat contacts, which appear as new volume next week. The defence is to read handle time beside repeat contact and first-contact-resolution measures, and to treat a sudden fall in handle time as a question rather than an achievement."
+"text": "Average handle time is the most gamed number in the operation, because it is the one an agent can move. Cutting after-call work short raises the volume handled and lowers the cost per contact while pushing work into repeat contacts, which appear as new volume next week. The defence is to read handle time beside repeat contact and first-contact-resolution measures, and to treat a sudden fall in handle time as a question rather than an achievement.",
+"arText": "الـ average handle time أكتر رقم بيتلاعب فيه في العملية، لأنه الرقم اللي الـ agent يقدر يحركه. تقصير الشغل بعد المكالمة بيرفع الفوليوم المعالج وبيقلل التكلفة لكل اتصال وهو بيزق شغل لاتصالات متكررة، وبتظهر كفوليوم جديد الأسبوع الجاي. الدفاع إنك تقرا الـ handle time جنب مقاييس الاتصال المتكرر والحل من أول مرة، وتتعامل مع نزول مفاجئ في الـ handle time كسؤال مش كإنجاز."
 },
 {
 "section": "The cost of a point of service",
 "ar": "تكلفة نقطة الخدمة",
-"text": "The cost of a point of service level is computable: staff the interval at the target, then at one agent less and one agent more, and price the difference in paid hours. Around the target, one agent in a peak interval can be worth several points, so the cost per point is low there and rises steeply above the knee of the curve. Quoting cost per point at the current plan, rather than as an average, is what makes a service level conversation a business conversation."
+"text": "The cost of a point of service level is computable: staff the interval at the target, then at one agent less and one agent more, and price the difference in paid hours. Around the target, one agent in a peak interval can be worth several points, so the cost per point is low there and rises steeply above the knee of the curve. Quoting cost per point at the current plan, rather than as an average, is what makes a service level conversation a business conversation.",
+"arText": "تكلفة نقطة service level قابلة للحساب: زوّد الإنترفال على الهدف، وبعدين بـ agent أقل وagent أكتر، وسعّر الفرق بالساعات المدفوعة. حوالين الهدف، agent واحد في إنترفال ذروة ممكن يساوي كذا نقطة، فالتكلفة لكل نقطة واطية هناك وبتطلع بحدة فوق رُكبة المنحنى. ذكر التكلفة لكل نقطة عند الخطة الحالية، مش كمتوسط، هو اللي بيخلي كلام الـ service level كلام بيزنس."
 }
 ]
 },
