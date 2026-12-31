@@ -2,14 +2,21 @@
 // chunked, indexed in the browser, and retrieved per question.
 //
 // No server and no build step: kb/kb.json is fetched once, lazily, the first time
-// something asks a question. The index is a plain BM25 over the chunk text plus a
-// title/section boost and a phrase bonus - at this size (a hundred-odd passages)
-// lexical retrieval finds the right passage, and it can be explained to the person
-// reading the answer.
+// something asks a question. Retrieval has two layers. BM25 over the chunk text,
+// with a title/section boost and a phrase bonus, matches the words. js/kb-semantic.js
+// matches what the question is about: it folds the question and the passages to the
+// same bilingual concept groups, so "what brings shrinkage down" and "إزاي أقلل
+// الـ shrinkage" are the same question to it, and so is a passage that says
+// "lowering shrinkage". The two scores are added, and a concept the best passage
+// shares with the question counts toward coverage - so a question the shelf does
+// answer is not refused just because it used different words. A question that
+// matches no specific concept is still refused, on the words alone.
 //
 // Every chunk carries its document's title and URL, so an answer can always be
 // traced back to the passage it came from. Nothing here invents text: retrieval
 // only ever returns passages that are in the file.
+
+import { analyzeText, passageProfile, conceptIdf, strengthOf, ABOUT } from "./kb-semantic.js";
 
 const STOP = new Set(
   `a an and are as at be been being but by can could did do does doing done for from had has have having he her here hers him his how i if in into is it its itself just me more most my no nor not of off on once only or other our out over own same she should so some such than that the their them then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your about above after again against all am any because before below between both during each few further myself ourselves yourself yourselves ours theirs you're it's don't doesn't isn't aren't we're they're i'm there's what's how's can't won't shouldn't wouldn't couldn't let's also may might must shall using use used get got give given make makes made say says said see seen tell told want need needs know knows think like way well much many even still yet ever never always often sometimes usually per each via vs etc eg ie`
@@ -151,6 +158,7 @@ export function buildIndex(documents, glossary = null) {
       const body = tokenize([text, ar, ar, arText].filter(Boolean).join(" "));
       const head = tokenize(`${doc.title || ""} ${chunk.section || ""}`);
       const sectionTokens = tokenize(chunk.section || "");
+      const sig = passageProfile([text, ar, arText].filter(Boolean).join(" "), doc.title || "", chunk.section || "");
       chunks.push({
         n: chunks.length,
         docId: meta.id,
@@ -166,6 +174,8 @@ export function buildIndex(documents, glossary = null) {
         sectionTokens,
         grams: new Set(bigrams(body)),
         len: body.length || 1,
+        objects: sig.objects,
+        intents: sig.intents,
       });
     });
   }
@@ -174,7 +184,16 @@ export function buildIndex(documents, glossary = null) {
     for (const term of new Set([...c.tokens, ...c.head])) df.set(term, (df.get(term) || 0) + 1);
   }
   const avgLen = chunks.reduce((s, c) => s + c.len, 0) / (chunks.length || 1);
-  return { documents: docs, chunks, df, avgLen, size: chunks.length, glossary: glossary || { terms: [], contrasts: [] } };
+  const conceptWeights = conceptIdf(chunks);
+  return {
+    documents: docs,
+    chunks,
+    df,
+    avgLen,
+    size: chunks.length,
+    conceptIdf: conceptWeights,
+    glossary: glossary || { terms: [], contrasts: [] },
+  };
 }
 
 const idf = (index, term) => {
@@ -192,10 +211,25 @@ const HEAD_BOOST = 2.2;
 const DEFINITION_BOOST = 2;
 const PHRASE_BOOST = 1.25;
 const AR_BOOST = 1.7;
+// What a shared concept is worth at most, in the same units as the lexical
+// score. Squashed, so the difference between "about it" and "mentions it" cannot
+// grow without limit; banded, so a passage about the right concept can outrank a
+// passage that merely shares a word.
+const SEMANTIC_BAND = 10;
+// A passage that does the right thing to the right concept (lower it, measure
+// it) edges ahead of the passages that only name it.
+const INTENT_BONUS = 0.45;
+// A question answered in different words is still answered: the best passage
+// sharing every specific concept the question names counts as covered.
+const SEMANTIC_COVERED = 0.85;
 
-export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
+export function search(index, query, { k = 5, minMatch = 0.34, semantic = true } = {}) {
   if (!index || !index.chunks.length) return { hits: [], match: 0, terms: [] };
   const tokens = tokenize(query);
+  // What the question is about, in the shelf's own concepts. Off, the search is
+  // the plain lexical one, which is what the before-and-after measurement runs.
+  const qSig = semantic ? analyzeText(query) : { objects: new Set(), intents: new Set() };
+  const conceptWeights = index.conceptIdf || new Map();
   const terms = [...new Set(tokens)];
   if (!terms.length) return { hits: [], match: 0, terms: [] };
   const grams = bigrams(tokens);
@@ -208,7 +242,7 @@ export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
   const total = weigh.reduce((s, t) => s + idf(index, t), 0) || 1;
   const scored = [];
   for (const c of index.chunks) {
-    let score = 0;
+    let lexical = 0;
     const tf = new Map();
     for (const t of c.tokens) tf.set(t, (tf.get(t) || 0) + 1);
     for (const term of terms) {
@@ -218,16 +252,52 @@ export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
       const f = tf.get(term) || 0;
       if (f) {
         const norm = f * (K1 + 1);
-        score += w * idf(index, term) * (norm / (f + K1 * (1 - B + (B * c.len) / index.avgLen)));
+        lexical += w * idf(index, term) * (norm / (f + K1 * (1 - B + (B * c.len) / index.avgLen)));
       }
-      if (c.headSet.has(term)) score += w * idf(index, term) * HEAD_BOOST;
+      if (c.headSet.has(term)) lexical += w * idf(index, term) * HEAD_BOOST;
     }
-    for (const g of grams) if (c.grams.has(g)) score += PHRASE_BOOST;
-    if (c.sectionTokens.length && c.sectionTokens.length <= 3 && c.sectionTokens.every((t) => terms.includes(t))) score += DEFINITION_BOOST;
-    if (score > 0) scored.push({ chunk: c, score });
+    for (const g of grams) if (c.grams.has(g)) lexical += PHRASE_BOOST;
+    if (c.sectionTokens.length && c.sectionTokens.length <= 3 && c.sectionTokens.every((t) => terms.includes(t))) lexical += DEFINITION_BOOST;
+
+    // The meaning layer: a passage about the same concept is a candidate even
+    // when it shares no word with the question, and a passage that also does the
+    // same thing to that concept (lower it, measure it, explain it) edges ahead
+    // of the passages that only name it.
+    let concept = 0;
+    if (qSig.objects.size && c.objects && c.objects.size) {
+      let weight = 0;
+      for (const id of qSig.objects) {
+        const about = c.objects.get(id);
+        if (!about) continue;
+        weight += (0.5 + strengthOf(id)) * (conceptWeights.get(id) || 1) * about;
+      }
+      if (weight) {
+        let intentHit = false;
+        for (const id of qSig.intents) {
+          if (c.intents.has(id)) {
+            intentHit = true;
+            break;
+          }
+        }
+        concept = weight * (intentHit ? 1 + INTENT_BONUS : 1);
+      }
+    }
+    if (lexical > 0 || concept > 0) scored.push({ chunk: c, lexical, concept });
   }
-  scored.sort((a, b) => b.score - a.score || a.chunk.n - b.chunk.n);
-  const hits = scored.slice(0, Math.max(1, k));
+
+  // The two scores are added, but the concept side is squashed into a fixed
+  // band before it is: a concept shared by forty passages must not flatten the
+  // lexical differences that decide which of the forty answers the question, and
+  // it must still be worth more than a weak lexical hit on an unrelated passage.
+  // The concept side is measured against the strongest concept match in this
+  // question, not against an absolute scale: a passage that is four times as much
+  // about the question as another should lead it, and a concept shared by forty
+  // passages must not flatten the lexical differences inside those forty.
+  const strongest = scored.reduce((m, s) => (s.concept > m ? s.concept : m), 0) || 1;
+  const ranked = scored
+    .map((s) => ({ ...s, score: s.lexical + SEMANTIC_BAND * (s.concept / strongest) }))
+    .sort((a, b) => b.score - a.score || b.lexical - a.lexical || a.chunk.n - b.chunk.n);
+  const hits = ranked.slice(0, Math.max(1, k));
 
   // How much of the question the best passages actually cover: the share of the
   // query's information weight that the returned chunks contain. A question the
@@ -258,6 +328,56 @@ export function search(index, query, { k = 5, minMatch = 0.34 } = {}) {
       hits.unshift(pick);
       finalMatch = Math.max(match, 0.45);
     }
+  }
+
+  // One shared rare word is not coverage. "What is the capital of Japan" shares
+  // "capital" with a passage about a site decision, and that single word carried
+  // half the question's weight. When the question has several content words, one
+  // of them is not enough to answer it.
+  if (concepts.length >= 2 && covered.size <= 1) finalMatch = Math.min(finalMatch, 0.3);
+
+  // Coverage from meaning. A question can name the right concept and use none of
+  // the passage's words - "what brings shrinkage down" against a passage about
+  // lowering it. Only specific concepts lift the answer over the refusal line, so
+  // an off-topic question that happens to share a generic word stays refused.
+  // The passage that is about the question's concepts leads, even when a passage
+  // that merely mentions them scored higher on the words: the same rule the
+  // Latin-term case above uses, and the reason an answer stops opening with the
+  // wrong passage.
+  if (semantic && qSig.objects.size && hits.length) {
+    let total = 0;
+    let specificTotal = 0;
+    for (const id of qSig.objects) {
+      const w = strengthOf(id) * (conceptWeights.get(id) || 1);
+      total += w;
+      if (strengthOf(id) >= 0.8) specificTotal += w;
+    }
+    const shareOf = (chunk) => {
+      let covered = 0;
+      let specificCovered = 0;
+      for (const id of qSig.objects) {
+        if (!chunk.objects || (chunk.objects.get(id) || 0) < ABOUT) continue;
+        const w = strengthOf(id) * (conceptWeights.get(id) || 1);
+        covered += w;
+        if (strengthOf(id) >= 0.8) specificCovered += w;
+      }
+      return { share: total ? covered / total : 0, specificShare: specificTotal ? specificCovered / specificTotal : 0 };
+    };
+    let pick = 0;
+    let pickShare = shareOf(hits[0].chunk);
+    for (let i = 1; i < hits.length; i++) {
+      const share = shareOf(hits[i].chunk);
+      if (share.specificShare > pickShare.specificShare + 1e-9) {
+        pick = i;
+        pickShare = share;
+      }
+    }
+    if (pick > 0) {
+      const [moved] = hits.splice(pick, 1);
+      hits.unshift(moved);
+    }
+    if (specificTotal && pickShare.specificShare >= 0.75) finalMatch = Math.max(finalMatch, SEMANTIC_COVERED);
+    else if (specificTotal && pickShare.specificShare >= 0.5) finalMatch = Math.max(finalMatch, 0.6);
   }
 
   return { hits: hits.map((h) => ({ ...h, match: finalMatch })), match: finalMatch, terms };

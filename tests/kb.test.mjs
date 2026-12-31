@@ -257,11 +257,18 @@ console.log("an Arabic question reaches the Arabic passage");
   const before = buildIndex(KB.documents, KB.glossary);
   const after = buildIndex(withArabic, KB.glossary);
   const q = "إزاي أحسب عدد الموظفين المدفوعين من الاحتياج الإنتاجي؟";
-  const b = search(before, q, { k: 3 });
-  const a = search(after, q, { k: 3 });
-  ok("without Arabic text the hit is wrong or weak", !b.hits.length || b.hits[0].chunk.section !== "The arithmetic of the uplift", b.hits[0] && b.hits[0].chunk.section);
-  ok("with Arabic text it lands on the passage", a.hits[0] && a.hits[0].chunk.section === "The arithmetic of the uplift", a.hits[0] && a.hits[0].chunk.section);
-  ok("and the coverage rises", a.match > b.match, `${b.match.toFixed(2)} -> ${a.match.toFixed(2)}`);
+  // On the words alone, the Arabic text is the only route to an English passage.
+  const bLexical = search(before, q, { k: 3, semantic: false });
+  const aLexical = search(after, q, { k: 3, semantic: false });
+  ok("without Arabic text the hit is wrong or weak", !bLexical.hits.length || bLexical.hits[0].chunk.section !== "The arithmetic of the uplift", bLexical.hits[0] && bLexical.hits[0].chunk.section);
+  ok("with Arabic text it lands on the passage", aLexical.hits[0] && aLexical.hits[0].chunk.section === "The arithmetic of the uplift", aLexical.hits[0] && aLexical.hits[0].chunk.section);
+  ok("and the coverage rises", aLexical.match > bLexical.match, `${bLexical.match.toFixed(2)} -> ${aLexical.match.toFixed(2)}`);
+  // With the meaning layer on, the same question reaches the English passage
+  // through the concept it names, and is covered, before any translation exists.
+  const bSemantic = search(before, q, { k: 3 });
+  ok("the meaning layer reaches the document before it is translated", bSemantic.hits[0] && bSemantic.hits[0].chunk.docId === "shrinkage", bSemantic.hits[0] && bSemantic.hits[0].chunk.section);
+  ok("and the passage it is about is in the shortlist", bSemantic.hits.slice(0, 3).some((h) => h.chunk.section === "The arithmetic of the uplift"), bSemantic.hits.map((h) => h.chunk.section).join(" | "));
+  ok("and it is treated as covered", bSemantic.match >= KB_COVERED, String(bSemantic.match));
   // Arabic punctuation next to a Latin word used to swallow the word.
   const punct = search(after, "يعني إيه shrinkage؟", { k: 3 });
   ok("an Arabic question mark does not eat the term", punct.hits.length > 0 && punct.match > 0.5, String(punct.match));

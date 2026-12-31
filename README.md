@@ -170,6 +170,21 @@ of the question it covered, and below that line the page refuses rather than han
 **With no key.** The shelf answers on its own: it returns the passage itself, in its own words, with its
 document and section, and says that is what it is. Everything else on the page keeps working as before.
 
+**Search by meaning, not only by word.** A question rarely uses the passage's words: "what brings shrinkage
+down" shares one word with the passage that explains it, and "إزاي أقلل الـ shrinkage" shares none with an
+English one. So retrieval has two layers. The lexical layer is BM25 over the passage text, with a heading boost
+and a phrase bonus. The meaning layer (`js/kb-semantic.js`) is a small bilingual lexicon of concept groups - the
+things the shelf is about (shrinkage, absence, attrition, roster, holidays, backlog, escalation...) and the few
+things a planner does to them (reduce it, raise it, measure it, find out why, work out how many, compare two) -
+with the surface forms that mean each one, in English and in Egyptian Arabic. A question and a passage are
+folded to the same concepts, and the two scores are added. A question that names the right concept and none of
+the passage's words counts as covered, so it is answered rather than refused; a question that matches no
+specific concept is still refused, on the words alone. No model runs at question time, nothing is fetched, and
+the whole layer is one file: 10 KB gzipped.
+
+`scripts/eval-retrieval.mjs` measures it: twenty-odd questions the words alone miss, sixteen that already
+work, and nine that are not about this shelf at all. `docs/retrieval-before-after.md` is the last run.
+
 **Adding a document.** Append it to `kb/kb.json` as `{id, title, publisher, url, note, chunks:[{section, text, ar?}]}`.
 Keep a chunk to one idea, 300-900 characters, paraphrase rather than copy, and keep the title, the publisher and
 the URL with it. The optional `ar` field holds two or three Arabic keywords for a passage that defines something.
@@ -308,6 +323,7 @@ js/engine.js        forecast validation, requirements, shrinkage, shifts, evalua
 js/files.js         workbook parsing, column typing, table queries, capacity plan
 js/agent.js         tool registry and the loop (model-driven and rule-based)
 js/kb.js            the knowledge base: index, retrieval, citation
+js/kb-semantic.js   the meaning layer: bilingual concepts, folded on both sides of a question
 js/kb-answer.js     the written answer with no model: lead, detail, example, source
 js/kb-ui.js         the knowledge card: search the shelf, browse the documents
 kb/kb.json          the shelf itself, chunked, with every source named
