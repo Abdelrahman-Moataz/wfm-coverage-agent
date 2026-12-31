@@ -2476,31 +2476,38 @@
 "chunks": [
 {
 "section": "Scheduling is not queueing",
-"text": "Queueing asks how long a customer waits for a server; scheduling asks in what order a set of jobs goes through a set of resources. A contact centre does both: the phone queue is queueing, and the case backlog with due dates is scheduling."
+"text": "Queueing asks how long a customer waits for a server; scheduling asks in what order a set of jobs goes through a set of resources. A contact centre does both: the phone queue is queueing, and the case backlog with due dates is scheduling.",
+"arText": "الـ queueing بيسأل العميل بيستنى قد إيه لحد ما حد يخدمه؛ والـ scheduling بيسأل بترتيب إيه مجموعة شغل بتعدّي على مجموعة موارد. الكونتاكت سنتر بتعمل الاتنين: طابور التليفون ده queueing، والـ backlog بتاع الكيسات اللي ليه مواعيد تسليم ده scheduling."
 },
 {
 "section": "Sequencing rules",
-"text": "First come first served is fair and ignores urgency; earliest due date minimises lateness; shortest processing time gets the most jobs finished. No rule wins on every measure, and the choice is a policy decision that should be made once and written down rather than rediscovered by each team."
+"text": "First come first served is fair and ignores urgency; earliest due date minimises lateness; shortest processing time gets the most jobs finished. No rule wins on every measure, and the choice is a policy decision that should be made once and written down rather than rediscovered by each team.",
+"arText": "اللي جه الأول يتخدم الأول عادل وبيتجاهل الاستعجال؛ وأقرب تاريخ تسليم بيقلل التأخير؛ وأقصر وقت معالجة بيخلّص أكبر عدد شغل. مفيش قاعدة بتكسب في كل المقاييس، والاختيار قرار سياسة لازم يتاخد مرة ويتكتب، مش كل فريق يكتشفه من أول وجديد."
 },
 {
 "section": "The job shop",
-"text": "A job shop routes each job through work centres in its own order. A back office processing applications that need checks, approvals and exceptions is a job shop, and its capacity problem is not a queueing formula but a routing one."
+"text": "A job shop routes each job through work centres in its own order. A back office processing applications that need checks, approvals and exceptions is a job shop, and its capacity problem is not a queueing formula but a routing one.",
+"arText": "الـ job shop بيمرّر كل شغلانة على مراكز شغل بترتيب خاص بيها. الباك أوفيس اللي بيعالج طلبات محتاجة مراجعات وموافقات واستثناءات هو job shop، ومشكلة قدرته مش معادلة queueing، هي مشكلة توجيه (routing)."
 },
 {
 "section": "Due dates and lateness",
-"text": "Lateness is finishing after the promise; tardiness is how late. A plan that measures only the average lateness hides the items that are weeks overdue, which are the ones that generate the complaint. Measure the tail."
+"text": "Lateness is finishing after the promise; tardiness is how late. A plan that measures only the average lateness hides the items that are weeks overdue, which are the ones that generate the complaint. Measure the tail.",
+"arText": "الـ lateness إنك تخلص بعد الوعد؛ والـ tardiness قد إيه اتأخرت. الخطة اللي بتقيس متوسط التأخير بس بتخبي الحاجات المتأخرة أسابيع، وهي اللي بتولّد الشكوى. قيس آخر الطابور."
 },
 {
 "section": "Queueing networks",
-"text": "A real operation is a network of queues, not one queue: the call queue, the callback queue, the case queue, the escalation queue. Adding capacity at one node shifts the waiting to the next, which is why single-queue improvements often fail to move the customer's experience."
+"text": "A real operation is a network of queues, not one queue: the call queue, the callback queue, the case queue, the escalation queue. Adding capacity at one node shifts the waiting to the next, which is why single-queue improvements often fail to move the customer's experience.",
+"arText": "العملية الحقيقية شبكة طوابير مش طابور واحد: طابور المكالمات، وطابور الكول باك، وطابور الكيسات، وطابور التصعيد. زيادة القدرة عند نقطة بتنقل الانتظار للنقطة اللي بعدها، وده سبب إن تحسينات الطابور الواحد كتير مابتحرّكش تجربة العميل."
 },
 {
 "section": "The variability law",
-"text": "Waiting grows with both utilisation and variability: the same average load with more variable arrivals or service times produces a longer queue. That is why two centres with identical forecasts and headcount can have different service levels - their variability is different, and variability is a thing you can manage."
+"text": "Waiting grows with both utilisation and variability: the same average load with more variable arrivals or service times produces a longer queue. That is why two centres with identical forecasts and headcount can have different service levels - their variability is different, and variability is a thing you can manage.",
+"arText": "الانتظار بيكبر مع الاستغلال والتغيّر مع بعض: نفس متوسط الحمل مع وصول أو أوقات خدمة أكتر تغيّراً بيدّي طابور أطول. وده سبب إن مركزين بنفس الفوركاست ونفس عدد الرؤوس ممكن يبقى عندهم service level مختلف - التغيّر عندهم مختلف، والتغيّر حاجة ينفع تتدار."
 },
 {
 "section": "For a contact centre",
-"text": "Use queueing for the phone and the chat, and scheduling for the backlog: due dates, sequencing and tail measures. Applying the wrong one is how a back office ends up with an Erlang calculation and a growing pile of three-week-old cases."
+"text": "Use queueing for the phone and the chat, and scheduling for the backlog: due dates, sequencing and tail measures. Applying the wrong one is how a back office ends up with an Erlang calculation and a growing pile of three-week-old cases.",
+"arText": "استخدم الـ queueing للتليفون والشات، والـ scheduling للـ backlog: مواعيد التسليم، والترتيب، ومقاييس آخر الطابور. استخدام الغلط هو إزاي باك أوفيس بيخلص بحساب Erlang وكومة كيسات عندها تلات أسابيع."
 }
 ]
 },
@@ -2513,31 +2520,38 @@
 "chunks": [
 {
 "section": "Why inventory exists",
-"text": "Inventory decouples one stage from the next: it lets a step run at its own rate without waiting for the step before it. Every buffer is a decision about how much uncertainty to absorb and how much to pay for absorbing it, and the same logic applies to a case backlog."
+"text": "Inventory decouples one stage from the next: it lets a step run at its own rate without waiting for the step before it. Every buffer is a decision about how much uncertainty to absorb and how much to pay for absorbing it, and the same logic applies to a case backlog.",
+"arText": "المخزون بيفصل مرحلة عن اللي بعدها: بيخلي الخطوة تشتغل بإيقاعها من غير ما تستنى اللي قبلها. كل buffer قرار: قد إيه عدم يقين تabsorb وقد إيه تدفع عشان تستوعبه، ونفس المنطق بينطبق على backlog الكيسات."
 },
 {
 "section": "The order quantity trade-off",
-"text": "The classic economic order quantity balances the cost of ordering against the cost of holding: order rarely and you hold more, order often and you pay more per order. The formula is less important than the shape - a square-root curve with a flat bottom, which means being roughly right costs almost nothing."
+"text": "The classic economic order quantity balances the cost of ordering against the cost of holding: order rarely and you hold more, order often and you pay more per order. The formula is less important than the shape - a square-root curve with a flat bottom, which means being roughly right costs almost nothing.",
+"arText": "الـ economic order quantity الكلاسيكي بيوازن تكلفة الطلب بتكلفة التخزين: اطلب قليل تحتفظ بأكتر، اطلب كتير تدفع أكتر للطلب الواحد. المعادلة أقل أهمية من الشكل - منحنى جذر تربيعي بقاع مسطح، يعني إنك تكون قريب من الصح مش بيكلّف حاجة تقريباً."
 },
 {
 "section": "Safety stock",
-"text": "Safety stock is held against variability in demand and in supply, and its size follows the variability and the service level you promise, not the average. A centre that promises a response time is holding the equivalent: backlog as the buffer, ageing as the measure of whether the buffer is adequate."
+"text": "Safety stock is held against variability in demand and in supply, and its size follows the variability and the service level you promise, not the average. A centre that promises a response time is holding the equivalent: backlog as the buffer, ageing as the measure of whether the buffer is adequate.",
+"arText": "الـ safety stock بيتحجز ضد التغيّر في الطلب وفي التوريد، وحجمه بيتبع التغيّر والـ service level اللي بتوعد بيه، مش المتوسط. المركز اللي بيوعد بوقت استجابة بيحتفظ بالمقابل: الـ backlog هو الـ buffer، والعمر (ageing) هو المقياس إذا كان الـ buffer كافي."
 },
 {
 "section": "The newsvendor idea",
-"text": "When capacity or stock must be decided before demand is known, the right quantity depends on the cost of being short against the cost of being long. Staffing a single peak day is a newsvendor decision, and the answer changes if the cost of a missed service level is counted honestly."
+"text": "When capacity or stock must be decided before demand is known, the right quantity depends on the cost of being short against the cost of being long. Staffing a single peak day is a newsvendor decision, and the answer changes if the cost of a missed service level is counted honestly.",
+"arText": "لما القدرة أو المخزون لازم يتقرروا قبل ما الطلب يبقى معروف، الكمية الصح بتعتمد على تكلفة النقص مقابل تكلفة الزيادة. تزويد يوم ذروة واحد قرار newsvendor، والإجابة بتتغير لو تكلفة الـ service level الضايع اتحسبت بأمانة."
 },
 {
 "section": "The bullwhip effect",
-"text": "Lee, Padmanabhan and Whang showed that demand information distorts as it travels upstream: each stage sees only its customer's orders, forecasts from them, batches, and amplifies. The fixes are information sharing, shorter lead times and stable pricing - all of which have contact-centre analogues in escalation chains and internal service desks."
+"text": "Lee, Padmanabhan and Whang showed that demand information distorts as it travels upstream: each stage sees only its customer's orders, forecasts from them, batches, and amplifies. The fixes are information sharing, shorter lead times and stable pricing - all of which have contact-centre analogues in escalation chains and internal service desks.",
+"arText": "لي وبادمانبهان ووانج ورّوا إن معلومات الطلب بتتشوّه وهي طالعة لفوق: كل مرحلة بتشوف طلبات عميلها بس، وبتعمل فوركاست منها، وبتجمّع، وبتضخّم. الحلول هي مشاركة المعلومة، وتقليل زمن التسليم، وتسعير ثابت - وكلهم ليهم مقابل في الكونتاكت سنتر في سلاسل التصعيد والديسك الداخلي."
 },
 {
 "section": "Work in progress is inventory",
-"text": "A pile of open cases is inventory with a carrying cost: it ages, it hides defects, and it makes the process slower than its steps suggest. Work-in-progress limits are the service version of inventory control, and they work for the same reason."
+"text": "A pile of open cases is inventory with a carrying cost: it ages, it hides defects, and it makes the process slower than its steps suggest. Work-in-progress limits are the service version of inventory control, and they work for the same reason.",
+"arText": "كومة كيسات مفتوحة مخزون ليه تكلفة حمل: بيعتّق، وبيخبي العيوب، وبيبطّئ العملية أكتر من خطواتها. حدود الشغل الجاري (WIP limits) هي نسخة الخدمة من التحكم في المخزون، وبتنجح لنفس السبب."
 },
 {
 "section": "For a contact centre",
-"text": "The backlog is the inventory, the escalation queue is the safety stock, and the internal service desk is the supply chain. When a manager says the work is 'in the system', the useful question is how much of it is waiting and how old it is."
+"text": "The backlog is the inventory, the escalation queue is the safety stock, and the internal service desk is the supply chain. When a manager says the work is 'in the system', the useful question is how much of it is waiting and how old it is.",
+"arText": "الـ backlog هو المخزون، وطابور التصعيد هو الـ safety stock، والديسك الداخلي هو سلسلة التوريد. لما مدير يقول إن الشغل \"في السيستم\"، السؤال المفيد قد إيه منه مستني وقد إيه عمره."
 }
 ]
 },
@@ -2550,23 +2564,28 @@
 "chunks": [
 {
 "section": "The customer is inside the process",
-"text": "In manufacturing the customer is outside the operation and the operation can be designed without them. In a contact centre the customer is in the process: their arrival starts the work, their pace sets it, and their behaviour is part of the variability. Chase's point is that this is a design variable, not a nuisance."
+"text": "In manufacturing the customer is outside the operation and the operation can be designed without them. In a contact centre the customer is in the process: their arrival starts the work, their pace sets it, and their behaviour is part of the variability. Chase's point is that this is a design variable, not a nuisance.",
+"arText": "في التصنيع العميل بره العملية، والعملية تنفع تتصمم من غيره. في الكونتاكت سنتر العميل جوه العملية: وصوله بيبدأ الشغل، وإيقاعه بيحدده، وسلوكه جزء من التغيّر. نقطة تشيس إن ده متغير تصميم، مش إزعاج."
 },
 {
 "section": "Contact decides how much you can buffer",
-"text": "The more contact a process has with the customer, the less it can buffer with inventory, queue or delay. A high-contact process has to be staffed for the customer's timing; a low-contact one can batch. That single idea explains why a call centre cannot smooth demand the way a back office can."
+"text": "The more contact a process has with the customer, the less it can buffer with inventory, queue or delay. A high-contact process has to be staffed for the customer's timing; a low-contact one can batch. That single idea explains why a call centre cannot smooth demand the way a back office can.",
+"arText": "قد ما العملية بتلمس العميل، قد ما تقدر تخزّن بـ inventory أو طابور أو تأجيل. العملية عالية التلامس لازم تتزوّد على توقيت العميل؛ والمنخفضة تنفع تجمّع. الفكرة الواحدة دي بتفسّر ليه الكول سنتر مش قادر يملّس الطلب زي الباك أوفيس."
 },
 {
 "section": "Front office and back office",
-"text": "Splitting a process into a high-contact front and a low-contact back is a design decision: the front needs flexibility and people skills, the back needs efficiency and can batch. Doing both in one team gives you the worst of each, which is what happens when a phone team is also given a case backlog with no protected time."
+"text": "Splitting a process into a high-contact front and a low-contact back is a design decision: the front needs flexibility and people skills, the back needs efficiency and can batch. Doing both in one team gives you the worst of each, which is what happens when a phone team is also given a case backlog with no protected time.",
+"arText": "تقسيم العملية لفرونت عالي التلامس وباك منخفضه قرار تصميم: الفرونت محتاج مرونة ومهارات ناس، والباك محتاج كفاءة ويقدر يجمّع. عمل الاتنين في فريق واحد بيديك أسوأ ما في الاتنين، وده اللي بيحصل لما فريق تليفون ياخد كمان backlog كيسات من غير وقت محمي."
 },
 {
 "section": "What it changes for planning",
-"text": "Because the customer sets the pace, the forecast is the plan's foundation in a way it never is in a factory: a factory can build ahead, a contact centre cannot. That is why forecasting error costs a contact centre service rather than inventory."
+"text": "Because the customer sets the pace, the forecast is the plan's foundation in a way it never is in a factory: a factory can build ahead, a contact centre cannot. That is why forecasting error costs a contact centre service rather than inventory.",
+"arText": "بما إن العميل هو اللي بيحدد الإيقاع، الفوركاست هو أساس الخطة بشكل مش موجود في المصنع: المصنع بيبني لمخزون، والكونتاكت سنتر لأ. وده سبب إن خطأ الفوركاست بيكلّف الكونتاكت سنتر خدمة مش مخزون."
 },
 {
 "section": "Where a contact centre sits",
-"text": "High contact, low decoupling, demand that arrives when the customer decides. Almost every planning difficulty in this shelf follows from those three facts, and the operations literature is the branch that names them."
+"text": "High contact, low decoupling, demand that arrives when the customer decides. Almost every planning difficulty in this shelf follows from those three facts, and the operations literature is the branch that names them.",
+"arText": "تلامس عالي، وفصل قليل (low decoupling)، وطلب بييجي وقت ما العميل يقرر. تقريباً كل صعوبة تخطيط في الشيلف ده جاية من التلات حقائق دول، وأدبيات العمليات هي الفرع اللي بيسمّيهم."
 }
 ]
 },
@@ -2579,27 +2598,33 @@
 "chunks": [
 {
 "section": "Waiting is not one experience",
-"text": "Maister's essay is the standard treatment: the length of a wait is only one of the things that decides how long it feels. Two waits of the same length can feel completely different depending on whether the person knows what is happening, whether they are occupied, and whether they think the queue is fair."
+"text": "Maister's essay is the standard treatment: the length of a wait is only one of the things that decides how long it feels. Two waits of the same length can feel completely different depending on whether the person knows what is happening, whether they are occupied, and whether they think the queue is fair.",
+"arText": "مقال مايستر هو المعالجة المعيارية: طول الانتظار واحد من حاجات بس هي اللي بتحدد قد إيه بيبان طويل. انتظارين بنفس الطول ممكن يبانوا مختلفين تماماً حسب إذا كان الشخص عارف بيحصل إيه، ومشغول بحاجة، وشايف إن الطابور عادل."
 },
 {
 "section": "Occupied time feels shorter",
-"text": "A wait filled with something to do feels shorter than an empty one. In a contact centre that is the argument for queue messages that inform, for a callback instead of hold music, and for self-service that lets a customer do something rather than nothing."
+"text": "A wait filled with something to do feels shorter than an empty one. In a contact centre that is the argument for queue messages that inform, for a callback instead of hold music, and for self-service that lets a customer do something rather than nothing.",
+"arText": "الانتظار اللي فيه حاجة تعملها بيبان أقصر من الفاضي. في الكونتاكت سنتر ده حجة رسايل الطابور اللي بتفيد، والكول باك بدل موسيقى الانتظار، والخدمة الذاتية اللي بتخلي العميل يعمل حاجة بدل ما يعمل ولا حاجة."
 },
 {
 "section": "Unexplained waits feel longer",
-"text": "An explained wait feels shorter than an unexplained one of the same length, and a wait with a known end feels shorter still. Giving a realistic estimate is not a courtesy; it is a service intervention that changes the customer's experience of the same queue."
+"text": "An explained wait feels shorter than an unexplained one of the same length, and a wait with a known end feels shorter still. Giving a realistic estimate is not a courtesy; it is a service intervention that changes the customer's experience of the same queue.",
+"arText": "الانتظار المفسّر بيبان أقصر من غير المفسّر بنفس الطول، والانتظار اللي ليه نهاية معروفة بيبان أقصر كمان. إنك تدّي تقدير واقعي مش مجاملة؛ ده تدخل خدمي بيغيّر تجربة العميل لنفس الطابور."
 },
 {
 "section": "Unfair waits feel longer",
-"text": "A queue that appears to jump - the caller who gets through first, the case that overtakes yours - feels longer than a fair queue, whatever the actual times. Prioritisation is a real operational tool and it has a cost in perceived fairness that should be counted when it is used."
+"text": "A queue that appears to jump - the caller who gets through first, the case that overtakes yours - feels longer than a fair queue, whatever the actual times. Prioritisation is a real operational tool and it has a cost in perceived fairness that should be counted when it is used.",
+"arText": "الطابور اللي بيبان إنه بيتخطّى - اللي بيعدّي الأول، والكيس اللي بيسبقك - بيبان أطول من طابور عادل، مهما كانت الأوقات الحقيقية. الأولويات أداة تشغيلية حقيقية وليها تكلفة في الإحساس بالعدل لازم تتحسب وقت استخدامها."
 },
 {
 "section": "Anxiety lengthens a wait",
-"text": "Uncertainty about the outcome stretches time: the customer who does not know whether their problem is solvable experiences a longer wait than one who does. That is why the first minute of a contact matters more than its position in the queue."
+"text": "Uncertainty about the outcome stretches time: the customer who does not know whether their problem is solvable experiences a longer wait than one who does. That is why the first minute of a contact matters more than its position in the queue.",
+"arText": "عدم اليقين في النتيجة بيطوّل الوقت: العميل اللي مش عارف مشكلته تتحل ولا لأ بيحس بانتظار أطول من اللي عارف. وده سبب إن أول دقيقة في الاتصال أهم من ترتيبه في الطابور."
 },
 {
 "section": "What it means for the service level",
-"text": "A service level target manages the length of the wait; the psychology manages how it is experienced. A centre that hits 80/20 and still gets complaints is usually losing on the second one, and no amount of headcount fixes it."
+"text": "A service level target manages the length of the wait; the psychology manages how it is experienced. A centre that hits 80/20 and still gets complaints is usually losing on the second one, and no amount of headcount fixes it.",
+"arText": "هدف الـ service level بيدير طول الانتظار؛ والسيكولوجي بتدير إزاي بيتحس. المركز اللي بيوصل 80/20 ولسه بياخد شكاوى عادةً بيخسر في التانية، ومفيش زيادة رؤوس بتصلّحها."
 }
 ]
 },
@@ -2612,27 +2637,33 @@
 "chunks": [
 {
 "section": "Quality is judged against expectation",
-"text": "Customers do not judge service in absolute terms; they compare what they got with what they expected. The same service is excellent to a customer who expected little and poor to one who expected a lot, which is why raising expectations with a promise can lower measured quality."
+"text": "Customers do not judge service in absolute terms; they compare what they got with what they expected. The same service is excellent to a customer who expected little and poor to one who expected a lot, which is why raising expectations with a promise can lower measured quality.",
+"arText": "العملاء مش بيقيّموا الخدمة بشكل مطلق؛ بيقارنوا اللي خدوه باللي توقعوه. نفس الخدمة ممتازة لعميل كان متوقع قليل، وضعيفة لعميل كان متوقع كتير، وده سبب إن رفع التوقعات بوعد ممكن يقلل الجودة المقاسة."
 },
 {
 "section": "The five dimensions",
-"text": "SERVQUAL's dimensions: reliability, responsiveness, assurance, empathy and tangibles. For a contact centre, reliability is the answer being right and the promise being kept; responsiveness is the wait; assurance is the agent's competence and the customer's confidence in it; empathy is being understood; tangibles are the app, the line quality, the letter."
+"text": "SERVQUAL's dimensions: reliability, responsiveness, assurance, empathy and tangibles. For a contact centre, reliability is the answer being right and the promise being kept; responsiveness is the wait; assurance is the agent's competence and the customer's confidence in it; empathy is being understood; tangibles are the app, the line quality, the letter.",
+"arText": "أبعاد SERVQUAL: الاعتمادية، والاستجابة، والطمأنينة، والتعاطف، والملموسات. في الكونتاكت سنتر، الاعتمادية إن الإجابة تبقى صح والوعد يتنفذ؛ والاستجابة هي الانتظار؛ والطمأنينة هي كفاءة الـ agent وثقة العميل فيها؛ والتعاطف إنه يحس إنه مفهوم؛ والملموسات هي الأبلكيشن وجودة الخط والخطاب."
 },
 {
 "section": "The gaps model",
-"text": "The paper's more useful contribution is the gaps: between what customers expect and what management believes they expect; between that belief and the service specification; between the specification and what is delivered; and between delivery and what was promised externally. Quality fails at one of those seams, and the seam tells you who has to act."
+"text": "The paper's more useful contribution is the gaps: between what customers expect and what management believes they expect; between that belief and the service specification; between the specification and what is delivered; and between delivery and what was promised externally. Quality fails at one of those seams, and the seam tells you who has to act.",
+"arText": "المساهمة المفيدة أكتر في الورقة هي الفجوات: بين اللي العملاء بيتوقعوه واللي الإدارة فاكرة إنهم بيتوقعوه؛ وبين الاعتقاد ده ومواصفة الخدمة؛ وبين المواصفة واللي بيتسلّم؛ وبين التسليم واللي اتوعد بيه بره. الجودة بتفشل عند واحد من اللحامات دي، واللحام بيقولك مين اللي لازم يتصرف."
 },
 {
 "section": "Gap one is the one centres skip",
-"text": "Most centres measure delivery and assume they know what customers want. Gap one - the difference between the customer's expectation and management's belief about it - is the cheapest to close and the least often measured, because it needs customers rather than dashboards."
+"text": "Most centres measure delivery and assume they know what customers want. Gap one - the difference between the customer's expectation and management's belief about it - is the cheapest to close and the least often measured, because it needs customers rather than dashboards.",
+"arText": "معظم المراكز بتقيس التسليم وتفترض إنها عارفة العملاء عايزين إيه. الفجوة الأولى - الفرق بين توقع العميل واعتقاد الإدارة عنه - أرخص واحدة تتقفل وأقل واحدة بتتقاس، لأنها محتاجة عملاء مش داشبوردات."
 },
 {
 "section": "Measuring the gap",
-"text": "SERVQUAL measures expectation and perception separately and reports the difference. The instrument has been criticised for its length and its dimensionality, and the discipline it teaches survives the criticism: ask about both, not just one."
+"text": "SERVQUAL measures expectation and perception separately and reports the difference. The instrument has been criticised for its length and its dimensionality, and the discipline it teaches survives the criticism: ask about both, not just one.",
+"arText": "SERVQUAL بيقيس التوقع والإدراك كل واحد لوحده وبيبلّغ الفرق. الأداة اتنتقدت لطولها ولأبعادها، والانضباط اللي بتعلّمه بيعيش بعد النقد: اسأل عن الاتنين، مش عن واحد."
 },
 {
 "section": "For a contact centre",
-"text": "A quality scorecard that scores the agent and not the gap tells you how well the script was followed, not whether the customer's expectation was met. The two are related and they are not the same measure."
+"text": "A quality scorecard that scores the agent and not the gap tells you how well the script was followed, not whether the customer's expectation was met. The two are related and they are not the same measure.",
+"arText": "كارت جودة بيقيّم الـ agent ومش بيقيّم الفجوة بيقولك السكريبت اتنفذ قد إيه، مش إذا كان توقع العميل اتحقق. الاتنين مرتبطين ومش نفس المقياس."
 }
 ]
 },
@@ -2645,31 +2676,38 @@
 "chunks": [
 {
 "section": "Monitoring quality",
-"text": "Quality monitoring samples contacts against a scorecard: was the issue resolved, was the customer treated well, was the process followed. Its purpose is to find the pattern, not to grade the individual - a scorecard used only for grading stops producing honest data within a month."
+"text": "Quality monitoring samples contacts against a scorecard: was the issue resolved, was the customer treated well, was the process followed. Its purpose is to find the pattern, not to grade the individual - a scorecard used only for grading stops producing honest data within a month.",
+"arText": "مراقبة الجودة بتاخد عينات من الاتصالات على كارت تقييم: المشكلة اتحلّت؟ العميل اتعامل معاه كويس؟ العملية اتنفذت؟ الغرض إنها تلاقي النمط مش إنها تصحّح الفرد - كارت بيستخدم للتصحيح بس بيبطّل ينتج داتا أمينة في خلال شهر."
 },
 {
 "section": "Sampling and scorecards",
-"text": "Sample size decides what you can conclude. Ten contacts a month per agent tells you almost nothing about the agent and a great deal about the team; the useful design samples enough for the team measure and uses the individual scores for coaching conversations, not for ranking."
+"text": "Sample size decides what you can conclude. Ten contacts a month per agent tells you almost nothing about the agent and a great deal about the team; the useful design samples enough for the team measure and uses the individual scores for coaching conversations, not for ranking.",
+"arText": "حجم العينة بيحدد إيه اللي تقدر تستنتجه. عشر اتصالات في الشهر لكل agent مابتقولش حاجة تقريباً عن الـ agent وبتقول كتير عن الفريق؛ التصميم المفيد بياخد عينة تكفي لمقياس الفريق ويستخدم درجات الأفراد لكلام الكوتشينج مش للترتيب."
 },
 {
 "section": "Calibration",
-"text": "Two evaluators scoring the same contact differently is the normal state of affairs and the reason calibration exists: score a shared set together, argue about the differences, and keep doing it. An uncalibrated scorecard measures the evaluator as much as the agent."
+"text": "Two evaluators scoring the same contact differently is the normal state of affairs and the reason calibration exists: score a shared set together, argue about the differences, and keep doing it. An uncalibrated scorecard measures the evaluator as much as the agent.",
+"arText": "إن اتنين مقيّمين يقيّموا نفس الاتصال بشكل مختلف هو الحالة الطبيعية وسبب وجود الـ calibration: قيّموا مجموعة مشتركة مع بعض، واتخانقوا على الفروق، وكمّلوا. كارت غير مُعايَر بيقيس المقيّم قد ما بيقيس الـ agent."
 },
 {
 "section": "The coaching loop",
-"text": "The loop is monitor, score, feed back, coach, re-measure. It breaks most often at feedback: a score without a conversation changes nothing, and a conversation without a re-measure cannot show whether it worked."
+"text": "The loop is monitor, score, feed back, coach, re-measure. It breaks most often at feedback: a score without a conversation changes nothing, and a conversation without a re-measure cannot show whether it worked.",
+"arText": "الحلقة هي: راقب، وقيّم، وادّي فيدباك، ودرّب، وقيس تاني. بتتكسر أكتر حاجة عند الفيدباك: درجة من غير كلام مابتغيّرش حاجة، وكلام من غير قياس تاني مش بيبيّن إذا كان نفع."
 },
 {
 "section": "Recovery",
-"text": "Service recovery is what happens after a failure, and it is judged separately from the failure: a customer who had a problem and saw it fixed well is often more loyal than one who had no problem at all. That asymmetry is why recovery deserves its own process and its own measures."
+"text": "Service recovery is what happens after a failure, and it is judged separately from the failure: a customer who had a problem and saw it fixed well is often more loyal than one who had no problem at all. That asymmetry is why recovery deserves its own process and its own measures.",
+"arText": "الـ service recovery هو اللي بيحصل بعد الفشل، وبيتقيّم لوحده عن الفشل: العميل اللي كان عنده مشكلة وشافها اتحلّت كويس بيبقى وفي أكتر من اللي ماعندوش مشكلة أصلاً. عدم التماثل ده سبب إن الـ recovery يستاهل عملية ومقاييس خاصة بيه."
 },
 {
 "section": "The recovery paradox",
-"text": "The paradox is real but conditional: it holds when the recovery is fast, the customer is treated as reasonable, and the failure was not the customer's own fault being denied. Recovery bolted onto a process that fails repeatedly does not produce loyalty, it produces exhaustion."
+"text": "The paradox is real but conditional: it holds when the recovery is fast, the customer is treated as reasonable, and the failure was not the customer's own fault being denied. Recovery bolted onto a process that fails repeatedly does not produce loyalty, it produces exhaustion.",
+"arText": "المفارقة حقيقية بس بشرط: بتتحقق لما الـ recovery يبقى سريع، والعميل يتعامل معاه كإنسان معقول، والفشل مايكونش غلطة العميل نفسه وهو بيتنكر لها. recovery ملزوق على عملية بتفشل بشكل متكرر مابيعملش ولاء، بيعمل إرهاق."
 },
 {
 "section": "The operating rhythm",
-"text": "The rhythm is the cadence the operation runs on: a short daily review of yesterday and today, a weekly review of the plan against the week, a monthly review of service, cost and people. Each has a different question and a different audience, and a centre with only a monthly review is managing by history."
+"text": "The rhythm is the cadence the operation runs on: a short daily review of yesterday and today, a weekly review of the plan against the week, a monthly review of service, cost and people. Each has a different question and a different audience, and a centre with only a monthly review is managing by history.",
+"arText": "الإيقاع هو الكادرنس اللي العملية شغالة عليه: مراجعة يومية قصيرة لإمبارح والنهارده، ومراجعة أسبوعية للخطة مقابل الأسبوع، ومراجعة شهرية للخدمة والتكلفة والناس. كل واحدة ليها سؤال وجمهور مختلف، والمركز اللي عنده مراجعة شهرية بس بيدير بالتاريخ."
 }
 ]
 },
@@ -2860,19 +2898,23 @@
 "chunks": [
 {
 "section": "What a workforce tool is actually used for",
-"text": "In COPC's 2023 global survey, 72% of organisations reported using a tool for workforce management, and 66% of those were satisfied with it. The top applications were scheduling, staffing planning and adherence management. That list is the honest definition of the tool's job: it builds the schedule, computes the requirement behind it, and tracks what happened against it. A third of the users being dissatisfied is the other half of the finding."
+"text": "In COPC's 2023 global survey, 72% of organisations reported using a tool for workforce management, and 66% of those were satisfied with it. The top applications were scheduling, staffing planning and adherence management. That list is the honest definition of the tool's job: it builds the schedule, computes the requirement behind it, and tracks what happened against it. A third of the users being dissatisfied is the other half of the finding.",
+"arText": "في مسح COPC العالمي 2023، 72% من المؤسسات قالت إنها بتستخدم أداة لـ workforce management، و66% منهم راضيين عنها. أهم الاستخدامات كانت الـ scheduling، وتخطيط الـ staffing، وإدارة الـ adherence. اللستة دي هي التعريف الأمين لشغلة الأداة: بتبني الجدول، وبتحسب الاحتياج اللي وراه، وبتتابع اللي حصل مقابله. وتلث المستخدمين مش راضيين هو النص التاني للنتيجة."
 },
 {
 "section": "Technology that removes the wait instead of staffing it",
-"text": "Twenty-seven percent of organisations in the same survey used virtual hold technology, which offers a callback instead of making the customer wait on the line. For planning it is a different kind of lever from headcount: the wait is removed rather than served, so the requirement changes without anyone being hired, and the cost shows up as a callback queue that has its own service standard to hit."
+"text": "Twenty-seven percent of organisations in the same survey used virtual hold technology, which offers a callback instead of making the customer wait on the line. For planning it is a different kind of lever from headcount: the wait is removed rather than served, so the requirement changes without anyone being hired, and the cost shows up as a callback queue that has its own service standard to hit.",
+"arText": "27% من المؤسسات في نفس المسح استخدمت virtual hold، اللي بيعرض كول باك بدل ما يخلي العميل يستنى على الخط. بالنسبة للتخطيط ده lever مختلف عن عدد الرؤوس: الانتظار بيتشال مش بيتخدم، فالاحتياج بيتغير من غير ما حد يتعيّن، والتكلفة بتظهر كطابور كول باك ليه معيار خدمة خاص لازم يتوصل له."
 },
 {
 "section": "The interval a tool computes at",
-"text": "Eighty-five percent of organisations used intervals of up to 30 minutes to calculate staffing requirements for inbound calls, and 73% used the same interval for chat. The interval is a design decision with consequences: a thirty minute bucket cannot staff a ten minute spike inside it, and moving to fifteen minutes roughly doubles the arithmetic the plan has to carry while making the day more visible."
+"text": "Eighty-five percent of organisations used intervals of up to 30 minutes to calculate staffing requirements for inbound calls, and 73% used the same interval for chat. The interval is a design decision with consequences: a thirty minute bucket cannot staff a ten minute spike inside it, and moving to fifteen minutes roughly doubles the arithmetic the plan has to carry while making the day more visible.",
+"arText": "85% من المؤسسات استخدمت إنترفالات لحد 30 دقيقة لحساب احتياج الـ staffing للمكالمات الجاية، و73% استخدمت نفس الإنترفال للشات. الإنترفال قرار تصميم ليه نتايج: دلو 30 دقيقة مش قادر يزوّد ذروة 10 دقايق جواه، والانتقال لـ 15 دقيقة بيضاعف الحساب اللي الخطة بتشيله تقريباً وبيخلي اليوم أوضح."
 },
 {
 "section": "How far ahead the plan actually looks",
-"text": "Eighty-seven percent of respondents forecast volumes and 85% forecast handle times, but only 41% combined historical data with budgeted shrinkage to forecast shrinkage. On horizon, 28% said long-term forecasts cover more than twelve months while 50% said short-term forecasts cover up to one month. The picture is a discipline strong on the two inputs everyone owns and thin on the third, with most planning effort concentrated inside a month."
+"text": "Eighty-seven percent of respondents forecast volumes and 85% forecast handle times, but only 41% combined historical data with budgeted shrinkage to forecast shrinkage. On horizon, 28% said long-term forecasts cover more than twelve months while 50% said short-term forecasts cover up to one month. The picture is a discipline strong on the two inputs everyone owns and thin on the third, with most planning effort concentrated inside a month.",
+"arText": "87% من اللي ردّوا بيعملوا فوركاست للفوليوم و85% للـ handle time، بس 41% بس جمعوا بين الداتا التاريخية والـ shrinkage المدرج في الموازنة عشان يعملوا فوركاست للـ shrinkage. وعلى الأفق، 28% قالوا إن الفوركاست طويل المدى بيغطي أكتر من 12 شهر بينما 50% قالوا إن الفوركاست قصير المدى بيغطي لحد شهر. الصورة انضباط قوي في الـ inputين اللي كل حد ماسكهم ورقيق في التالت، ومعظم مجهود التخطيط متركز جوه شهر."
 }
 ]
 }

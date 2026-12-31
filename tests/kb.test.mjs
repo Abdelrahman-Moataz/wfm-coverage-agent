@@ -183,7 +183,12 @@ ok("it has the depth to answer real questions", index.size >= 280, `${index.size
     ok(`shard ${shard.id} stays light over the wire`, gz < 40 * 1024, `${Math.round(gz / 1024)} KB gzipped`);
   }
   ok("every document is in exactly one shard", docs === KB.documents.length, `${docs} vs ${KB.documents.length}`);
-  ok("the whole shelf is still small enough", total < 120 * 1024, `${Math.round(total / 1024)} KB gzipped in total`);
+  // The budget was 120 KB before the Arabic went in. A passage carrying an Arabic
+  // version beside the English is roughly a third heavier, so full Arabic coverage
+  // of 461 passages lands near 160 KB. That is the price of the second language;
+  // if the weight ever matters on a phone, the fix is to fetch the Arabic half
+  // only when it is asked for, not to leave the Arabic out.
+  ok("the whole shelf is still small enough", total < 200 * 1024, `${Math.round(total / 1024)} KB gzipped in total`);
 }
 
 console.log("Arabic");

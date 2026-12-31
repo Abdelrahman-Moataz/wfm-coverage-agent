@@ -703,8 +703,8 @@
    "file": "parts/ops-management.json",
    "documents": 12,
    "passages": 76,
-   "bytes": 45763,
-   "gz": 16560,
+   "bytes": 62537,
+   "gz": 21631,
    "keywords": [
     "operations",
     "strategy",
