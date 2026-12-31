@@ -109,6 +109,9 @@ function boot() {
   renderExamples();
   if (meta) meta.textContent = "shipped with the page";
   if (input) input.addEventListener("focus", () => load());
+  // The card sits behind a tab now: opening the tab is as good a signal as
+  // scrolling it into view, and it works even when the panel is off screen.
+  document.getElementById("tab-kb")?.addEventListener("click", () => load());
   if (typeof IntersectionObserver === "function") {
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {

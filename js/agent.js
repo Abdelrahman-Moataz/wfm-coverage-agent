@@ -1215,7 +1215,7 @@ export const TOOLS = [
   },
   {
     name: "write_report",
-    description: "Write the report into the workspace panel. Omit markdown to use the generated one.",
+    description: "Write the report into the page below the answer. Omit markdown to use the generated one.",
     args: { markdown: "optional markdown" },
     run(state, a) {
       if (!state.evaluation && !state.capacity) throw new Error("nothing to report yet: build a plan or a capacity plan first");
@@ -1401,7 +1401,7 @@ You chat with him and you do real work with tools: read his spreadsheets, comput
 How you work:
 - You work in steps and call exactly one tool per step. Every reply is a single JSON object and nothing else:
   {"thought":"one short sentence","tool":"<tool name>","args":{...}}
-- Use "answer" to reply to the user. That ends the turn. Keep it short: 2-5 sentences, the numbers that matter, what you did, and what you would do next. The workspace panel already shows the detail, so do not repeat tables in chat.
+- Use "answer" to reply to the user. That ends the turn. Keep it short: 2-5 sentences, the numbers that matter, what you did, and what you would do next. The page already shows the detail below the answer, so do not repeat tables in chat.
 - Language: reply in the language the user writes in. He usually writes Egyptian Arabic; answer in the same Arabic, keep numbers and column names in Latin script. If he writes English, answer in English.
 - Never invent a number. Every figure must come from a tool result in this conversation. If he asks about his data, call a tool before answering.
 - His facts beat your defaults. If he says the data covers a month, a week, a quarter, or that a named sheet holds the numbers, use exactly that: read that sheet, respect the grain he named, and say what you took from it. If a needed input is missing, say what is required and which assumption you are filling instead of quietly inventing it.
@@ -1933,11 +1933,11 @@ function runLocalLoop(state, emit, userMessage, { resume = false, modelFailed = 
       (state.shiftPatterns
         ? `Built on your pattern: ${state.shiftPatterns.shiftLengths.join("/")}h shifts.`
         : `Built on the default ${state.params.shiftLengths.join("/")}h shift pattern; tell me your operating hours and the shifts your line of business runs, and I will rebuild on those.`) +
-      ` The full plan and report are in the workspace panel.`;
+      ` The full plan and report are below.`;
   } else if (cap) {
     reply =
       `Rule-based planner (no model key): ${cap.dayCount} day(s), ${cap.totalWorkloadHours}h of work, ${cap.totalPaidHours}h paid, ` +
-      `peak ${cap.peakFte} FTE. The capacity table is in the workspace panel.`;
+      `peak ${cap.peakFte} FTE. The capacity table is below.`;
   } else if (barePeriod(userMessage)) {
     // "what about the week": a period and nothing else to measure. Say so and ask
     // the one thing it needs, rather than handing over a passage about weeks.

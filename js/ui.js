@@ -78,6 +78,7 @@ const els = {
 
 let state = createState({});
 let history = [];
+let keyNoteShown = false;
 let controller = null;
 let busy = false;
 
@@ -102,27 +103,24 @@ function showKeyState() {
     els.keyState.textContent = has ? KEY_SAVED : KEY_LINE;
     els.keyState.classList.toggle("is-saved", has);
   }
-  // The opening note's one action disappears once the key is in.
-  const cta = document.getElementById("key-cta");
-  const saved = document.getElementById("key-saved");
-  if (cta) cta.hidden = has;
-  if (saved) saved.hidden = !has;
+  // The key prompt disappears entirely once the key is in: a saved key needs
+  // no announcement, and the ask box stays for asking.
+  const note = document.getElementById("key-note");
+  if (note) note.hidden = has;
 }
 
-// The first thing he sees. When there is no key it offers exactly one action:
-// open Settings at the key field, with the free-key link beside it and one line
-// saying where the key goes.
+// The one line about the key, in the ask card beside the parameters it belongs
+// with. With a key saved there is nothing to say, so it hides itself.
 function openingNote() {
+  const slot = document.getElementById("key-slot");
+  if (!slot) return;
   const el = document.createElement("div");
-  el.className = "msg msg-note opening-note";
-  el.innerHTML = `<p>Attach a forecast or plan file (Excel or CSV), or press <strong>Sample day</strong>. Ask for a coverage plan, a capacity plan, or any question about the numbers.</p>
-    <div class="key-cta" id="key-cta">
-      <button class="btn btn-primary btn-sm" type="button" id="add-key">Add a free model key</button>
-      <a class="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
-      <p class="hint dim">Stored in this browser only. It is never sent anywhere but the model provider.</p>
-    </div>
-    <p class="key-saved-line" id="key-saved" hidden>Model key saved on this device.</p>`;
-  els.messages.appendChild(el);
+  el.className = "key-note";
+  el.id = "key-note";
+  el.innerHTML = `<span class="key-note-text">No model key. Everything works without one; a key lets the agent write free-text answers in its own words.</span>
+    <button class="btn btn-ghost btn-sm" type="button" id="add-key">Add a free key</button>
+    <a class="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>`;
+  slot.appendChild(el);
   const btn = el.querySelector("#add-key");
   if (btn) btn.addEventListener("click", openKeySettings);
   showKeyState();
@@ -331,12 +329,17 @@ async function send(text) {
   if (PROVIDERS[provider].needsKey && !key) {
     const label = PROVIDERS[provider].label;
     provider = "local";
-    addMessage(
-      "note",
-      `Rule-based planner: I answer the commands I know, in English or Arabic ("adherence for the week"), and every question the ` +
-        `knowledge base covers ("what is shrinkage?"). Add a free ${label} key in Settings (Gemini: aistudio.google.com/apikey, ` +
-        `Groq: console.groq.com/keys) and I will write the answer out in my own words.`,
-    );
+    // Said once a page, not on every turn: the ask card already carries the
+    // line about the key, and a repeat under every answer is just noise.
+    if (!keyNoteShown) {
+      keyNoteShown = true;
+      addMessage(
+        "note",
+        `Rule-based planner: I answer the commands I know, in English or Arabic ("adherence for the week"), and every question the ` +
+          `knowledge base covers ("what is shrinkage?"). Add a free ${label} key in Settings (Gemini: aistudio.google.com/apikey, ` +
+          `Groq: console.groq.com/keys) and I will write the answer out in my own words.`,
+      );
+    }
   }
 
   busy = true;

@@ -9,14 +9,14 @@
       content="Chat with a workforce management agent: bring a forecast or a spreadsheet, get Erlang C requirements, a shift plan, a capacity plan and a report."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 22V13M13 22V9M18 22v-6M23 22v-9' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="styles.css?v=20261231-4" />
+    <link rel="stylesheet" href="styles.css?v=20261231-5" />
     <script src="vendor/xlsx.full.min.js"></script>
   </head>
   <body>
     <header class="top">
       <div class="brand">
         <span class="logo" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="8" fill="currentColor" /><path d="M8 22V13M13 22V9M18 22v-6M23 22v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" /></svg>
+          <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="8" fill="currentColor" /><path d="M8 22V13M13 22V9M18 22v-6M23 22v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" /></svg>
         </span>
         <div>
           <h1>WFM Coverage Agent</h1>
@@ -26,18 +26,65 @@
       <div class="status" id="status"><span class="dot" id="status-dot"></span><span id="status-text">Ready</span></div>
     </header>
 
-    <main class="layout">
-      <!-- ------------------------------------------------------- chat -->
-      <aside class="panel panel-chat">
-        <div class="chat-top">
-          <h2>Chat</h2>
-          <div class="chat-actions">
+    <main class="page">
+      <!-- ----------------------------------------------------------- ask -->
+      <section class="ask" id="ask" aria-label="Ask the agent">
+        <div class="ask-head">
+          <h2 class="ask-title">Ask</h2>
+          <div class="ask-tools">
             <span class="role-chip" id="role-chip" title="The role the agent is working in right now">WFM analyst</span>
-            <button class="btn btn-ghost btn-sm" id="settings-toggle" type="button" aria-expanded="false">Settings</button>
+            <button class="btn btn-ghost btn-sm" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings">Key &amp; parameters</button>
           </div>
         </div>
 
+        <div class="ask-box">
+          <label class="sr-only" for="message">Your question</label>
+          <textarea id="message" rows="2" placeholder="Ask for a coverage plan, or attach a forecast."></textarea>
+          <div class="ask-actions">
+            <label class="btn btn-ghost attach" title="Attach a spreadsheet">
+              <span aria-hidden="true">+</span>
+              <span class="attach-label">Attach</span>
+              <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.tsv" hidden multiple />
+            </label>
+            <button class="btn btn-primary" id="send" type="button">Send</button>
+          </div>
+        </div>
+
+        <div class="files" id="files"></div>
+
+        <div class="chips-row" id="chips">
+          <button class="chip chip-lead" type="button" id="sample-chip">Sample day</button>
+          <button class="chip" type="button" data-prompt="Build the coverage plan for this day.">Coverage plan</button>
+          <button class="chip" type="button" data-prompt="What is in the attached file? Describe the columns and the key totals.">What's in the file?</button>
+          <button class="chip" type="button" data-prompt="Where is the shortfall?" id="shortfall-chip">Where's the shortfall?</button>
+          <div class="chips-extra" id="chips-extra" hidden>
+            <button class="chip" type="button" data-prompt="Build a capacity plan from the attached file: FTE per day and paid hours.">Capacity plan</button>
+            <button class="chip" type="button" data-tool="what_if" data-args='{"ahtChangePct":10}'>What if AHT +10%?</button>
+            <button class="chip" type="button" data-tool="what_if" data-args='{"targetSL":0.9}'>What if SL 90%?</button>
+            <button class="chip" type="button" data-tool="hiring_plan" data-args='{"attritionPct":25,"months":6}'>Hiring plan</button>
+            <button class="chip" type="button" data-tool="hiring_plan" data-args='{"fte":40,"attritionPct":25,"months":6}'>Gap if 40 agents</button>
+            <button class="chip" type="button" data-prompt="Who is on at 15:00?">Who is on at 15:00?</button>
+            <button class="chip" type="button" data-prompt="Break the team down by site.">Team by site</button>
+            <button class="chip" type="button" data-prompt="Who has no shift data?">Missing shifts</button>
+            <button class="chip" type="button" id="evening-chip">Evening patterns: off</button>
+            <button class="chip" type="button" data-prompt="What is the difference between occupancy and utilization?">Occupancy vs utilization</button>
+            <button class="chip" type="button" data-scroll="kb-card">Knowledge</button>
+            <button class="chip" type="button" data-scroll="reference-card">Reference</button>
+            <button class="chip" type="button" data-tool="forecast_forward" data-args='{"horizonDays":7}'>Forecast next week</button>
+            <button class="chip" type="button" data-scroll="learn-card">Learning</button>
+            <span class="chip-pair">
+              <button class="chip" type="button" id="simple-week-chip" data-tool="adherence" data-args='{"period":"week"}'>Simple week</button>
+            </span>
+          </div>
+          <button class="more-btn" type="button" id="more-chips" aria-expanded="false" aria-controls="chips-extra">More</button>
+        </div>
+
+        <button class="params-line" type="button" id="params-line">Service level 80% · answer in 20s · occupancy cap 85% · shrinkage 30%</button>
+
+        <div class="key-slot" id="key-slot"></div>
+
         <div class="settings" id="settings" hidden>
+          <p class="settings-head">Model</p>
           <label class="field" id="key-field">
             <span>Model key <a class="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></span>
             <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste it here" />
@@ -52,6 +99,9 @@
             <input id="model" type="text" autocomplete="off" placeholder="default" />
           </label>
           <p class="hint" id="provider-hint"></p>
+          <p class="hint dim">Your key stays in this browser. Nothing is stored on a server.</p>
+
+          <p class="settings-head">Parameters</p>
           <div class="grid2">
             <label class="field"><span>Service level %</span><input id="sl" type="number" min="10" max="99" step="1" value="80" /></label>
             <label class="field"><span>Answer in (s)</span><input id="answer" type="number" min="1" max="600" step="1" value="20" /></label>
@@ -73,56 +123,17 @@
             <label><input type="checkbox" class="len" value="9" checked /> 9</label>
             <label><input type="checkbox" class="len" value="10" /> 10</label>
           </fieldset>
-          <p class="hint dim">Your key stays in this browser. Nothing is stored on a server.</p>
         </div>
+      </section>
 
-        <div class="messages" id="messages"></div>
-
-        <div class="composer">
-          <div class="chips-row" id="chips">
-            <button class="chip" type="button" data-prompt="Build the coverage plan for this day.">Coverage plan</button>
-            <button class="chip" type="button" data-prompt="Build a capacity plan from the attached file: FTE per day and paid hours.">Capacity plan</button>
-            <button class="chip" type="button" data-prompt="What is in the attached file? Describe the columns and the key totals.">What's in the file?</button>
-            <button class="chip" type="button" data-prompt="Where is the shortfall?" id="shortfall-chip">Where's the shortfall?</button>
-            <button class="chip" type="button" data-tool="what_if" data-args='{"ahtChangePct":10}'>What if AHT +10%?</button>
-            <button class="chip" type="button" data-tool="what_if" data-args='{"targetSL":0.9}'>What if SL 90%?</button>
-            <button class="chip" type="button" data-tool="hiring_plan" data-args='{"attritionPct":25,"months":6}'>Hiring plan</button>
-            <button class="chip" type="button" data-tool="hiring_plan" data-args='{"fte":40,"attritionPct":25,"months":6}'>Gap if 40 agents</button>
-            <button class="chip" type="button" data-prompt="Who is on at 15:00?">Who is on at 15:00?</button>
-            <button class="chip" type="button" data-prompt="Break the team down by site.">Team by site</button>
-            <button class="chip" type="button" data-prompt="Who has no shift data?">Missing shifts</button>
-            <button class="chip" type="button" id="evening-chip">Evening patterns: off</button>
-            <button class="chip" type="button" data-prompt="What is the difference between occupancy and utilization?">Occupancy vs utilization</button>
-            <button class="chip" type="button" data-scroll="kb-card">Knowledge</button>
-            <button class="chip" type="button" data-scroll="reference-card">Reference</button>
-            <button class="chip" type="button" data-tool="forecast_forward" data-args='{"horizonDays":7}'>Forecast next week</button>
-            <button class="chip" type="button" data-scroll="learn-card">Learning</button>
-            <span class="chip-pair">
-              <button class="chip" type="button" id="sample-chip">Sample day</button>
-              <button class="chip" type="button" id="simple-week-chip" data-tool="adherence" data-args='{"period":"week"}'>Simple week</button>
-            </span>
-          </div>
-          <div class="files" id="files"></div>
-          <div class="input-row">
-            <label class="btn btn-ghost attach" title="Attach a spreadsheet">
-              +
-              <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.tsv" hidden multiple />
-            </label>
-            <textarea id="message" rows="2" placeholder="Ask for a plan, or attach a file."></textarea>
-            <button class="btn btn-primary" id="send" type="button">Send</button>
-          </div>
-        </div>
-      </aside>
-
-      <!-- -------------------------------------------------- workspace -->
-      <section class="workspace">
+      <!-- -------------------------------------------------------- answer -->
+      <section class="answer" aria-label="The answer">
         <div class="empty" id="empty">
           <h2>Nothing to show yet</h2>
-          <p>
-            Attach a forecast or a plan file, or press <strong>Sample day</strong>, then ask for a coverage plan, a
-            capacity plan, or a question about the numbers. The plan, the chart and the report appear here.
-          </p>
+          <p>Press <strong>Sample day</strong> or attach a forecast, and the answer appears here with the plan, the chart and the report.</p>
         </div>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
 
         <div class="kpis" id="kpis" hidden></div>
 
@@ -138,6 +149,11 @@
           <div id="chart"></div>
         </div>
 
+        <div class="card" id="table-card" hidden>
+          <div class="card-head"><h2>Shift plan</h2><span class="muted" id="table-meta"></span></div>
+          <div id="shift-table"></div>
+        </div>
+
         <div class="card" id="capacity-card" hidden>
           <div class="card-head"><h2>Capacity plan</h2><span class="muted" id="capacity-meta"></span></div>
           <div id="capacity-table"></div>
@@ -150,11 +166,6 @@
           </div>
           <div id="interval-grid"></div>
           <div id="interval-table"></div>
-        </div>
-
-        <div class="card" id="table-card" hidden>
-          <div class="card-head"><h2>Shift plan</h2><span class="muted" id="table-meta"></span></div>
-          <div id="shift-table"></div>
         </div>
 
         <div class="card" id="whatif-card" hidden>
@@ -172,8 +183,6 @@
           <div id="hiring-body"></div>
         </div>
 
-        <div id="utilization-slot"></div>
-
         <div class="card" id="adherence-card" hidden>
           <div class="card-head">
             <h2>Adherence and ASA</h2>
@@ -188,6 +197,8 @@
           </div>
           <div id="adherence-body"></div>
         </div>
+
+        <div id="utilization-slot"></div>
 
         <div class="card" id="team-card" hidden>
           <div class="card-head"><h2>Team file</h2><span class="muted" id="team-meta"></span></div>
@@ -208,14 +219,6 @@
           <p class="hint dim">Intervals down the side for the full 24 hours, one column per day, and each cell is the variance against the commitment grossed up by the factor above — the same measure as "Variance With Shrinkage 110%" in his own action plan. Green is heads above, red is heads short.</p>
         </div>
 
-        <div class="card" id="knowledge-card" hidden>
-          <div class="card-head">
-            <h2>From the knowledge base</h2>
-            <span class="muted" id="knowledge-meta"></span>
-          </div>
-          <div id="knowledge-body"></div>
-        </div>
-
         <div class="card" id="report-card" hidden>
           <div class="card-head">
             <h2>Report</h2>
@@ -228,67 +231,103 @@
           <article class="report" id="report"></article>
         </div>
 
-        <div class="card" id="learn-card">
+        <div class="card" id="knowledge-card" hidden>
           <div class="card-head">
-            <h2>Learning from your data</h2>
-            <span class="muted" id="learn-meta">no server, nothing uploaded</span>
+            <h2>From the knowledge base</h2>
+            <span class="muted" id="knowledge-meta"></span>
           </div>
-          <div id="learn-body"></div>
+          <div id="knowledge-body"></div>
         </div>
-
-        <div class="card" id="kb-card">
-          <div class="card-head">
-            <h2>Knowledge base</h2>
-            <span class="muted" id="kb-meta">loading</span>
-          </div>
-          <div id="kb-body">
-            <p class="hint">
-              The shelf the answers come from: real workforce-management sources, shipped with this page. Every answer names the
-              document and the section it used, and when the shelf does not cover something the agent says so instead of guessing.
-              Search it here, or ask in the chat.
-            </p>
-            <div class="ref-tools">
-              <input id="kb-search" type="search" placeholder="Search the shelf: shrinkage, ASA, occupancy, forecast accuracy, shift patterns..." autocomplete="off" />
-            </div>
-            <div id="kb-examples" class="kb-examples"></div>
-            <div id="kb-results"></div>
-            <div id="kb-docs" class="kb-docs"></div>
-          </div>
-        </div>
-
-        <div class="card" id="reference-card">
-          <div class="card-head">
-            <h2>Reference</h2>
-            <span class="muted">every term, its formula, and how the number is worked out</span>
-          </div>
-          <div class="ref-tools">
-            <input id="ref-search" type="search" placeholder="Search a term: shrinkage, Erlang, occupancy, commitment, ramp..." autocomplete="off" />
-            <span class="muted" id="ref-count"></span>
-          </div>
-          <div id="reference-body"></div>
-        </div>
-
       </section>
 
-      <!-- ------------------------------------------------------ trace -->
-      <aside class="panel panel-trace">
-        <div class="card-head">
-          <h2>Agent trace</h2>
-          <span class="muted" id="trace-meta"></span>
+      <!-- -------------------------------------------------------- shelf -->
+      <section class="shelf" id="shelf" aria-label="Reference, knowledge and learning">
+        <div class="shelf-head">
+          <h2>Look things up</h2>
+          <p class="muted">The reference shelf, the knowledge base behind the answers, and the learning path. Open one when you need it.</p>
         </div>
+        <div class="tabs" role="tablist" aria-label="Reference, knowledge and learning">
+          <button class="tab" type="button" role="tab" id="tab-reference" aria-selected="false" aria-controls="panel-reference" data-tab="reference">
+            <strong>Reference</strong>
+            <span>every term, its formula, and how the number is worked out</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-kb" aria-selected="false" aria-controls="panel-kb" data-tab="kb">
+            <strong>Knowledge base</strong>
+            <span>the sources the answers come from</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-learn" aria-selected="false" aria-controls="panel-learn" data-tab="learn">
+            <strong>Learning</strong>
+            <span>train a model on your own data</span>
+          </button>
+        </div>
+
+        <div class="tab-panel" id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" hidden>
+          <div class="card" id="reference-card">
+            <div class="card-head">
+              <h2>Reference</h2>
+              <span class="muted">every term, its formula, and how the number is worked out</span>
+            </div>
+            <div class="ref-tools">
+              <input id="ref-search" type="search" placeholder="Search a term: shrinkage, Erlang, occupancy, commitment, ramp..." autocomplete="off" />
+              <span class="muted" id="ref-count"></span>
+            </div>
+            <div id="reference-body"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-kb" role="tabpanel" aria-labelledby="tab-kb" hidden>
+          <div class="card" id="kb-card">
+            <div class="card-head">
+              <h2>Knowledge base</h2>
+              <span class="muted" id="kb-meta">loading</span>
+            </div>
+            <div id="kb-body">
+              <p class="hint">
+                The shelf the answers come from: real workforce-management sources, shipped with this page. Every answer names the
+                document and the section it used, and when the shelf does not cover something the agent says so instead of guessing.
+                Search it here, or ask in the chat.
+              </p>
+              <div class="ref-tools">
+                <input id="kb-search" type="search" placeholder="Search the shelf: shrinkage, ASA, occupancy, forecast accuracy, shift patterns..." autocomplete="off" />
+              </div>
+              <div id="kb-examples" class="kb-examples"></div>
+              <div id="kb-results"></div>
+              <div id="kb-docs" class="kb-docs"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
+          <div class="card" id="learn-card">
+            <div class="card-head">
+              <h2>Learning from your data</h2>
+              <span class="muted" id="learn-meta">no server, nothing uploaded</span>
+            </div>
+            <div id="learn-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------- trace -->
+      <details class="drawer" id="trace-drawer">
+        <summary>
+          <span>Agent trace</span>
+          <span class="muted" id="trace-meta"></span>
+        </summary>
         <div class="trace" id="trace">
           <p class="hint dim">Every tool the agent calls lands here, with its arguments and the result.</p>
         </div>
-      </aside>
+      </details>
+
+      <footer class="foot">
+        Runs in your browser. Your files and key stay local; data leaves only when a model provider is used. The planning
+        maths is local.
+      </footer>
     </main>
 
-    <footer class="foot">
-      Runs in your browser. Your files and key stay local; data leaves only when a model provider is used. The planning
-      maths is local.
-    </footer>
-
-    <script type="module" src="js/ui.js?v=20261231-4"></script>
-    <script type="module" src="js/learn-ui.js?v=20261231-4"></script>
-    <script type="module" src="js/kb-ui.js?v=20261231-4"></script>
+    <script type="module" src="js/ui.js?v=20261231-5"></script>
+    <script type="module" src="js/learn-ui.js?v=20261231-5"></script>
+    <script type="module" src="js/kb-ui.js?v=20261231-5"></script>
+    <script type="module" src="js/layout.js?v=20261231-5"></script>
   </body>
 </html>
