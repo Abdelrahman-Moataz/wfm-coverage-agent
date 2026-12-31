@@ -1524,19 +1524,21 @@ export function checkModelReply(state, message) {
   // Then the second pass, on the same text: it looks for the exception, the
   // uncosted figure, the unnamed assumption and the overreach, and fixes what it
   // finds before the reply is shown.
-  // A reply in a different language from the question cannot be traced against
-  // English passages: the words do not overlap, so every sentence would look
-  // unsupported and the answer would be gutted. Say that plainly instead, and
-  // still work whatever arithmetic it contains.
+  // An Arabic answer cannot be traced against English passages: the words do not
+  // overlap, so every sentence would look unsupported and a correct answer would
+  // be destroyed by a check that simply could not read it. He asks in Arabic most
+  // of the time, so this is the normal case, not the edge: keep the answer, work
+  // every figure again, and say plainly that the wording was not traced and why.
   const replyLang = /[\u0600-\u06FF]/.test(String(message || "")) ? "ar" : "en";
-  if (replyLang !== askedLang) {
+  const shelfHasArabic = hits.some((h) => /[\u0600-\u06FF]/.test(String((h.chunk || h).text || "")));
+  if (replyLang === "ar" && !shelfHasArabic) {
     const arithmetic = checkArithmetic(String(message || ""));
-    const verdict = { ok: true, passages: 0, figures: arithmetic.equations.length, corrections: arithmetic.corrections, unconfirmed: [], lang: askedLang };
+    const verdict = { ok: true, passages: 0, figures: arithmetic.equations.length, corrections: arithmetic.corrections, unconfirmed: [], lang: replyLang, untraced: "language" };
     state.kbVerdict = verdict;
     state.kbVerdictLine =
-      askedLang === "en"
-        ? `Answered in Arabic though the question was in English - not traced to the shelf's English passages${arithmetic.corrections.length ? ", one figure corrected" : ""}`
-        : `الإجابة بالإنجليزي والسؤال بالعربي - مش اتتبعت للمقاطع${arithmetic.corrections.length ? "، ورقم واحد اتصلح" : ""}`;
+      replyLang === "ar"
+        ? `الإجابة بالعربي والمصادر بالإنجليزي، فالكلام مش اتتبع - بس كل رقم اتحسب تاني${arithmetic.corrections.length ? " ورقم واحد اتصلح" : ""}`
+        : `The answer is in Arabic and the sources are in English, so the wording could not be traced - every figure was recomputed${arithmetic.corrections.length ? " and one corrected" : ""}`;
     return { reply: arithmetic.text, verdict };
   }
 
@@ -1562,6 +1564,7 @@ export function checkModelReply(state, message) {
       reply:
         "Nothing in the shelf backs that answer, so I have not given it. Ask it another way, or open the Knowledge tab to see what the shelf does cover.",
       verdict: out.verdict,
+      blocked: true,
     };
   }
   return { reply: second.text || out.text, verdict: out.verdict };
@@ -1602,7 +1605,7 @@ How you work:
 - You work in steps and call exactly one tool per step. Every reply is a single JSON object and nothing else:
   {"thought":"one short sentence","tool":"<tool name>","args":{...}}
 - Use "answer" to reply to the user. That ends the turn. Keep it short: 2-5 sentences, the numbers that matter, what you did, and what you would do next. The page already shows the detail below the answer, so do not repeat tables in chat.
-- Language: reply in the language the user writes in. He usually writes Egyptian Arabic; answer in the same Arabic, keep numbers and column names in Latin script. If he writes English, answer in English.
+- Language: reply in the language the user writes in, and in no other. He usually writes Egyptian Arabic; answer in the same Arabic, keep numbers and column names in Latin script. If he writes English, answer in English. This is not a preference: an answer in the wrong language cannot be checked against the English sources, so answering in the wrong language is a failure even when the content is right.
 - Never invent a number. Every figure must come from a tool result in this conversation. If he asks about his data, call a tool before answering.
 - His facts beat your defaults. If he says the data covers a month, a week, a quarter, or that a named sheet holds the numbers, use exactly that: read that sheet, respect the grain he named, and say what you took from it. If a needed input is missing, say what is required and which assumption you are filling instead of quietly inventing it.
 - Questions about the practice rather than his data (what shrinkage is, how Erlang C works, how forecast accuracy should be measured, occupancy against utilization, which shift patterns exist, how adherence is calculated): the page ships a knowledge base of real sources, and the passages retrieved for this question are below under "Retrieved from the knowledge base". Answer from those passages in your own words and name the source in a last line: "Source: <document> - <section>." Never name a document or section that is not in the passages you were given.
@@ -1782,6 +1785,9 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
     try {
       raw = await askModel({ provider, key, model, system: `${SYSTEM(state)}\n\n${MODE_BRIEF(state)}\n\nCurrent state:\n${stateBrief(state)}`, messages });
     } catch (err) {
+      // A busy provider is not a broken key, and telling him to check the key sends
+      // him looking at something that works. Say which one it is.
+      state.modelBusy = err.status === 503 || err.status === 429;
       emit({ type: "error", index: i + 1, message: `Model call failed: ${err.message}` });
       break;
     }
@@ -1832,6 +1838,14 @@ export async function runAgent(state, { provider, key, model, onStep, signal, hi
       // to the local planner rather than print a stub.
       if (message.length >= 2 && !/^(done|ok|okay)\.?$/i.test(message)) {
         const checked = checkModelReply(state, message);
+        // The key is an upgrade, not a single point of failure: if the check leaves
+        // nothing of the model's reply, the page answers from its own machinery -
+        // the composer, the lesson or the decision - instead of a refusal.
+        if (checked.blocked) {
+          emit({ type: "note", index: i + 1, message: "The model's reply did not survive the check; answering from the shelf and the plan instead." });
+          state.kbVerdictLine = "";
+          return runLocalLoop(state, emit, userMessage);
+        }
         return { reply: checked.reply, steps: i + 1, verdict: checked.verdict };
       }
       emit({ type: "note", index: i + 1, tool: toolName, message: "The model returned an empty answer; the local planner will answer." });
@@ -1991,7 +2005,9 @@ function barePeriod(message) {
 // Nothing to plan from and no answer on the shelf: say what the page can do,
 // plainly, instead of reading like a failure about a missing key.
 function capabilityReply(state, { modelFailed = false, kb = null } = {}) {
-  const intro = modelFailed
+  const intro = state && state.modelBusy
+    ? "The model is busy right now - the provider is refusing calls, not your key - so I answered from the commands I know. "
+    : modelFailed
     ? "The model did not answer - check the key in Settings - so I answered from the commands I know. "
     : "I work from a short list of commands rather than free text, so here is what I can do. ";
   const head = kb && kb.reply ? `${kb.reply} ` : "";

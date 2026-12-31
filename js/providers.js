@@ -64,12 +64,34 @@ async function geminiCall({ key, model, system, messages }) {
   try {
     data = await postJson(url(model || GEMINI_DEFAULT_MODEL), body, geminiHeaders(key));
   } catch (err) {
-    if (err.status !== 404 && err.status !== 400) throw err;
-    // Model name may have moved on. Discover one that works.
-    const list = await geminiModels(key);
-    const pick = list.find((m) => /flash/i.test(m) && !/vision|thinking/.test(m)) || list[0];
-    if (!pick) throw err;
-    data = await postJson(url(pick), body, geminiHeaders(key));
+    const busy = err.status === 503 || err.status === 429;
+    if (!busy && err.status !== 404 && err.status !== 400) throw err;
+    // Either the model name has moved on, or the model is refusing calls because it
+    // is busy. Both are answered the same way: find another flash model and try it.
+    let pick = null;
+    try {
+      const list = await geminiModels(key);
+      pick = list.find((m) => /flash/i.test(m) && !/vision|thinking/.test(m) && m !== model) || list.find((m) => m !== model) || null;
+    } catch {
+      pick = null;
+    }
+    if (!pick) {
+      const out = new Error(
+        busy ? "the model is busy - the provider is refusing calls right now, not your key" : err.message,
+      );
+      out.status = err.status || 503;
+      throw out;
+    }
+    try {
+      data = await postJson(url(pick), body, geminiHeaders(key));
+    } catch (second) {
+      if (second.status === 503 || second.status === 429) {
+        const out = new Error("the model is busy - the provider is refusing calls right now, not your key");
+        out.status = second.status;
+        throw out;
+      }
+      throw second;
+    }
   }
   const parts = data?.candidates?.[0]?.content?.parts || [];
   const text = parts.map((p) => p.text || "").join("");

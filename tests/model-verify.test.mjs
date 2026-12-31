@@ -79,7 +79,8 @@ console.log("a reply in the wrong language is labelled, not gutted");
   const arabicReply = "الهدر هو الوقت المجدول اللي مش بيتصرف على المكالمات، وبيتحسب 11 / 0.70 = 16.9 منصب مدفوع.";
   const out = checkModelReply(state, arabicReply);
   ok("the answer is kept, not emptied", out.reply.includes("الهدر"), out.reply.slice(0, 60));
-  ok("the verdict says why it was not traced", /Answered in Arabic though the question was in English/.test(state.kbVerdictLine), state.kbVerdictLine);
+  ok("the verdict says why it was not traced", /مش اتتبع/.test(state.kbVerdictLine), state.kbVerdictLine);
+  ok("and that the figures were still recomputed", /كل رقم اتحسب/.test(state.kbVerdictLine), state.kbVerdictLine);
   ok("the arithmetic is still checked", out.reply.includes("15.7"), out.reply);
 }
 
