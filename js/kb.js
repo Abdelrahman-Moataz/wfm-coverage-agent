@@ -54,6 +54,11 @@ export function normalizeArabic(word) {
     .replace(/ئ/g, "ي")
     .replace(/ة/g, "ه")
     .replace(/[^\u0621-\u064A]/g, "");
+  // "للإجازات" is ل plus الإجازات: the doubled lam hides the article, and the
+  // word then matches nothing at all. Strip it before the article strip, and do
+  // the same for a single-letter prefix sitting in front of the article.
+  if (w.length > 4 && w.startsWith("لل")) w = w.slice(2);
+  else if (w.length > 5 && /^[وفبك]ال/.test(w)) w = w.slice(1);
   if (w.length > 4 && /^[وف]/.test(w)) w = w.slice(1);
   if (w.length > 2 && w.startsWith("ال")) w = w.slice(2);
   // a light suffix fold, the Arabic equivalent of the English stemmer: the

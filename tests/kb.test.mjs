@@ -191,6 +191,7 @@ ok("Arabic is tokenised, not dropped", tokenize("الغياب").length === 1, JS
 ok("the article and the plural fold together", tokenize("الموظفين")[0] === tokenize("موظف")[0], JSON.stringify(tokenize("الموظفين")));
 ok("the American spelling of a word he types finds the British shelf", tokenize("center")[0] === tokenize("centre")[0], JSON.stringify(tokenize("center")));
 ok("organization folds onto organisation", tokenize("organization")[0] === tokenize("organisation")[0]);
+ok("the doubled lam in front of the article folds away", tokenize("للإجازات")[0] === tokenize("إجازات")[0], JSON.stringify(tokenize("للإجازات")));
 ok("question words are ignored", tokenize("إزاي").length === 0, JSON.stringify(tokenize("إزاي")));
 {
   const ar = [

@@ -521,8 +521,8 @@
    "file": "parts/forecasting.json",
    "documents": 10,
    "passages": 66,
-   "bytes": 39779,
-   "gz": 13757,
+   "bytes": 48380,
+   "gz": 16684,
    "keywords": [
     "forecast",
     "forecasting",
@@ -551,8 +551,8 @@
    "file": "parts/staffing.json",
    "documents": 8,
    "passages": 52,
-   "bytes": 32775,
-   "gz": 11478,
+   "bytes": 43627,
+   "gz": 14928,
    "keywords": [
     "erlang",
     "queue",
@@ -576,8 +576,8 @@
    "file": "parts/the-hour.json",
    "documents": 7,
    "passages": 46,
-   "bytes": 26919,
-   "gz": 9334,
+   "bytes": 48059,
+   "gz": 15792,
    "keywords": [
     "shrinkage",
     "adherence",
@@ -619,8 +619,8 @@
    "file": "parts/capacity.json",
    "documents": 7,
    "passages": 40,
-   "bytes": 24670,
-   "gz": 9038,
+   "bytes": 28527,
+   "gz": 10387,
    "keywords": [
     "capacity",
     "hiring",

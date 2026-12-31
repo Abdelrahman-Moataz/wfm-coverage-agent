@@ -108,47 +108,57 @@
     {
      "section": "Offered load: the erlang",
      "text": "The erlang (symbol E) is a dimensionless unit of telephone traffic: one erlang is one circuit busy for the whole hour, or equivalently 60 minutes of traffic in an hour. Offered load is the arrival rate multiplied by the average holding time, E = lambda x h. Carried traffic is what the system actually handles; offered traffic is what it would handle if nothing were blocked or abandoned. In a contact centre the load of an interval is the contacts arriving in it multiplied by the average handle time, divided by the length of the interval.",
-     "ar": "حمل العمل إرلانج"
+     "ar": "حمل العمل إرلانج",
+     "arText": "الـ erlang (رمزه E) وحدة قياس للترافيك التليفوني من غير بُعد: erlang واحد يعني دايرة مشغولة الساعة كلها، أو يعني 60 دقيقة ترافيك في ساعة. الـ offered load = معدل الوصول × متوسط وقت الإشغال، E = lambda x h. الـ carried traffic هو اللي السيستم بيشيله فعلاً؛ والـ offered traffic هو اللي كان هيتشيله لو مفيش حاجة اترفضت أو اتسابت. في contact centre، حمل الـ interval = الاتصالات اللي وصلت فيه × متوسط الـ handle time، مقسوم على طول الـ interval."
     },
     {
      "section": "Erlang B: systems with no queue",
      "text": "The Erlang B formula gives the probability that a new arrival finds every server busy in a system with no queue, so the arrival is lost. It assumes arrivals follow a Poisson process and that holding times have a finite mean (the formula holds for any holding-time distribution with a finite mean, not only the exponential). A recursive form makes it easy to compute: B(E,0) = 1 and B(E,j) = E x B(E,j-1) / (E x B(E,j-1) + j) for j = 1 to m servers. It is a trunk-sizing formula, not a staffing formula: it is the right model when a blocked contact goes away rather than waiting.",
-     "ar": "إرلانج بي بدون طابور"
+     "ar": "إرلانج بي بدون طابور",
+     "arText": "معادلة Erlang B بتدّي احتمال إن الاتصال الجديد يلاقي كل الـ servers مشغولين في نظام مفيش فيه queue، يعني الاتصال يضيع. بتفترض إن الوصول بيتبع Poisson وإن أوقات الإشغال لها mean محدود (المعادلة شغالة مع أي توزيع لوقت الإشغال له mean محدود، مش بس الـ exponential). فيه صيغة تكرارية بتخلي الحساب سهل: B(E,0) = 1 و B(E,j) = E x B(E,j-1) / (E x B(E,j-1) + j) لـ j من 1 لـ m server. دي معادلة تحجيم خطوط (trunk sizing) مش معادلة staffing: هي الموديل الصح لما الاتصال المرفوض يمشي بدل ما يستنى."
     },
     {
      "section": "Erlang C: the probability of waiting",
      "text": "The Erlang C formula gives the probability that an arriving contact has to queue because all servers are busy, in a system where the queue is unlimited and nobody abandons. With E the offered load in erlangs and m the number of servers, the waiting probability is C = [E^m / m!] x [m / (m - E)] divided by the sum over i = 0 to m-1 of E^i / i! plus the same [E^m / m!] x [m / (m - E)] term. It is the formula used to decide how many agents are needed for a target probability of waiting, and it follows from the M/M/c queueing model.",
-     "ar": "احتمال الانتظار إرلانج سي"
+     "ar": "احتمال الانتظار إرلانج سي",
+     "arText": "معادلة Erlang C بتدّي احتمال إن الاتصال الواصل يضطر يستنى في الـ queue لأن كل الـ servers مشغولين، في نظام الـ queue فيه غير محدودة ومحدش بيسيب. لو E هو الـ offered load بالـ erlang و m عدد الـ servers، احتمال الانتظار C = [E^m / m!] x [m / (m - E)] مقسوم على مجموع E^i / i! من i = 0 لـ m-1 زايد نفس الحد [E^m / m!] x [m / (m - E)]. دي المعادلة اللي بنستخدمها لتحديد عدد الـ agents المطلوب لاحتمال انتظار مستهدف، وهي جاية من موديل الـ M/M/c."
     },
     {
      "section": "The assumptions behind Erlang C",
      "text": "Erlang C assumes an infinite population of sources offering traffic to m identical servers, arrivals that follow a Poisson process, exponentially distributed handling times, one skill group served by one shared queue, and contacts that never abandon while waiting. Those assumptions are what make it a model rather than a measurement.",
-     "ar": "افتراضات إرلانج سي"
+     "ar": "افتراضات إرلانج سي",
+     "arText": "Erlang C بيفترض: عدد لا نهائي من المصادر بيعرض ترافيك على m server متطابقين، ووصول بيتبع Poisson، وأوقات معالجة موزعة exponential، ومجموعة مهارة واحدة بيخدمها queue واحدة مشتركة، واتصالات عمرها ما بتسيب وهي مستنية. الافتراضات دي هي اللي بتخليه موديل مش قياس."
     },
     {
      "section": "Where Erlang C misleads",
-     "text": "Because it assumes nobody hangs up, Erlang C predicts more agents are needed than a real queue with abandonment requires for the same service level. It also breaks down where retrials pile up: under very heavy congestion, blocked or abandoned contacts that call back create new load, and the model no longer describes the system. That is the high-loss case the traffic literature warns about, and the fix is capacity, not arithmetic."
+     "text": "Because it assumes nobody hangs up, Erlang C predicts more agents are needed than a real queue with abandonment requires for the same service level. It also breaks down where retrials pile up: under very heavy congestion, blocked or abandoned contacts that call back create new load, and the model no longer describes the system. That is the high-loss case the traffic literature warns about, and the fix is capacity, not arithmetic.",
+     "arText": "بما إنه بيفترض إن محدش بيقفل، Erlang C بيتوقّع agents أكتر من اللي queue حقيقية فيها abandonment محتاجاه لنفس الـ service level. وهو كمان بيفشل لما الـ retrials تتكدّس: تحت ازدحام شديد، الاتصالات المرفوضة أو المتروكة اللي بترجع تعمل حمل جديد، والموديل مابيوصفش السيستم خلاص. دي حالة الخسارة العالية اللي أدبيات الترافيك بتحذّر منها، وحلها capacity مش حساب."
     },
     {
      "section": "Service level from Erlang C",
-     "text": "Once the waiting probability C is known, the chance that a contact is answered within t seconds is 1 - C x exp(-(m - E) x t / AHT), where m is the number of agents, E the offered load in erlangs, t the answer target in seconds and AHT the average handle time in seconds. This is the standard way a service-level target is turned into a headcount: pick the smallest m whose probability meets the target."
+     "text": "Once the waiting probability C is known, the chance that a contact is answered within t seconds is 1 - C x exp(-(m - E) x t / AHT), where m is the number of agents, E the offered load in erlangs, t the answer target in seconds and AHT the average handle time in seconds. This is the standard way a service-level target is turned into a headcount: pick the smallest m whose probability meets the target.",
+     "arText": "لما تعرف احتمال الانتظار C، احتمال إن الاتصال يترد عليه في خلال t ثانية = 1 - C x exp(-(m - E) x t / AHT)، حيث m عدد الـ agents، وE الـ offered load بالـ erlang، وt هدف الرد بالثواني، وAHT متوسط الـ handle time بالثواني. دي الطريقة المعتادة لتحويل هدف service level لعدد headcount: اختار أصغر m بيحقق الهدف."
     },
     {
      "section": "Average speed of answer from Erlang C",
-     "text": "The average wait among the contacts that do wait is AHT / (m - E): handle time divided by the spare capacity left after the load. The average wait across all contacts offered is that figure multiplied by the probability of waiting, C. Both are modelled, not measured, and both are only defined while m is greater than E - at or below that point the queue never clears and no finite average wait exists."
+     "text": "The average wait among the contacts that do wait is AHT / (m - E): handle time divided by the spare capacity left after the load. The average wait across all contacts offered is that figure multiplied by the probability of waiting, C. Both are modelled, not measured, and both are only defined while m is greater than E - at or below that point the queue never clears and no finite average wait exists.",
+     "arText": "متوسط الانتظار بين الاتصالات اللي فعلاً استنت = AHT / (m - E): الـ handle time مقسوم على السعة الفاضية اللي فضلت بعد الحمل. ومتوسط الانتظار على كل الاتصالات المعروضة = الرقم دا مضروب في احتمال الانتظار C. الاتنين موديل مش قياس، والاتنين معرّفين بس لما m أكبر من E — عند النقطة دي أو تحتها الـ queue عمرها ما بتفضى ومفيش متوسط انتظار محدود أصلاً."
     },
     {
      "section": "Erlang C or Erlang B in the same operation",
-     "text": "An operation can need both models at once. The number of calls waiting in the queue is an Erlang C question, because a caller queues rather than being refused. The number of concurrent chat slots or the number of lines in a trunk group is an Erlang B question, because the session is refused when there is no slot. Sizing the chat concurrency with Erlang C overstates it, and sizing the agents with Erlang B understates the queue, so naming which resource is being sized is the first step."
+     "text": "An operation can need both models at once. The number of calls waiting in the queue is an Erlang C question, because a caller queues rather than being refused. The number of concurrent chat slots or the number of lines in a trunk group is an Erlang B question, because the session is refused when there is no slot. Sizing the chat concurrency with Erlang C overstates it, and sizing the agents with Erlang B understates the queue, so naming which resource is being sized is the first step.",
+     "arText": "التشغيل الواحد ممكن يحتاج الموديلين مع بعض. عدد المتصلين المستنيين في الـ queue سؤال Erlang C، لأن المتصل بيستنى مش بيترفض. وعدد slots الشات المتزامنة أو عدد الخطوط في trunk group سؤال Erlang B، لأن الجلسة بتترفض لما مفيش slot. لو حجّمت chat concurrency بـ Erlang C هتبالغ، ولو حجّمت الـ agents بـ Erlang B هتقلّل الـ queue، فيبقى أول خطوة إنك تسمّي المورد اللي بتحجّمه."
     },
     {
      "section": "Sizing an interval from volume and handle time",
      "ar": "عدد الموظفين المطلوب من الحجم وزمن المعالجة",
-     "text": "Divide the contacts in the interval by the interval length in seconds to get arrivals per second, multiply by the average handle time in seconds, and the result is the load in erlangs. Sixty contacts an hour at 400 seconds is 60 x 400 / 3600 = 6.67 erlangs, and at an 80/20 target the Erlang C requirement is 10 agents, which gives 85.2% answered in 20 seconds at 66.7% occupancy; 9 agents give 72.1%. Volume, then handle time, then load, then agents: that order is what makes the arithmetic checkable by someone else."
+     "text": "Divide the contacts in the interval by the interval length in seconds to get arrivals per second, multiply by the average handle time in seconds, and the result is the load in erlangs. Sixty contacts an hour at 400 seconds is 60 x 400 / 3600 = 6.67 erlangs, and at an 80/20 target the Erlang C requirement is 10 agents, which gives 85.2% answered in 20 seconds at 66.7% occupancy; 9 agents give 72.1%. Volume, then handle time, then load, then agents: that order is what makes the arithmetic checkable by someone else.",
+     "arText": "اقسم الاتصالات في الـ interval على طول الـ interval بالثواني تطلع لك الوصول في الثانية، اضربها في متوسط الـ handle time بالثواني، والناتج هو الـ load بالـ erlang. ستين اتصال في الساعة عند 400 ثانية = 60 x 400 / 3600 = 6.67 erlang، وعند هدف 80/20 احتياج Erlang C هو 10 agents، ودي بتدّي 85.2% اترد عليهم في 20 ثانية عند occupancy 66.7%؛ و9 agents بيدّوا 72.1%. الحجم، بعدين الـ handle time، بعدين الـ load، بعدين الـ agents: الترتيب دا هو اللي بيخلي الحساب قابل للمراجعة من حد تاني."
     },
     {
      "section": "Building Erlang C in a spreadsheet",
-     "text": "The whole calculation fits in a few columns: load in erlangs (arrivals per interval times handle time, divided by the interval length), the Erlang B value for each agent count built by the recursion, the Erlang C value from it, then the service level at the target answer time and the average wait. Doing it in a spreadsheet is worth the hour it takes, because it lets a planner see the shape of the curve for their own queue instead of trusting a table built for someone else's."
+     "text": "The whole calculation fits in a few columns: load in erlangs (arrivals per interval times handle time, divided by the interval length), the Erlang B value for each agent count built by the recursion, the Erlang C value from it, then the service level at the target answer time and the average wait. Doing it in a spreadsheet is worth the hour it takes, because it lets a planner see the shape of the curve for their own queue instead of trusting a table built for someone else's.",
+     "arText": "الحساب كله بيدخل في كام عمود في شيت: الـ load بالـ erlang (الوصول في الـ interval × الـ handle time، مقسوم على طول الـ interval)، وقيمة Erlang B لكل عدد agents بالصيغة التكرارية، وقيمة Erlang C منها، وبعدين الـ service level عند وقت الرد المستهدف ومتوسط الانتظار. إنك تعملها في شيت يستاهل الساعة اللي هتاخدها، لأنها بتخلي المخطط يشوف شكل المنحنى لـ queue بتاعته بدل ما يثق في جدول متعمل لـ queue حد تاني."
     }
    ]
   },
@@ -204,33 +214,40 @@
     {
      "section": "Time series patterns",
      "text": "Three patterns matter when forecasting a series: trend (a long-term increase or decrease), seasonality (a pattern that repeats at a fixed frequency, such as time of day, day of week or month of year), and cycles (rises and falls that are not of fixed frequency). Contact volumes carry both a weekly seasonality and an intraday seasonality, so a forecast usually has more than one seasonal period to respect.",
-     "ar": "أنماط السلسلة الزمنية الموسمية الاتجاه"
+     "ar": "أنماط السلسلة الزمنية الموسمية الاتجاه",
+     "arText": "تلات patterns بتفرق في توقّع سلسلة: الـ trend (زيادة أو نقص طويل المدى)، والـ seasonality (pattern بيتكرر بتردد ثابت، زي وقت اليوم أو اليوم من الأسبوع أو الشهر من السنة)، والـ cycles (طلوع ونزول مش بتردد ثابت). أحجام الاتصالات فيها seasonality أسبوعية وseasonality جوّه اليوم، فالتوقّع عادةً عنده أكتر من فترة موسمية يحترمها."
     },
     {
      "section": "Benchmark methods",
      "text": "Four simple methods are the benchmarks any other forecast has to beat. The mean method forecasts the average of the history. The naive method forecasts the last observed value. The seasonal naive method forecasts the last observed value from the same season - last Tuesday for a Tuesday, last week's 09:00 interval for this week's 09:00. The drift method takes the line between the first and last observation and extends it. On strongly seasonal data the seasonal naive method is a demanding benchmark, which is why it is the usual baseline in contact-centre forecasting.",
-     "ar": "الطرق المرجعية البسيطة للتوقع"
+     "ar": "الطرق المرجعية البسيطة للتوقع",
+     "arText": "أربع طرق بسيطة هي الـ benchmarks اللي أي توقّع تاني لازم يغلبها. طريقة المتوسط بتتوقّع متوسط التاريخ. الطريقة الساذجة (naive) بتتوقّع آخر قيمة اتشافتها. الـ seasonal naive بتتوقّع آخر قيمة من نفس الموسم — الثلاثاء اللي فات لليوم الثلاثاء، وinterval الساعة 09:00 بتاع الأسبوع اللي فات لـ 09:00 بتاع الأسبوع دا. طريقة الـ drift بتاخد الخط بين أول وآخر مشاهدة وتمده. على بيانات موسمية بقوة، الـ seasonal naive benchmark صعب، وعشان كده هو الأساس المعتاد في توقّع الـ contact centre."
     },
     {
      "section": "Decomposition",
-     "text": "A series can be split into a trend-cycle component, a seasonal component and a remainder. Decomposition is used both to understand the series and to improve forecasts, and the choice between an additive and a multiplicative form matters when the size of the seasonal swing grows with the level of the series."
+     "text": "A series can be split into a trend-cycle component, a seasonal component and a remainder. Decomposition is used both to understand the series and to improve forecasts, and the choice between an additive and a multiplicative form matters when the size of the seasonal swing grows with the level of the series.",
+     "arText": "السلسلة تنفع تتقسّم لـ trend-cycle وseasonal وremainder. التحليل دا بيتستخدم عشان تفهم السلسلة وكمان عشان تحسّن التوقّع، والاختيار بين الصيغة الجمعية والضربية بيفرق لما حجم التأرجح الموسمي يكبر مع مستوى السلسلة."
     },
     {
      "section": "Calendar adjustments",
-     "text": "Some of the variation in seasonal data is a calendar effect rather than demand: months have different numbers of trading days, holidays move, and daylight saving shifts an interval. Removing the calendar effect first - for example by forecasting contacts per trading day rather than contacts per month - leaves a simpler pattern to model, and simpler patterns usually forecast better."
+     "text": "Some of the variation in seasonal data is a calendar effect rather than demand: months have different numbers of trading days, holidays move, and daylight saving shifts an interval. Removing the calendar effect first - for example by forecasting contacts per trading day rather than contacts per month - leaves a simpler pattern to model, and simpler patterns usually forecast better.",
+     "arText": "جزء من التغيّر في البيانات الموسمية هو أثر تقويم مش طلب: الشهور فيها أعداد أيام عمل مختلفة، والإجازات بتتحرك، والتوقيت الصيفي بيزحزح interval. لما تشيل أثر التقويم الأول — مثلاً تتوقّع الاتصالات لكل يوم عمل بدل الاتصالات لكل شهر — يفضل pattern أبسط يتعمله موديل، والـ patterns الأبسط عادةً بتتوقّع أحسن."
     },
     {
      "section": "Training and test sets",
-     "text": "Accuracy has to be measured on data the model was not fitted to. The usual split holds out a test set, often around 20% of the sample, ideally at least as long as the longest horizon being forecast. A model that fits the training data well will not necessarily forecast well: a perfect fit can always be produced with enough parameters, and over-fitting is as bad as missing a real pattern."
+     "text": "Accuracy has to be measured on data the model was not fitted to. The usual split holds out a test set, often around 20% of the sample, ideally at least as long as the longest horizon being forecast. A model that fits the training data well will not necessarily forecast well: a perfect fit can always be produced with enough parameters, and over-fitting is as bad as missing a real pattern.",
+     "arText": "الدقة لازم تتقاس على بيانات الموديل ماتدرّبش عليها. التقسيم المعتاد بيحتفظ بـ test set، غالباً حوالي 20% من العينة، ويُفضّل يكون بطول أطول أفق بتتوقّعه على الأقل. الموديل اللي بيطابق بيانات التدريب كويس مش لازم يتوقّع كويس: مطابقة مثالية ممكنة دايماً بعدد كافي من الـ parameters، والـ over-fitting وحش زي إنك تفوّت pattern حقيقي."
     },
     {
      "section": "The forecast a plan needs is per interval and per level",
-     "text": "A planning forecast is not one series. The capacity plan needs weeks and months, the roster needs days and shifts, the requirement needs intervals, and the operation needs each of those by skill and by channel. Each level has its own pattern and its own error, and the levels have to be reconciled so the interval forecast adds to the day and the days add to the week. Forecasting only the level that the budget uses and dividing down from it is the most common structural weakness in a plan."
+     "text": "A planning forecast is not one series. The capacity plan needs weeks and months, the roster needs days and shifts, the requirement needs intervals, and the operation needs each of those by skill and by channel. Each level has its own pattern and its own error, and the levels have to be reconciled so the interval forecast adds to the day and the days add to the week. Forecasting only the level that the budget uses and dividing down from it is the most common structural weakness in a plan.",
+     "arText": "توقّع التخطيط مش سلسلة واحدة. خطة الـ capacity محتاجة أسابيع وشهور، والـ roster محتاج أيام وshifts، والاحتياج محتاج intervals، والتشغيل محتاج كل دا لكل مهارة ولكل قناة. كل مستوى له pattern وله خطأ، والمستويات لازم تتوافق عشان توقّع الـ interval يجمع لليوم والأيام تجمع للأسبوع. إنك تتوقّع المستوى اللي الميزانية بتستخدمه بس وتقسم لتحت منه دي أشهر ضعف هيكلي في أي خطة."
     },
     {
      "section": "Special days belong in the calendar, not the average",
      "text": "A holiday, a payday, the first day of a school term and the day after a long weekend all move volume in ways that the seasonal average cannot hold. The practical method is an event calendar: a list of dates for the year ahead with an expected effect, in percentage or in contacts, reviewed with the operation before the plan is built. The effect of a date that has happened before can be estimated from history; the effect of a new one has to be assumed and marked as an assumption.",
-     "ar": "العيد والعطلة في التقويم"
+     "ar": "العيد والعطلة في التقويم",
+     "arText": "الإجازة ويوم القبض وأول يوم دراسة وبعد الويكند الطويل كلهم بيحرّكوا الحجم بطريقة المتوسط الموسمي مابيشيلهاش. الطريقة العملية هي تقويم أحداث: قائمة تواريخ للسنة الجاية مع الأثر المتوقع، بنسبة أو بعدد اتصالات، تتراجع مع التشغيل قبل ما الخطة تتبني. أثر تاريخ حصل قبل كده ينفع يتقدّر من التاريخ؛ وأثر تاريخ جديد لازم يُفترض ويتكتب إنه افتراض."
     }
    ]
   },
@@ -243,31 +260,38 @@
    "chunks": [
     {
      "section": "Error, MAE and RMSE",
-     "text": "A forecast error is the actual minus the forecast, e = y - y-hat. The two common scale-dependent measures are the mean absolute error, MAE = mean(|e|), and the root mean squared error, RMSE = square root of mean(e^2). They are on the scale of the data, so they cannot compare series in different units. A method that minimises MAE produces forecasts of the median; one that minimises RMSE produces forecasts of the mean, and RMSE is harder to interpret but punishes large misses harder."
+     "text": "A forecast error is the actual minus the forecast, e = y - y-hat. The two common scale-dependent measures are the mean absolute error, MAE = mean(|e|), and the root mean squared error, RMSE = square root of mean(e^2). They are on the scale of the data, so they cannot compare series in different units. A method that minimises MAE produces forecasts of the median; one that minimises RMSE produces forecasts of the mean, and RMSE is harder to interpret but punishes large misses harder.",
+     "arText": "خطأ التوقّع = الفعلي ناقص المتوقّع، e = y - y-hat. المقياسين المعتادين المرتبطين بمقياس البيانات: متوسط الخطأ المطلق MAE = mean(|e|)، وجذر متوسط مربع الخطأ RMSE = جذر mean(e^2). الاتنين على مقياس البيانات، فمش بينفع يقارنوا سلاسل بوحدات مختلفة. الطريقة اللي بتقلّل MAE بتطلّع توقّعات للـ median؛ واللي بتقلّل RMSE بتطلّع توقّعات للـ mean، والـ RMSE أصعب في التفسير لكنه بيعاقب الأخطاء الكبيرة أشد."
     },
     {
      "section": "MAPE and its traps",
-     "text": "The percentage error is p = 100 x e / y, and the mean absolute percentage error is the mean of |p|. It is unit-free, which makes it popular for comparing across data sets, but it is infinite or undefined when an actual is zero and extreme when an actual is close to zero - a real problem for quiet intervals at the start and end of a day. It also penalises forecasts that are too high more heavily than forecasts that are too low, so comparing methods by MAPE tends to favour the one that under-forecasts. The symmetric form, sMAPE, still divides by a number close to zero and can go negative; the guidance in the literature is not to use it."
+     "text": "The percentage error is p = 100 x e / y, and the mean absolute percentage error is the mean of |p|. It is unit-free, which makes it popular for comparing across data sets, but it is infinite or undefined when an actual is zero and extreme when an actual is close to zero - a real problem for quiet intervals at the start and end of a day. It also penalises forecasts that are too high more heavily than forecasts that are too low, so comparing methods by MAPE tends to favour the one that under-forecasts. The symmetric form, sMAPE, still divides by a number close to zero and can go negative; the guidance in the literature is not to use it.",
+     "arText": "خطأ النسبة p = 100 x e / y، ومتوسط الخطأ النسبي المطلق MAPE هو متوسط |p|. هو بلا وحدة، ودا اللي بيخليه شائع للمقارنة بين بيانات مختلفة، لكنه لا نهائي أو غير معرّف لما الفعلي يبقى صفر، ومتطرف لما الفعلي قريب من الصفر — مشكلة حقيقية في الـ intervals الهادية في أول اليوم وآخره. وهو كمان بيعاقب التوقّع اللي عالي زيادة أكتر من اللي ناقص، فالمقارنة بالـ MAPE بتميل للطريقة اللي بتتوقّع أقل. الصيغة المتماثلة sMAPE لسه بتقسم على رقم قريب من الصفر وينفع تطلع سالبة؛ والتوصية في الأدبيات إنك ماتستخدمهاش."
     },
     {
      "section": "WAPE (weighted absolute percentage error)",
-     "text": "WAPE is the sum of absolute errors divided by the sum of actuals: sum|y - y-hat| / sum|y|. It is a volume-weighted version of the absolute percentage error, so a quiet interval cannot blow the figure up, and one number describes the whole period. That is why it is the usual headline in contact-centre forecast reporting: it answers how far off the forecast was in total, as a percentage of the volume that actually arrived."
+     "text": "WAPE is the sum of absolute errors divided by the sum of actuals: sum|y - y-hat| / sum|y|. It is a volume-weighted version of the absolute percentage error, so a quiet interval cannot blow the figure up, and one number describes the whole period. That is why it is the usual headline in contact-centre forecast reporting: it answers how far off the forecast was in total, as a percentage of the volume that actually arrived.",
+     "arText": "WAPE = مجموع الأخطاء المطلقة مقسوم على مجموع الفعلي: sum|y - y-hat| / sum|y|. هو نسخة موزونة بالحجم من الخطأ النسبي المطلق، فـ interval هادية مش هتنفّخ الرقم، ورقم واحد بيوصف الفترة كلها. عشان كده هو العنوان المعتاد في تقارير توقّع الـ contact centre: بيجاوب على سؤال: التوقّع بعد عن الفعلي بكام في الإجمالي، كنسبة من الحجم اللي وصل فعلاً؟"
     },
     {
      "section": "MASE (mean absolute scaled error)",
-     "text": "MASE scales the error of the forecast against the error of a naive forecast on the training data, so it is comparable across series with different units. A value below 1 means the forecast beat the average one-step naive forecast; above 1 means it did worse than the simplest possible method. For seasonal data the scaling uses the seasonal naive forecast, which makes it a fair test of whether a model has actually learned the seasonality."
+     "text": "MASE scales the error of the forecast against the error of a naive forecast on the training data, so it is comparable across series with different units. A value below 1 means the forecast beat the average one-step naive forecast; above 1 means it did worse than the simplest possible method. For seasonal data the scaling uses the seasonal naive forecast, which makes it a fair test of whether a model has actually learned the seasonality.",
+     "arText": "MASE بيحجّم خطأ التوقّع بالنسبة لخطأ توقّع naive على بيانات التدريب، فبيبقى قابل للمقارنة بين سلاسل بوحدات مختلفة. قيمة أقل من 1 معناها إن التوقّع غلب متوسط الـ naive لخطوة واحدة؛ وأكبر من 1 معناها إنه كان أسوأ من أبسط طريقة ممكنة. في البيانات الموسمية التحجيم بيستخدم الـ seasonal naive، ودا بيخليه اختبار عادل لسؤال: الموديل اتعلم الموسمية فعلاً ولا لأ؟"
     },
     {
      "section": "Bias",
-     "text": "Bias is the average of the forecast errors rather than their absolute size. A non-zero mean residual means the forecasts are biased: a positive average error means the forecast ran low, a negative one means it ran high. Bias is easy to correct - if the residuals average m, adding m to the forecasts removes it - but it has to be looked at separately from accuracy, because a forecast can be unbiased and still wrong every single day, or wildly biased in a way that averages out."
+     "text": "Bias is the average of the forecast errors rather than their absolute size. A non-zero mean residual means the forecasts are biased: a positive average error means the forecast ran low, a negative one means it ran high. Bias is easy to correct - if the residuals average m, adding m to the forecasts removes it - but it has to be looked at separately from accuracy, because a forecast can be unbiased and still wrong every single day, or wildly biased in a way that averages out.",
+     "arText": "الـ bias هو متوسط أخطاء التوقّع مش حجمها المطلق. متوسط بواقي مش صفر معناه إن التوقّعات متحيّزة: متوسط خطأ موجب معناه إن التوقّع كان أقل من الواقع، وسالب معناه إنه كان أعلى. تصحيح الـ bias سهل — لو البواقي متوسطها m، زوّد m على التوقّعات يختفي — لكن لازم يتشاف لوحده بعيد عن الدقة، لأن التوقّع ينفع يكون غير متحيّز وغلط كل يوم، أو متحيّز بشكل جامد بس بيتوسّط نفسه."
     },
     {
      "section": "Where the accuracy is measured matters",
-     "text": "A forecast can be right for the day and wrong in every interval: the total matches while the shape across the day is displaced. That is why the two views are reported separately - a daily or weekly total, and an interval-level figure such as the share of intervals inside a tolerance band. A plan staffed on a correct daily total with a wrong shape will still miss service level in the intervals that matter."
+     "text": "A forecast can be right for the day and wrong in every interval: the total matches while the shape across the day is displaced. That is why the two views are reported separately - a daily or weekly total, and an interval-level figure such as the share of intervals inside a tolerance band. A plan staffed on a correct daily total with a wrong shape will still miss service level in the intervals that matter.",
+     "arText": "التوقّع ينفع يكون صح على اليوم وغلط في كل interval: الإجمالي مطابق والشكل على اليوم مزحزح. عشان كده بنقرّر الاتنين لوحدهم: إجمالي يومي أو أسبوعي، ورقم على مستوى الـ interval زي نسبة الـ intervals اللي جوّه tolerance band. الخطة اللي اتعمل staffing على إجمالي يومي صح وشكل غلط هتفضل تخسر الـ service level في الـ intervals اللي بتفرق."
     },
     {
      "section": "Accuracy by interval, not only by day",
-     "text": "A day-level accuracy figure can hide the intervals that matter. Compute the same measure per interval and look at its distribution: the median interval error is usually small and the worst intervals are several times larger, often at the ramp-up and the peak. A plan built on a day figure assumes the error is spread evenly, which is the one thing it is not."
+     "text": "A day-level accuracy figure can hide the intervals that matter. Compute the same measure per interval and look at its distribution: the median interval error is usually small and the worst intervals are several times larger, often at the ramp-up and the peak. A plan built on a day figure assumes the error is spread evenly, which is the one thing it is not.",
+     "arText": "رقم دقة على مستوى اليوم بينفع يخفي الـ intervals اللي بتفرق. احسب نفس المقياس لكل interval وبص على توزيعه: متوسط خطأ الـ interval عادةً صغير وأسوأ الـ intervals أكبر منه بكذا مرة، وغالباً عند بداية اليوم والذروة. الخطة المبنية على رقم يوم بتفترض إن الخطأ موزّع بالتساوي، ودي الحاجة الوحيدة اللي هو مش كده."
     },
     {
      "section": "The tracking signal",
@@ -288,37 +312,45 @@
    "chunks": [
     {
      "section": "What shrinkage is",
-     "text": "Shrinkage is the part of scheduled time that will not be spent handling contacts: absenteeism, sick and late time, training, coaching, team meetings, one-to-ones and similar activity that is not in the work schedule. It is an estimate made ahead of time, and its only job is to turn a productive requirement into the number of paid, rostered people needed to deliver it."
+     "text": "Shrinkage is the part of scheduled time that will not be spent handling contacts: absenteeism, sick and late time, training, coaching, team meetings, one-to-ones and similar activity that is not in the work schedule. It is an estimate made ahead of time, and its only job is to turn a productive requirement into the number of paid, rostered people needed to deliver it.",
+     "arText": "الـ shrinkage هو الجزء من الوقت المجدول اللي مش هيتصرف على المكالمات: الغياب، والمرض، والتأخير، والتدريب، والكوتشينج، واجتماعات الفريق، والـ one-to-ones، وأي نشاط زي ده مش داخل في جدول الشغل. وهو تقدير بيتعمل قبل الوقت، وشغلته الوحيدة إنه يحوّل الاحتياج الإنتاجي لعدد الموظفين المدفوعين اللي محتاجينهم عشان نوصّل الاحتياج دا."
     },
     {
      "section": "What belongs in the shrinkage figure",
-     "text": "The components worth listing separately are unplanned absence, planned time off, training and coaching, meetings and briefings, and system or tool downtime that takes people off the queue. Listing them separately is what makes the figure arguable: a 30% shrinkage that is 5% absence and 25% planned off-phone activity is a scheduling problem, while one that is 25% absence is a different problem entirely."
+     "text": "The components worth listing separately are unplanned absence, planned time off, training and coaching, meetings and briefings, and system or tool downtime that takes people off the queue. Listing them separately is what makes the figure arguable: a 30% shrinkage that is 5% absence and 25% planned off-phone activity is a scheduling problem, while one that is 25% absence is a different problem entirely.",
+     "arText": "المكوّنات اللي تستاهل إنها تتحط في الجدول لوحدها هي: الغياب غير المخطط، والإجازات المخططة، والتدريب والكوتشينج، والاجتماعات والبرِيفينجات، ووقت تعطّل السيستم أو الأداة اللي بياخد الناس بره الـ queue. التفصيل هو اللي بيخلّي الرقم قابل للنقاش: shrinkage 30% منها 5% غياب و25% أنشطة مخططة بره المكالمات دي مشكلة scheduling، إنما لو 25% منها غياب دي مشكلة تانية خالص."
     },
     {
      "section": "Shrinkage and absence are not the same input",
-     "text": "Absence is unplanned and unpredictable; the rest of shrinkage is largely planned and can be scheduled. Folding absence into a single shrinkage percentage hides which lever to pull, and it quietly makes a break cost the same as a no-show. Keeping them as two inputs - a planned shrinkage percentage and an absence percentage - keeps the arithmetic honest and lets each be managed on its own terms."
+     "text": "Absence is unplanned and unpredictable; the rest of shrinkage is largely planned and can be scheduled. Folding absence into a single shrinkage percentage hides which lever to pull, and it quietly makes a break cost the same as a no-show. Keeping them as two inputs - a planned shrinkage percentage and an absence percentage - keeps the arithmetic honest and lets each be managed on its own terms.",
+     "arText": "الغياب (absence) مش هو الـ shrinkage. الغياب غير مخطط ومش متوقع، والباقي في الأغلب مخطط وينفع يتحط في الجدول. لما تحط الغياب جوّه نسبة shrinkage واحدة، بتخفي المفتاح اللي المفروض تلفّه، وبتخلّي الـ break يكلّف نفس تكلفة اللي ماجاش أصلاً. خليهم inputين: نسبة shrinkage مخططة ونسبة absence، كده الحساب يفضل أمين وكل واحد يتدارك بطريقته."
     },
     {
      "section": "The arithmetic of the uplift",
      "text": "A productive requirement is turned into paid headcount by dividing, not by adding: paid = productive / ((1 - shrinkage) x (1 - absence)). At 30% shrinkage and 5% absence, 11 productive agents become 11 / (0.70 x 0.95) = 16.5, so 17 paid positions. The multiplicative form is the one that survives compounding: the 5% absence is taken out of the time that is left after shrinkage, not out of the original hour.",
-     "ar": "حساب رفع الاحتياج"
+     "ar": "حساب رفع الاحتياج",
+     "arText": "الاحتياج الإنتاجي بيتحوّل لعدد مدفوعين بالقسمة مش بالجمع: paid = productive / ((1 - shrinkage) x (1 - absence)). عند shrinkage 30% وabsence 5%، الـ 11 productive agent بيبقوا 11 / (0.70 x 0.95) = 16.5، يعني 17 position مدفوعة. الصيغة المضروبة هي اللي بتصمد مع التراكم: الـ 5% absence بتتخصم من الوقت اللي فضل بعد الـ shrinkage، مش من الساعة الأصلية."
     },
     {
      "section": "Measuring absence",
      "text": "Absence is usually measured as unplanned absent time divided by scheduled time, and reported by team, by day of week and by cause, because absence is rarely spread evenly. Weighted measures such as the Bradford factor score short, frequent spells more heavily than long ones, on the view that repeated short absences disrupt a team more; it does not distinguish genuine illness from other reasons, so it is a signal rather than a verdict.",
-     "ar": "حساب الغياب"
+     "ar": "حساب الغياب",
+     "arText": "الغياب بيتقاس عادةً إنه الوقت الغايب غير المخطط مقسوم على الوقت المجدول، وبيتقرّر بالـ team وباليوم من الأسبوع وبالسبب، لأن الغياب مش بيتوزّع بالتساوي. المقاييس الموزونة زي Bradford factor بتدّي وزن أكبر للغيابات القصيرة المتكررة عن الطويلة، على أساس إن التكرار بيلخبط الفريق أكتر؛ وهو مش بيفرّق بين المرض الحقيقي وأي سبب تاني، يبقى هو إشارة مش حكم."
     },
     {
      "section": "Why one flat percentage has limits",
-     "text": "Applying shrinkage as one flat percentage to the productive requirement treats every activity as equally expensive and assumes it can be spread evenly across the day. A per-activity model - breaks at known times, coaching in blocks, training on named days - is more precise, and on a tightly staffed day the difference shows up as real gaps in the intervals where the activity lands."
+     "text": "Applying shrinkage as one flat percentage to the productive requirement treats every activity as equally expensive and assumes it can be spread evenly across the day. A per-activity model - breaks at known times, coaching in blocks, training on named days - is more precise, and on a tightly staffed day the difference shows up as real gaps in the intervals where the activity lands.",
+     "arText": "لما تطبّق الـ shrinkage نسبة واحدة مسطحة على الاحتياج الإنتاجي، بتتعامل مع كل نشاط إنه بنفس التكلفة وبتفترض إنه بينتشر بالتساوي على اليوم. موديل لكل نشاط لوحده — breaks في أوقات معروفة، coaching في بلوكات، training في أيام محددة — أدق، وفي يوم مزدحم بالشغل الفرق بيبان كفجوات حقيقية في الـ intervals اللي النشاط بيقع فيها."
     },
     {
      "section": "Forecast shrinkage from the roster",
-     "text": "Shrinkage can be forecast rather than inherited. From the published roster, count the scheduled hours and the hours that are not available to the queue: breaks, coaching, meetings, training, known leave. That gives the planned shrinkage for each interval before the month starts. Unplanned absence is then the only unknown, and it can be forecast from its own history. An operation that does this knows its shrinkage per interval, which is what the requirement calculation needs."
+     "text": "Shrinkage can be forecast rather than inherited. From the published roster, count the scheduled hours and the hours that are not available to the queue: breaks, coaching, meetings, training, known leave. That gives the planned shrinkage for each interval before the month starts. Unplanned absence is then the only unknown, and it can be forecast from its own history. An operation that does this knows its shrinkage per interval, which is what the requirement calculation needs.",
+     "arText": "الـ shrinkage ينفع يتوقّع بدل ما تورثه. من الـ roster المنشور، اعُد الساعات المجدولة والساعات اللي مش متاحة للـ queue: الـ breaks، والكوتشينج، والاجتماعات، والتدريب، والإجازات المعروفة. كده تطلع الـ shrinkage المخططة لكل interval قبل ما الشهر يبدأ. الغياب غير المخطط يبقى هو المجهول الوحيد، وينفع يتوقّع من تاريخه. التشغيل اللي بيعمل كده بيعرف الـ shrinkage بتاعته لكل interval، ودي اللي حساب الاحتياج محتاجها."
     },
     {
      "section": "The interval where shrinkage lands",
-     "text": "A team that takes its breaks at the same time every day has a shrinkage profile, not a shrinkage rate: the third hour is 15 points higher than the first. The requirement calculation applied a flat rate to that day will be short in the third hour and long in the first, and the schedule will show a gap that looks like an adherence problem. Moving the breaks is often cheaper than adding a head."
+     "text": "A team that takes its breaks at the same time every day has a shrinkage profile, not a shrinkage rate: the third hour is 15 points higher than the first. The requirement calculation applied a flat rate to that day will be short in the third hour and long in the first, and the schedule will show a gap that looks like an adherence problem. Moving the breaks is often cheaper than adding a head.",
+     "arText": "الفريق اللي بياخد الـ breaks بتاعته في نفس الوقت كل يوم عنده profile للـ shrinkage مش rate: الساعة التالتة أعلى من الأولى بـ 15 نقطة. حساب الاحتياج بنسبة مسطحة لليوم دا هيطلع ناقص في الساعة التالتة وزايد في الأولى، والجدول هيبان فيه فجوة شكلها مشكلة adherence. نقل الـ breaks في الأغلب أرخص من إضافة موظف."
     }
    ]
   },
@@ -331,32 +363,39 @@
    "chunks": [
     {
      "section": "Occupancy",
-     "text": "Occupancy is handle time divided by the sum of handle time and available time, where available time is the time between contacts when a person is ready to take the next one. It measures how much of the on-queue time is spent working rather than waiting for work, and it is the figure that tells you whether the interval was staffed tightly or loosely against its arrivals."
+     "text": "Occupancy is handle time divided by the sum of handle time and available time, where available time is the time between contacts when a person is ready to take the next one. It measures how much of the on-queue time is spent working rather than waiting for work, and it is the figure that tells you whether the interval was staffed tightly or loosely against its arrivals.",
+     "arText": "الـ occupancy = الـ handle time مقسوم على (handle time + available time)، والـ available time هي الوقت بين الاتصالات والشخص جاهز ياخد اللي بعده. هو بيقيس قد إيه من وقت الـ on-queue بيتصرف شغل بدل ما يستنى شغل، وهو الرقم اللي بيقولك الـ interval كان متغطي بضيق ولا بمرونة بالنسبة للاتصالات اللي وصلته."
     },
     {
      "section": "Utilization",
-     "text": "Utilization is (handle time + available time) divided by paid onsite time. It counts both the handling and the ready-and-waiting time as utilized, and it is measured against paid hours onsite, excluding paid time off and unpaid breaks. The standard's benchmark table lists CSS utilization with a best-practice target of 86%. Because it divides by paid onsite time rather than by on-queue time, it is a different number from occupancy and not a bigger one by definition: whichever is larger depends on how much paid time sits off the queue."
+     "text": "Utilization is (handle time + available time) divided by paid onsite time. It counts both the handling and the ready-and-waiting time as utilized, and it is measured against paid hours onsite, excluding paid time off and unpaid breaks. The standard's benchmark table lists CSS utilization with a best-practice target of 86%. Because it divides by paid onsite time rather than by on-queue time, it is a different number from occupancy and not a bigger one by definition: whichever is larger depends on how much paid time sits off the queue.",
+     "arText": "الـ utilization = (handle time + available time) مقسوم على الوقت المدفوع on-site. بيعدّ المعالجة ووقت الجاهزية والانتظار الاتنين مستغلين، وبيتقاس على الساعات المدفوعة on-site، من غير الإجازات المدفوعة والـ breaks غير المدفوعة. جدول الـ benchmark في الـ standard بيحط CSS utilization بهدف best practice 86%. وبما إنه بيقسم على الوقت المدفوع on-site مش على وقت الـ on-queue، فهو رقم مختلف عن الـ occupancy، ومش أكبر منه بالتعريف: الأكبر بيتوقف على قد إيه وقت مدفوع قاعد بره الـ queue."
     },
     {
      "section": "The difference between them",
      "text": "The two measures divide by different things, so neither is above the other by definition: occupancy divides handle time by handle time plus available time, while utilization divides handle time plus available time by paid hours onsite. Which one comes out larger depends on how much paid time is off the queue altogether. With 68 hours of handling and 7 hours available on 100 paid hours, utilization is 75% and occupancy is 91% - occupancy is the higher figure. With 62 hours of handling and 24 hours available on the same 100 paid hours, utilization is 86% and occupancy is 72% - now utilization is the higher one. Reporting one and calling it the other is one of the easiest ways to make a plan look better than it is.",
-     "ar": "الفرق بين الإشغال والاستغلال"
+     "ar": "الفرق بين الإشغال والاستغلال",
+     "arText": "المقياسين بيقسموا على حاجات مختلفة، فمفيش واحد منهم أعلى من التاني بالتعريف: الـ occupancy بيقسم الـ handle time على (handle time + available time)، إنما الـ utilization بيقسم (handle time + available time) على الساعات المدفوعة on-site. الأكبر بيتوقف على قد إيه وقت مدفوع بره الـ queue. عند 68 ساعة معالجة و7 ساعات متاحة على 100 ساعة مدفوعة: الـ utilization 75% والـ occupancy 91%، يعني الـ occupancy أعلى. وعند 62 ساعة معالجة و24 ساعة متاحة على نفس الـ 100 ساعة: الـ utilization 86% والـ occupancy 72%، ودلوقتي الـ utilization هو الأعلى. إنك تقرّر واحد وتسمّيه التاني من أسهل الطرق إنك تخلّي الخطة تبان أحسن من حقيقتها."
     },
     {
      "section": "Why occupancy should not be a target on its own",
-     "text": "In a queueing system the average wait rises steeply as load approaches the number of servers, so pushing occupancy up by trimming headcount buys a small saving in paid hours and pays for it in waiting time. Occupancy also rises with scale at a fixed service level: a large team can hit a service-level target at a higher occupancy than a small one, purely because the same percentage of spare capacity is spread over more people."
+     "text": "In a queueing system the average wait rises steeply as load approaches the number of servers, so pushing occupancy up by trimming headcount buys a small saving in paid hours and pays for it in waiting time. Occupancy also rises with scale at a fixed service level: a large team can hit a service-level target at a higher occupancy than a small one, purely because the same percentage of spare capacity is spread over more people.",
+     "arText": "في نظام queueing متوسط الانتظار بيطلع بحدّة كل ما الـ load يقرب من عدد الـ servers، فلو زوّدت الـ occupancy بتقليم الـ headcount بتكسب توفير صغير في الساعات المدفوعة وتدفع تمنه وقت انتظار. والـ occupancy كمان بيزيد مع الحجم عند نفس الـ service level: فريق كبير يقدر يوصل للهدف بـ occupancy أعلى من فريق صغير، لمجرد إن نفس نسبة السعة الاحتياطية موزعة على ناس أكتر."
     },
     {
      "section": "An occupancy cap in practice",
-     "text": "A planning cap on occupancy keeps an interval off the edge of the queue: the requirement is the smallest headcount that meets the service-level target while staying at or below the cap. Where the cap binds first, the plan is buying stability rather than service level, and it is worth saying which constraint set the number."
+     "text": "A planning cap on occupancy keeps an interval off the edge of the queue: the requirement is the smallest headcount that meets the service-level target while staying at or below the cap. Where the cap binds first, the plan is buying stability rather than service level, and it is worth saying which constraint set the number.",
+     "arText": "cap للـ occupancy في التخطيط بيبعد الـ interval عن حرف الـ queue: الاحتياج بيبقى أقل headcount يحقق هدف الـ service level وفي نفس الوقت يفضل عند الـ cap أو تحته. لما الـ cap هو اللي يقيّد الأول، الخطة بتشتري استقرار مش service level، ويستاهل تقول أي قيد هو اللي حدّد الرقم."
     },
     {
      "section": "Occupancy in an interval, not a month",
-     "text": "Occupancy computed over a month averages the peak and the quiet and produces a number nobody can act on. Computed per interval it shows the hours that ran hot and the hours that ran cold, which are two different problems: hot intervals need capacity, cold intervals need a different roster or more off-phone work. The monthly figure is a summary for a report; the interval figure is the management tool."
+     "text": "Occupancy computed over a month averages the peak and the quiet and produces a number nobody can act on. Computed per interval it shows the hours that ran hot and the hours that ran cold, which are two different problems: hot intervals need capacity, cold intervals need a different roster or more off-phone work. The monthly figure is a summary for a report; the interval figure is the management tool.",
+     "arText": "الـ occupancy محسوب على شهر بيوسّط الذروة والهدوء ويطلّع رقم محدش يقدر يتصرف بناءً عليه. محسوب لكل interval بيبان الساعات اللي اشتغلت سخنة والساعات اللي اشتغلت باردة، ودول مشكلتين مختلفتين: الـ intervals السخنة محتاجة capacity، والباردة محتاجة roster مختلف أو شغل أكتر بره المكالمات. رقم الشهر ملخص لتقرير؛ رقم الـ interval أداة إدارة."
     },
     {
      "section": "The occupancy a service level implies",
-     "text": "Because occupancy is load divided by agents and the requirement is fixed by the service level, the service level target implies an occupancy for a given queue. That is why an operation cannot simply decide to run at 90% occupancy: at 90% occupancy a single-skill queue with the usual variability will have long waits whatever the target says. The honest conversation starts from the implied occupancy and asks whether the business is willing to pay for the service level that goes with it."
+     "text": "Because occupancy is load divided by agents and the requirement is fixed by the service level, the service level target implies an occupancy for a given queue. That is why an operation cannot simply decide to run at 90% occupancy: at 90% occupancy a single-skill queue with the usual variability will have long waits whatever the target says. The honest conversation starts from the implied occupancy and asks whether the business is willing to pay for the service level that goes with it.",
+     "arText": "بما إن الـ occupancy = الـ load مقسوم على عدد الـ agents، والاحتياج محدّد بالـ service level، يبقى هدف الـ service level بيفرض occupancy معينة على queue معينة. عشان كده التشغيل مش بينفع يقرّر ببساطة إنه يشتغل على occupancy 90%: عند 90% في queue بمهارة واحدة وبالتقلّب المعتاد، الانتظار هيبقى طويل مهما كان الهدف. الكلام الأمين يبدأ من الـ occupancy المفروضة ويسأل: البيزنس مستعد يدفع تمن الـ service level اللي بتيجي معاها؟"
     }
    ]
   },
@@ -370,27 +409,33 @@
     {
      "section": "The three questions",
      "text": "Adherence, conformance and attainment are three different questions about the same roster. Adherence asks whether each person followed their own schedule - started, took their break, came back and finished when they were meant to. Attainment asks whether the right number of people were present in each interval against the staffing requirement. Conformance asks whether the total available hours matched the hours scheduled. A team can pass one and fail another.",
-     "ar": "الالتزام والمطابقة والتحقيق"
+     "ar": "الالتزام والمطابقة والتحقيق",
+     "arText": "adherence وconformance وattainment تلات أسئلة مختلفة عن نفس الـ roster. الـ adherence بيسأل: كل واحد مشي على جدوله هو؟ بدأ، وخد الـ break، ورجع وخلّص في الوقت اللي المفروض؟ الـ attainment بيسأل: العدد الصح من الناس كان موجود في كل interval مقارنة باحتياج الـ staffing؟ الـ conformance بيسأل: إجمالي الساعات المتاحة طابق الساعات المجدولة؟ فريق ممكن ينجح في واحد ويفشل في التاني."
     },
     {
      "section": "The standard's adherence worked example",
-     "text": "A 15-minute break is scheduled to start at 10:00 but is actually taken from 10:05 to 10:20. The adherence calculation in the standard is (15 actual minutes - 5 minutes late start - 5 minutes late return) / 15 scheduled minutes = 33%. The point of the example is that the break was taken in full, yet adherence is a third: it measures the timing of the activity against the plan, not the amount of it."
+     "text": "A 15-minute break is scheduled to start at 10:00 but is actually taken from 10:05 to 10:20. The adherence calculation in the standard is (15 actual minutes - 5 minutes late start - 5 minutes late return) / 15 scheduled minutes = 33%. The point of the example is that the break was taken in full, yet adherence is a third: it measures the timing of the activity against the plan, not the amount of it.",
+     "arText": "مثال الـ adherence في الـ standard: break 15 دقيقة مجدول يبدأ 10:00، واتاخد فعلاً من 10:05 لـ 10:20. الحساب: (15 دقيقة فعلية - 5 دقايق تأخير في البداية - 5 دقايق تأخير في الرجوع) / 15 دقيقة مجدولة = 33%. المقصود من المثال إن الـ break اتاخد كامل، ومع كده الـ adherence تلت: هو بيقيس توقيت النشاط بالنسبة للخطة، مش كميته."
     },
     {
      "section": "Measuring at interval level",
-     "text": "Adherence is an interval-level measure. Averaging a day into one percentage hides the shape of the problem: an agent who is 15 minutes late at the start of the day and 15 minutes late back from lunch looks the same as one who was 30 minutes late once, but the coverage damage lands in different intervals. Measuring per interval is what lets the gap be matched to the intervals where the service level actually moved."
+     "text": "Adherence is an interval-level measure. Averaging a day into one percentage hides the shape of the problem: an agent who is 15 minutes late at the start of the day and 15 minutes late back from lunch looks the same as one who was 30 minutes late once, but the coverage damage lands in different intervals. Measuring per interval is what lets the gap be matched to the intervals where the service level actually moved.",
+     "arText": "الـ adherence مقياس على مستوى الـ interval. لو متوسّط اليوم كله في نسبة واحدة، شكل المشكلة يختفي: agent متأخر 15 دقيقة في أول اليوم و15 دقيقة في الرجوع من اللانش بيبان زي واحد اتأخر 30 دقيقة مرة واحدة، لكن الضرر على التغطية بيقع في intervals مختلفة. القياس لكل interval هو اللي بيخليك تربط الفجوة بالـ intervals اللي الـ service level اتحرك فيها فعلاً."
     },
     {
      "section": "Why adherence is the supply side",
-     "text": "Forecast and schedule produce a plan; adherence decides how much of that plan arrives. A schedule built to the requirement and delivered at 90% adherence delivers 90% of the intended hours, and the interval where the shortfall lands is the interval that misses its service level. That is why real-time management is defined as managing adherence at interval level rather than watching the day's total."
+     "text": "Forecast and schedule produce a plan; adherence decides how much of that plan arrives. A schedule built to the requirement and delivered at 90% adherence delivers 90% of the intended hours, and the interval where the shortfall lands is the interval that misses its service level. That is why real-time management is defined as managing adherence at interval level rather than watching the day's total.",
+     "arText": "الـ forecast والـ schedule بيعملوا خطة؛ والـ adherence هي اللي بتحدد قد إيه من الخطة دي بيوصل. جدول مبني على الاحتياج وبيتنفّذ بـ adherence 90% بيوصّل 90% من الساعات المطلوبة، والـ interval اللي النقص بيقع فيه هو اللي هيخسر الـ service level بتاعه. عشان كده الـ real-time management معرّف إنه إدارة الـ adherence على مستوى الـ interval، مش مراقبة إجمالي اليوم."
     },
     {
      "section": "A tolerance and a grain",
-     "text": "Every adherence figure needs a tolerance and a grain stated with it: within five minutes of the scheduled time, measured per interval and reported per day. Without the tolerance the figure is not comparable between teams or months, and changing it silently is the easiest way to improve adherence without improving anything. The COPC standard notes that there are several definitions and that the numerator and denominator must be defined, which is the same requirement in audit language."
+     "text": "Every adherence figure needs a tolerance and a grain stated with it: within five minutes of the scheduled time, measured per interval and reported per day. Without the tolerance the figure is not comparable between teams or months, and changing it silently is the easiest way to improve adherence without improving anything. The COPC standard notes that there are several definitions and that the numerator and denominator must be defined, which is the same requirement in audit language.",
+     "arText": "كل رقم adherence محتاج tolerance وgrain مكتوبين معاه: في حدود 5 دقايق من الوقت المجدول، بيتقاس لكل interval وبيتقرّر لليوم. من غير الـ tolerance الرقم مش قابل للمقارنة بين الفرق أو الشهور، وتغييره في السر هو أسهل طريقة تحسّن بيها الـ adherence من غير ما تحسّن أي حاجة. الـ COPC standard بينبّه إن فيه تعريفات كتير وإن البسط والمقام لازم يتحدّدوا، ودي نفس الطلب بلغة المراجعة."
     },
     {
      "section": "Adherence across a week",
-     "text": "Adherence tends to be highest on the first day of the week and lowest on the last, and lowest on the shifts that start earliest and end latest. Reported as a weekly average it looks acceptable; reported by shift start it shows which shifts are not working for the people on them. That breakdown is also the input to the roster conversation, because it says where the schedule and the person's life disagree."
+     "text": "Adherence tends to be highest on the first day of the week and lowest on the last, and lowest on the shifts that start earliest and end latest. Reported as a weekly average it looks acceptable; reported by shift start it shows which shifts are not working for the people on them. That breakdown is also the input to the roster conversation, because it says where the schedule and the person's life disagree.",
+     "arText": "الـ adherence عادةً أعلى في أول يوم في الأسبوع وأقل في آخره، وأقل في الـ shifts اللي بتبدأ بدري وتخلص متأخر. لو قرّرته متوسط أسبوعي هيبان مقبول؛ لو قرّرته حسب بداية الـ shift هيبان أي shifts مش ماشية مع الناس اللي عليها. التفصيل دا هو كمان الـ input لكلام الـ roster، لأنه بيقول فين الجدول وحياة الشخص بيختلفوا."
     }
    ]
   },
@@ -485,32 +530,39 @@
     {
      "section": "From workload hours to FTE",
      "text": "Workload hours for a period are the contacts in the period multiplied by the average handle time in seconds, divided by 3600. Paid hours are the workload hours divided by the share of a paid hour that is actually available for work, that is divided by ((1 - shrinkage) x (1 - absence)). FTE is paid hours divided by the paid hours one full-time person delivers in the period - around 8.5 paid hours for a nine-hour shift with a one-hour unpaid break.",
-     "ar": "من ساعات العمل لعدد الموظفين"
+     "ar": "من ساعات العمل لعدد الموظفين",
+     "arText": "ساعات الشغل (workload hours) لفترة = الاتصالات في الفترة × متوسط الـ handle time بالثواني، مقسوم على 3600. الساعات المدفوعة = ساعات الشغل مقسومة على نسبة الساعة المدفوعة المتاحة فعلاً للشغل، يعني مقسومة على ((1 - shrinkage) x (1 - absence)). والـ FTE = الساعات المدفوعة مقسومة على الساعات المدفوعة اللي شخص full-time بيدّيها في الفترة — حوالي 8.5 ساعة مدفوعة لـ shift تسع ساعات فيه ساعة break غير مدفوعة."
     },
     {
      "section": "Average FTE and peak FTE",
-     "text": "A capacity plan built from a period's total volume gives an average FTE for that period. The number that decides whether the operation can be staffed is the peak: the busiest interval or day, where the Erlang requirement is highest. An average of 14.7 FTE with a peak day at 19 is a 19-person problem, and the plan should show both."
+     "text": "A capacity plan built from a period's total volume gives an average FTE for that period. The number that decides whether the operation can be staffed is the peak: the busiest interval or day, where the Erlang requirement is highest. An average of 14.7 FTE with a peak day at 19 is a 19-person problem, and the plan should show both.",
+     "arText": "خطة capacity مبنية على إجمالي حجم الفترة بتدّي متوسط FTE للفترة دي. الرقم اللي بيحدد إذا كان ينفع نعمل staffing ولا لأ هو الذروة: أكتر interval أو يوم مزدحم، اللي فيه احتياج Erlang أعلى. متوسط 14.7 FTE مع يوم ذروة 19 دي مشكلة 19 شخص، والخطة لازم تبيّن الاتنين."
     },
     {
      "section": "Lag time and the hiring plan",
-     "text": "The plan has to be built far enough ahead that recruiting and training can happen before the volume arrives: the operational lag time is the gap between preparing a forecast and the action it triggers being complete. If recruiting, onboarding and training take six weeks, a forecast for a volume increase in six weeks is already late."
+     "text": "The plan has to be built far enough ahead that recruiting and training can happen before the volume arrives: the operational lag time is the gap between preparing a forecast and the action it triggers being complete. If recruiting, onboarding and training take six weeks, a forecast for a volume increase in six weeks is already late.",
+     "arText": "الخطة لازم تتبني بفترة كفاية إن التوظيف والتدريب يحصلوا قبل ما الحجم يوصل: الـ operational lag time هي الفترة بين تجهيز التوقّع واكتمال الإجراء اللي بيثيرها. لو التوظيف والـ onboarding والتدريب بياخدوا ست أسابيع، فتوقّع زيادة في الحجم بعد ست أسابيع يبقى متأخر أصلاً."
     },
     {
      "section": "Attrition in the plan",
      "text": "Attrition reduces the base while the plan is running, so hiring has to cover growth plus replacement. Over a horizon of n months at an attrition rate a per month, the people still in post at the end are the starting base multiplied by (1 - a) to the power n; the hires needed are the target headcount minus that surviving base, divided by the share of hires that survive training. Leaving attrition out is the commonest way a hiring plan comes up short.",
-     "ar": "الدوران في خطة الطاقة"
+     "ar": "الدوران في خطة الطاقة",
+     "arText": "الـ attrition بتنقّص القاعدة والخطة شغالة، فالتوظيف لازم يغطي النمو زايد الاستبدال. على أفق n شهر بمعدل attrition شهري a، الناس اللي هتفضل في آخر الفترة = القاعدة الابتدائية × (1 - a) أس n؛ والموظفين المطلوبين = الـ headcount المستهدف ناقص القاعدة الباقية، مقسوم على نسبة الموظفين الجدد اللي بيعدّوا التدريب. إنك تسيب الـ attrition بره الخطة هو أشهر سبب إن خطة توظيف تطلع ناقصة."
     },
     {
      "section": "The grain of the plan",
-     "text": "Capacity plans are produced on weekly or daily data, because that is the grain at which hiring, training and shift patterns can actually be changed. A monthly total hides the week where the peak lands, and a monthly FTE number cannot be hired."
+     "text": "Capacity plans are produced on weekly or daily data, because that is the grain at which hiring, training and shift patterns can actually be changed. A monthly total hides the week where the peak lands, and a monthly FTE number cannot be hired.",
+     "arText": "خطط الـ capacity بتتعمل على بيانات أسبوعية أو يومية، لأن دا هو المستوى اللي التوظيف والتدريب وأنماط الـ shifts ينفع يتغيّروا فيه فعلاً. الإجمالي الشهري بيخفي الأسبوع اللي الذروة بتقع فيه، ورقم FTE شهري مش ينفع توظّفه."
     },
     {
      "section": "Average FTE hides the peak, and the peak is what is hired",
-     "text": "A capacity plan built from a period's total volume gives an average FTE, and the average is the number that fits the budget. The number that decides how many people are needed is the peak week or the peak interval, because a workforce large enough for the average is short every time the volume arrives at its peak. Both figures belong in the plan, labelled, or the reader will assume the smaller one is the requirement."
+     "text": "A capacity plan built from a period's total volume gives an average FTE, and the average is the number that fits the budget. The number that decides how many people are needed is the peak week or the peak interval, because a workforce large enough for the average is short every time the volume arrives at its peak. Both figures belong in the plan, labelled, or the reader will assume the smaller one is the requirement.",
+     "arText": "متوسط الـ FTE بيخفي الذروة، والذروة هي اللي بتتوظّف. خطة مبنية على إجمالي حجم الفترة بتدّي متوسط FTE، والمتوسط هو الرقم اللي بيدخل الميزانية. الرقم اللي بيحدد محتاجين كام شخص هو أسبوع الذروة أو الـ interval بتاع الذروة، لأن فريق كفاية للمتوسط بيطلع ناقص كل مرة الحجم يوصل ذروته. الرقمين لازم يبقوا في الخطة ومكتوبين، وإلا القارئ هيفترض إن الأصغر هو الاحتياج."
     },
     {
      "section": "Seasonality in the annual plan",
-     "text": "A year is not twelve equal months. Seasonality, holidays, contract renewals and marketing calendars move the requirement by tens of percent between months, and a plan built on a flat monthly figure will be wrong in both directions. The annual plan should show the monthly requirement, the hiring it implies and the months in which the operation will be short even if every hire lands on time."
+     "text": "A year is not twelve equal months. Seasonality, holidays, contract renewals and marketing calendars move the requirement by tens of percent between months, and a plan built on a flat monthly figure will be wrong in both directions. The annual plan should show the monthly requirement, the hiring it implies and the months in which the operation will be short even if every hire lands on time.",
+     "arText": "السنة مش اتناشر شهر متساويين. الموسمية والإجازات وتجديدات العقود وتقويم الماركتينج بيحرّكوا الاحتياج بعشرات في المية بين شهر وشهر، وخطة مبنية على رقم شهري مسطح هتطلع غلط في الاتجاهين. الخطة السنوية لازم تبيّن الاحتياج الشهري، والتوظيف اللي بيفرضه، والشهور اللي التشغيل هيكون فيها ناقص حتى لو كل موظف جديد وصل في وقته."
     }
    ]
   },
@@ -869,37 +921,44 @@
     {
      "section": "The model follows the queue, not the habit",
      "ar": "اختيار نموذج الطابور",
-     "text": "The right staffing model is decided by the shape of the queue, not by what the team has always used. Four questions settle it: do customers abandon, is the work answered live or deferred, do agents hold one skill or several, and is the queue small enough that the averages are unstable. Erlang C answers one narrow case, a live queue with impatient-free customers, identical agents, one skill and Poisson arrivals. Every departure from that case needs a different method or a stated approximation."
+     "text": "The right staffing model is decided by the shape of the queue, not by what the team has always used. Four questions settle it: do customers abandon, is the work answered live or deferred, do agents hold one skill or several, and is the queue small enough that the averages are unstable. Erlang C answers one narrow case, a live queue with impatient-free customers, identical agents, one skill and Poisson arrivals. Every departure from that case needs a different method or a stated approximation.",
+     "arText": "الموديل الصح بيتحدد بشكل الـ queue، مش باللي الفريق اتعوّد عليه. أربع أسئلة بيحسموا: هل العملاء بيسيبوا؟ هل الشغل بيترد عليه live ولا deferred؟ الـ agent شايل مهارة واحدة ولا كذا واحدة؟ والـ queue صغيرة لدرجة إن المتوسطات مش مستقرة؟ Erlang C بيجاوب على حالة واحدة ضيقة: queue live، وعملاء مش بيسيبوا، وagents متطابقين، ومهارة واحدة، ووصول Poisson. أي خروج عن الحالة دي محتاج طريقة تانية أو تقريب مكتوب."
     },
     {
      "section": "Erlang B: when blocked means gone",
      "ar": "إرلانج بي للاتصالات المرفوضة",
-     "text": "Erlang B describes a system with no queue at all: an arrival that finds every server busy is blocked and leaves. It is the right model for a trunk group, a number of lines, a number of concurrent chat slots where an extra contact is refused rather than queued, and for capacity questions of the form how many channels do I need so that at most x% of attempts are refused. Using Erlang B to size people overstates the requirement badly, because people can queue and a channel cannot."
+     "text": "Erlang B describes a system with no queue at all: an arrival that finds every server busy is blocked and leaves. It is the right model for a trunk group, a number of lines, a number of concurrent chat slots where an extra contact is refused rather than queued, and for capacity questions of the form how many channels do I need so that at most x% of attempts are refused. Using Erlang B to size people overstates the requirement badly, because people can queue and a channel cannot.",
+     "arText": "Erlang B بيوصف نظام مفيش فيه queue أصلاً: الاتصال اللي يلاقي كل الـ servers مشغولين بيترفض ويمشي. هو الموديل الصح لـ trunk group، ولعدد الخطوط، ولعدد slots الشات المتزامنة لما اتصال زيادة يترفض بدل ما يستنى، ولأسئلة من نوع: محتاج كام قناة عشان على الأكثر x% من المحاولات تترفض؟ إنك تستخدم Erlang B لتحجيم ناس بيبالغ في الاحتياج بشكل كبير، لأن الناس تنفع تستنى والقناة مابتستناش."
     },
     {
      "section": "Erlang C: the live queue with no abandonment",
      "ar": "إرلانج سي الطابور المباشر",
-     "text": "Erlang C gives the probability that an arrival waits, assuming arrivals are Poisson, service times are exponential, there are m identical agents, one queue, and customers wait as long as it takes. From that probability come the service level at a target answer time and the average wait. It is the standard tool for a live inbound queue, and its one fatal assumption is that nobody gives up: a real queue loses its most impatient customers, which flatters the service level and overstates the agents needed."
+     "text": "Erlang C gives the probability that an arrival waits, assuming arrivals are Poisson, service times are exponential, there are m identical agents, one queue, and customers wait as long as it takes. From that probability come the service level at a target answer time and the average wait. It is the standard tool for a live inbound queue, and its one fatal assumption is that nobody gives up: a real queue loses its most impatient customers, which flatters the service level and overstates the agents needed.",
+     "arText": "Erlang C بيدّي احتمال إن الاتصال الواصل يستنى، بافتراض وصول Poisson وأوقات خدمة exponential و m agent متطابقين وqueue واحدة وعملاء بيستنوا قد ما يلزم. من الاحتمال دا بيطلع الـ service level عند وقت رد مستهدف ومتوسط الانتظار. هو الأداة المعتادة لـ queue inbound live، والافتراض القاتل فيه إن محدش بيسيب: الـ queue الحقيقية بتخسر أسرع عملائها، ودا بيجمّل الـ service level وبيبالغ في عدد الـ agents المطلوبين."
     },
     {
      "section": "Deferred work is not an Erlang queue",
      "ar": "الشغل المؤجل الايميلات والشات",
-     "text": "Email, back-office cases and social messages wait in a backlog, not in a live queue, and the customer is not present. The measure is on-time completion against a cycle time and the size of the backlog, and the arithmetic is workload hours against productive hours, not Erlang C. Applying a service level target in seconds to a deferred channel produces a requirement that is either absurd or meaningless. The COPC standard separates real-time and deferred transactions for exactly this reason."
+     "text": "Email, back-office cases and social messages wait in a backlog, not in a live queue, and the customer is not present. The measure is on-time completion against a cycle time and the size of the backlog, and the arithmetic is workload hours against productive hours, not Erlang C. Applying a service level target in seconds to a deferred channel produces a requirement that is either absurd or meaningless. The COPC standard separates real-time and deferred transactions for exactly this reason.",
+     "arText": "الإيميل والحالات في الـ back office ورسايل السوشيال بتستنى في backlog مش في queue live، والعميل مش موجود. المقياس هو الإنجاز في الوقت بالنسبة لـ cycle time وحجم الـ backlog، والحساب ساعات شغل مقابل ساعات إنتاجية، مش Erlang C. لو طبّقت هدف service level بالثواني على قناة deferred، الاحتياج اللي هيطلع إما عبثي أو بلا معنى. الـ COPC standard بيفصل الـ real-time عن الـ deferred transactions بالظبط عشان كده."
     },
     {
      "section": "Simulation: when the assumptions break",
      "ar": "المحاكاة عند تعقد النظام",
-     "text": "Simulation builds the day contact by contact and agent by agent, so it can hold what the formulas cannot: several skills, routing rules, priority queues, abandonment, time-varying arrivals within the interval, agents who log in late. The cost is that it produces an answer with noise and needs a model that someone has to validate. It is the right tool for a multi-skill centre and for testing a routing change; it is the wrong tool for a single-skill queue that Erlang C already describes."
+     "text": "Simulation builds the day contact by contact and agent by agent, so it can hold what the formulas cannot: several skills, routing rules, priority queues, abandonment, time-varying arrivals within the interval, agents who log in late. The cost is that it produces an answer with noise and needs a model that someone has to validate. It is the right tool for a multi-skill centre and for testing a routing change; it is the wrong tool for a single-skill queue that Erlang C already describes.",
+     "arText": "الـ simulation بتبني اليوم اتصال باتصال وagent بـ agent، فبتقدر تشيل اللي المعادلات مابتشيلهوش: كذا مهارة، وقواعد routing، وqueues بأولوية، وabandonment، ووصول متغيّر جوّه الـ interval، وagents بيدخلوا متأخرين. التكلفة إنها بتطلّع إجابة فيها noise ومحتاجة موديل حد يتحقق منه. هي الأداة الصح لـ centre متعدد المهارات ولاختبار تغيير في الـ routing؛ وهي الأداة الغلط لـ queue بمهارة واحدة Erlang C بيوصفها أصلاً."
     },
     {
      "section": "The square-root rule as a fast sanity check",
      "ar": "قاعدة الجذر التربيعي",
-     "text": "For a large single-skill queue the square-root staffing rule gives a requirement close to load plus a safety margin proportional to the square root of the load: agents = load + beta times the square root of load. It is fast, it scales sensibly, and it makes the right point that the safety margin grows with the square root of size, so a queue twice as big needs a margin about 1.4 times as large. It is a sanity check on an Erlang C answer, not a replacement for it at small sizes."
+     "text": "For a large single-skill queue the square-root staffing rule gives a requirement close to load plus a safety margin proportional to the square root of the load: agents = load + beta times the square root of load. It is fast, it scales sensibly, and it makes the right point that the safety margin grows with the square root of size, so a queue twice as big needs a margin about 1.4 times as large. It is a sanity check on an Erlang C answer, not a replacement for it at small sizes.",
+     "arText": "في queue كبيرة بمهارة واحدة، قاعدة الجذر التربيعي بتدّي احتياج قريب من الـ load زايد هامش أمان متناسب مع جذر الـ load: agents = load + beta × جذر الـ load. سريعة، وبتتحجّم بمنطق، وبتقول النقطة الصح إن هامش الأمان بيكبر مع جذر الحجم، فـ queue ضعف الحجم محتاجة هامش حوالي 1.4 مرة. هي فحص سريع لإجابة Erlang C، مش بديل عنها في الأحجام الصغيرة."
     },
     {
      "section": "When the answer should be challenged",
      "ar": "متى نشك في النتيجة",
-     "text": "Four signs that a formula answer needs a second look: the requirement moves by more than two agents when the interval length changes, occupancy comes out above about 85% at the target service level, the interval has fewer than about five agents so the averages are lumpy, or the arrival rate is so variable that the mean is not a fair description. In each case the number is arithmetically right and operationally wrong, and the fix is a different model or a stated safety margin."
+     "text": "Four signs that a formula answer needs a second look: the requirement moves by more than two agents when the interval length changes, occupancy comes out above about 85% at the target service level, the interval has fewer than about five agents so the averages are lumpy, or the arrival rate is so variable that the mean is not a fair description. In each case the number is arithmetically right and operationally wrong, and the fix is a different model or a stated safety margin.",
+     "arText": "أربع علامات إن إجابة أي معادلة محتاجة مراجعة: الاحتياج بيتغيّر بأكتر من agentين لما طول الـ interval يتغيّر، والـ occupancy بتطلع فوق حوالي 85% عند الـ service level المستهدف، والـ interval فيه أقل من حوالي خمس agents فالمتوسطات مش متسقة، أو معدل الوصول متقلّب لدرجة إن المتوسط مش وصف أمين. في كل حالة الرقم صح حسابياً وغلط تشغيلياً، والحل موديل مختلف أو هامش أمان مكتوب."
     }
    ]
   },
@@ -1093,37 +1152,44 @@
     {
      "section": "The uplift in one line",
      "ar": "طريقة حساب نقص الوقت المجدول",
-     "text": "Paid positions equal the productive requirement divided by one minus shrinkage, and then again by one minus absence if absence is counted separately. Eleven productive agents at 30% shrinkage need 11 / 0.70 = 15.7, so 16 paid positions. Add 5% absence and it is 11 / (0.70 x 0.95) = 16.5, so 17. The division is the whole idea: the loss is a share of the paid hour, so you cannot recover it by adding a share of the productive hour."
+     "text": "Paid positions equal the productive requirement divided by one minus shrinkage, and then again by one minus absence if absence is counted separately. Eleven productive agents at 30% shrinkage need 11 / 0.70 = 15.7, so 16 paid positions. Add 5% absence and it is 11 / (0.70 x 0.95) = 16.5, so 17. The division is the whole idea: the loss is a share of the paid hour, so you cannot recover it by adding a share of the productive hour.",
+     "arText": "في سطر واحد: عدد الـ positions المدفوعة = الاحتياج الإنتاجي مقسوم على (1 - shrinkage)، وبعدين مقسوم تاني على (1 - absence) لو بتعدّ الغياب لوحده. 11 agent منتج عند shrinkage 30% محتاجين 11 / 0.70 = 15.7، يعني 16 position مدفوعة. لو ضفت absence 5% يبقوا 11 / (0.70 x 0.95) = 16.5، يعني 17. القسمة هي الفكرة كلها: الخسارة نسبة من الساعة المدفوعة، فمش هتعوّضها بإنك تجمع نسبة على الساعة الإنتاجية."
     },
     {
      "section": "Why adding the percentages is wrong",
      "ar": "ليه الجمع غلط",
-     "text": "Adding 30% shrinkage and 5% absence gives 35%, and 11 / 0.65 = 16.9, so 17. In this case the two methods land on the same rounded answer, which is why the error survives unnoticed. Take 40% shrinkage and 12% absence: multiplying gives 11 / (0.60 x 0.88) = 20.8, so 21, while adding gives 11 / 0.48 = 22.9, so 23. The gap grows as the losses grow, and it is always in the direction of over-hiring, because the additive form treats each loss as a share of the productive hour rather than of the paid one."
+     "text": "Adding 30% shrinkage and 5% absence gives 35%, and 11 / 0.65 = 16.9, so 17. In this case the two methods land on the same rounded answer, which is why the error survives unnoticed. Take 40% shrinkage and 12% absence: multiplying gives 11 / (0.60 x 0.88) = 20.8, so 21, while adding gives 11 / 0.48 = 22.9, so 23. The gap grows as the losses grow, and it is always in the direction of over-hiring, because the additive form treats each loss as a share of the productive hour rather than of the paid one.",
+     "arText": "جمع النسب غلط. لو جمعت 30% shrinkage و5% absence تبقى 35%، و11 / 0.65 = 16.9 يعني 17. في الحالة دي الطريقتين بيطلعوا نفس الإجابة بعد التقريب، وعشان كده الغلط بيفضل مستخبي. خد 40% shrinkage و12% absence: الضرب بيدّي 11 / (0.60 x 0.88) = 20.8 يعني 21، والجمع بيدّي 11 / 0.48 = 22.9 يعني 23. الفرق بيكبر كل ما الخسارة تكبر، ودائماً في اتجاه إنك توظّف زيادة، لأن صيغة الجمع بتتعامل مع كل خسارة إنها نسبة من الساعة الإنتاجية مش من المدفوعة."
     },
     {
      "section": "Each component is a share of what is left",
      "ar": "كل مكون نسبة من المتبقي",
-     "text": "The reason the components multiply is that each one applies to the time that survived the previous one. A break comes out of scheduled time; absence comes out of the time that was left after the break was planned; training comes out of the time that was left after both. Two 10% losses do not cost 20% of the day, they leave 0.9 x 0.9 = 81% of it, so the cost is 19%. The same compounding applies when a component is improved: cutting a 10% component to 5% recovers about half of that component's share of the paid hour, not half of the total loss."
+     "text": "The reason the components multiply is that each one applies to the time that survived the previous one. A break comes out of scheduled time; absence comes out of the time that was left after the break was planned; training comes out of the time that was left after both. Two 10% losses do not cost 20% of the day, they leave 0.9 x 0.9 = 81% of it, so the cost is 19%. The same compounding applies when a component is improved: cutting a 10% component to 5% recovers about half of that component's share of the paid hour, not half of the total loss.",
+     "arText": "المكوّنات بتتضرب لأن كل واحد بيطبّق على الوقت اللي فضل من اللي قبله. الـ break بيخرج من الوقت المجدول؛ الغياب بيخرج من الوقت اللي فضل بعد ما الـ break اتخطط؛ التدريب بيخرج من الوقت اللي فضل بعد الاتنين. خسارتين كل واحدة 10% مش معناهم 20% من اليوم، بيفضل 0.9 x 0.9 = 81% منه، يعني التكلفة 19%. ونفس التراكم بيشتغل في التحسين: لو قلّلت مكوّن من 10% لـ 5%، بترجّع حوالي نصيب المكوّن دا من الساعة المدفوعة، مش نص إجمالي الخسارة."
     },
     {
      "section": "The order does not change the answer",
      "ar": "الترتيب مش مهم",
-     "text": "Because the components are multiplied, the order in which they are applied does not change the paid requirement: dividing by 0.70 and then by 0.95 gives the same result as the other way round. What the order does change is the interpretation. Listing them from the largest to the smallest makes the arithmetic easy to follow and makes the biggest lever obvious, which is usually the point of showing the calculation to anyone."
+     "text": "Because the components are multiplied, the order in which they are applied does not change the paid requirement: dividing by 0.70 and then by 0.95 gives the same result as the other way round. What the order does change is the interpretation. Listing them from the largest to the smallest makes the arithmetic easy to follow and makes the biggest lever obvious, which is usually the point of showing the calculation to anyone.",
+     "arText": "بما إن المكوّنات مضروبة، ترتيبها مش بيغيّر الاحتياج المدفوع: القسمة على 0.70 وبعدين على 0.95 زي العكس بالظبط. اللي الترتيب بيغيّره هو التفسير. لو رتّبتهم من الأكبر للأصغر، الحساب يبقى سهل يتتبع وأكبر مفتاح يبان على طول، ودي عادةً الفايدة من إنك تعرض الحساب لأي حد."
     },
     {
      "section": "Where the rounding belongs",
      "ar": "التقريب فين",
-     "text": "Round once, at the end, and round up, because a position is not divisible. Rounding each component as it is applied compounds the rounding and inflates the answer, and rounding down at any step turns a planned shortage into an arithmetic one. In a multi-interval plan the rounding is per interval and then per shift, which is why the paid hours in a schedule rarely equal the sum of the interval requirements: the difference is the cost of whole shifts, and it should be reported rather than smoothed away."
+     "text": "Round once, at the end, and round up, because a position is not divisible. Rounding each component as it is applied compounds the rounding and inflates the answer, and rounding down at any step turns a planned shortage into an arithmetic one. In a multi-interval plan the rounding is per interval and then per shift, which is why the paid hours in a schedule rarely equal the sum of the interval requirements: the difference is the cost of whole shifts, and it should be reported rather than smoothed away.",
+     "arText": "قرّب مرة واحدة، في الآخر، وقرّب لفوق، لأن الـ position مش بتتجزّأ. لو قرّبت كل مكوّن وهو بيتطبّق، التقرير بيتراكم والرقم ينتفخ، ولو قرّبت لتحت في أي خطوة بتحوّل نقص مخطط لنقص حسابي. في خطة متعددة الـ intervals التقريب بيكون لكل interval وبعدين لكل shift، وعشان كده الساعات المدفوعة في الجدول نادراً ما تساوي مجموع احتياجات الـ intervals: الفرق هو تكلفة الـ shifts الكاملة، ولازم يتقرّر مش يتنعّم عليه."
     },
     {
      "section": "Shrinkage is not one number for the day",
      "ar": "نقص الوقت مش رقم واحد لليوم",
-     "text": "Breaks cluster. An operation that gives everyone a break in the third hour has a much higher shrinkage in that hour than in the first, and a plan built on the day's average will be short exactly when the breaks fall. The fix is to apply shrinkage interval by interval, from the break plan and the training calendar, rather than as a single percentage over the day. The COPC standard's demand requirement takes forecast shrinkage as an input, and a forecast that is flat across the day is not a forecast of that input."
+     "text": "Breaks cluster. An operation that gives everyone a break in the third hour has a much higher shrinkage in that hour than in the first, and a plan built on the day's average will be short exactly when the breaks fall. The fix is to apply shrinkage interval by interval, from the break plan and the training calendar, rather than as a single percentage over the day. The COPC standard's demand requirement takes forecast shrinkage as an input, and a forecast that is flat across the day is not a forecast of that input.",
+     "arText": "الـ shrinkage مش رقم واحد لليوم. الـ breaks بتتجمّع. التشغيل اللي بيدّي كل الناس break في الساعة التالتة عنده shrinkage في الساعة دي أعلى بكتير من الأولى، وخطة مبنية على متوسط اليوم هتطلع ناقصة بالظبط في الوقت اللي الـ breaks فيه. الحل إنك تطبّق الـ shrinkage interval by interval، من خطة الـ breaks وتقويم التدريب، مش نسبة واحدة على اليوم. الـ demand requirement في standard الـ COPC بياخد الـ forecast shrinkage كـ input، والتوقّع المسطح على اليوم مش توقّع للـ input دا."
     },
     {
      "section": "What belongs in the figure",
      "ar": "إيه اللي يدخل في الحساب",
-     "text": "The list is longer than breaks and absence: annual and sick leave, lateness, training, coaching, team meetings, one-to-ones, system downtime that takes the queue away, project work, and time on internal contacts. Each should be measured separately and named, because each has a different owner and a different lever. A single number that nobody can decompose is a number nobody can reduce, and it will be defended as a fact of life in every planning conversation."
+     "text": "The list is longer than breaks and absence: annual and sick leave, lateness, training, coaching, team meetings, one-to-ones, system downtime that takes the queue away, project work, and time on internal contacts. Each should be measured separately and named, because each has a different owner and a different lever. A single number that nobody can decompose is a number nobody can reduce, and it will be defended as a fact of life in every planning conversation.",
+     "arText": "القائمة أطول من الـ breaks والغياب: الإجازات السنوية والمرضية، والتأخير، والتدريب، والكوتشينج، واجتماعات الفريق، والـ one-to-ones، وتعطّل السيستم اللي بياخد الـ queue، وشغل المشاريع، والوقت على الاتصالات الداخلية. كل واحد لازم يتقاس لوحده ويتسمّى، لأن لكل واحد صاحب قرار ومفتاح مختلف. رقم واحد محدش يقدر يفكّكه هو رقم محدش يقدر يقلّله، وهيتدافع عنه في كل اجتماع تخطيط على إنه واقع لازم نتعايش معاه."
     }
    ]
   },
@@ -1137,32 +1203,38 @@
     {
      "section": "Unplanned and planned are different inputs",
      "ar": "الغياب المخطط وغير المخطط",
-     "text": "Unplanned absence is time someone was scheduled to work and did not: sickness, a last-minute personal day, lateness. Planned time off is booked in advance and can be scheduled around. The COPC glossary calls the first unscheduled time and counts it in hours, with lateness included. The planning treatment differs: planned leave is a constraint the roster works around, unplanned absence is a probability the roster must absorb."
+     "text": "Unplanned absence is time someone was scheduled to work and did not: sickness, a last-minute personal day, lateness. Planned time off is booked in advance and can be scheduled around. The COPC glossary calls the first unscheduled time and counts it in hours, with lateness included. The planning treatment differs: planned leave is a constraint the roster works around, unplanned absence is a probability the roster must absorb.",
+     "arText": "غير المخطط والمخطط حاجتين مختلفين كـ input. الغياب غير المخطط هو وقت كان المفروض الشخص يشتغله ومشتغلوش: مرض، يوم شخصي في آخر لحظة، تأخير. الإجازة المخططة محجوزة قبلها وينفع الجدول يلفّ حواليها. الـ COPC glossary بيسمّي الأول unscheduled time وبيعدّه بالساعات، والتأخير داخل معاه. المعاملة في التخطيط مختلفة: الإجازة المخططة قيد الجدول بيلفّ حواليه، والغياب غير المخطط احتمال الجدول لازم يستوعبه."
     },
     {
      "section": "How absence is measured",
      "ar": "حساب نسبة الغياب",
-     "text": "Absence is unplanned absent hours divided by scheduled hours, over the same period and the same population. The trap is the denominator: dividing by paid hours including leave understates absence, and dividing by headcount rather than hours makes a team of part-timers look better than a team of full-timers with the same behaviour. Report it by team, by day of week and by month, because absence has patterns and the pattern is where the management action is."
+     "text": "Absence is unplanned absent hours divided by scheduled hours, over the same period and the same population. The trap is the denominator: dividing by paid hours including leave understates absence, and dividing by headcount rather than hours makes a team of part-timers look better than a team of full-timers with the same behaviour. Report it by team, by day of week and by month, because absence has patterns and the pattern is where the management action is.",
+     "arText": "الغياب بيتقاس: ساعات الغياب غير المخطط مقسومة على الساعات المجدولة، في نفس الفترة ونفس الناس. الفخ في المقام: القسمة على الساعات المدفوعة بما فيها الإجازات بتقلّل الغياب، والقسمة على عدد الأشخاص مش الساعات بتخلّي فريق part-time أحسن من فريق full-time بيسلوك نفسه. قرّره بالـ team وباليوم من الأسبوع وبالشهر، لأن الغياب له patterns والـ pattern هو مكان الحركة الإدارية."
     },
     {
      "section": "Absence has a shape",
      "ar": "الغياب له نمط",
-     "text": "Absence is not random. It clusters on Mondays and Fridays, on the days after a public holiday, in school holidays, in bad weather, and in the weeks after a roster change that people disliked. A planning figure taken as an annual average therefore under-provides on exactly the days that are already heavy. The useful planning input is a day-of-week and season profile of absence, updated monthly, not a single percentage inherited from last year's report."
+     "text": "Absence is not random. It clusters on Mondays and Fridays, on the days after a public holiday, in school holidays, in bad weather, and in the weeks after a roster change that people disliked. A planning figure taken as an annual average therefore under-provides on exactly the days that are already heavy. The useful planning input is a day-of-week and season profile of absence, updated monthly, not a single percentage inherited from last year's report.",
+     "arText": "الغياب مش عشوائي. بيتجمّع أيام الاتنين والجمعة، واليوم اللي بعد العيد، وفي إجازات المدارس، وفي الجو الوحش، وفي الأسابيع اللي بعد تغيير roster الناس ماحبّتهوش. فمتوسط سنوي كـ رقم تخطيط بيطلع ناقص بالظبط في الأيام اللي أصلاً تقيلة. الـ input المفيد هو profile للغياب باليوم من الأسبوع وبالموسم، بيتحدّث شهرياً، مش نسبة واحدة موروثة من تقرير السنة اللي فاتت."
     },
     {
      "section": "The Bradford factor and its limits",
      "ar": "مؤشر برادفورد",
-     "text": "The Bradford factor scores an individual's absence as the number of spells squared times the total days, on the reasoning that frequent short absences disrupt more than one long one. It is a trigger for a conversation, not a measure of the operation. Used as a league table it invites presenteeism and gaming, and it says nothing about whether the roster is causing the absence. Keep it in the people process, and keep the planning figure in hours."
+     "text": "The Bradford factor scores an individual's absence as the number of spells squared times the total days, on the reasoning that frequent short absences disrupt more than one long one. It is a trigger for a conversation, not a measure of the operation. Used as a league table it invites presenteeism and gaming, and it says nothing about whether the roster is causing the absence. Keep it in the people process, and keep the planning figure in hours.",
+     "arText": "الـ Bradford factor بيحسب غياب الشخص = عدد المرات مربع × إجمالي الأيام، على أساس إن الغيابات القصيرة المتكررة بتلخبط أكتر من غياب طويل واحد. هو زرار لبداية كلام، مش مقياس للتشغيل. لو استخدمته كجدول ترتيب، هتشجّع الحضور الصوري واللعب بالرقم، وهو مش بيقول حاجة عن إن الـ roster هو سبب الغياب. سيبه في عملية الناس، وسيب رقم التخطيط بالساعات."
     },
     {
      "section": "Planning with absence, interval by interval",
      "ar": "التخطيط مع الغياب",
-     "text": "Absence enters the plan the same way shrinkage does, as a divisor, and it belongs at the level where it varies. If absence is 6% on Mondays and 3% on Wednesdays, applying 4.5% every day will be short on Monday and long on Wednesday. The practical arrangement is a day-of-week absence factor on top of the shrinkage uplift, reviewed monthly against actuals, with the actual compared to the factor rather than to the plan."
+     "text": "Absence enters the plan the same way shrinkage does, as a divisor, and it belongs at the level where it varies. If absence is 6% on Mondays and 3% on Wednesdays, applying 4.5% every day will be short on Monday and long on Wednesday. The practical arrangement is a day-of-week absence factor on top of the shrinkage uplift, reviewed monthly against actuals, with the actual compared to the factor rather than to the plan.",
+     "arText": "الغياب بيدخل الخطة زي الـ shrinkage بالظبط، كمقسوم عليه، ومكانه هو المستوى اللي بيتغيّر فيه. لو الغياب 6% أيام الاتنين و3% أيام الأربع، وتطبّق 4.5% كل يوم، هتطلع ناقص الاتنين وزايد الأربع. الترتيب العملي: factor للغياب باليوم من الأسبوع فوق uplift الـ shrinkage، بيتشاف شهرياً على الأرقام الفعلية، والفعلي بيتقارن بالـ factor مش بالخطة."
     },
     {
      "section": "Return to work and the honest denominator",
      "ar": "العودة للعمل والقياس الصحيح",
-     "text": "Absence management works through the return-to-work conversation, not through the report: what happened, what would help, is there a pattern. That conversation also produces the data that makes the planning figure honest, because it separates the recurring causes from the one-offs. An operation that measures absence but never talks to the absent person is measuring the symptom and calling it the cause."
+     "text": "Absence management works through the return-to-work conversation, not through the report: what happened, what would help, is there a pattern. That conversation also produces the data that makes the planning figure honest, because it separates the recurring causes from the one-offs. An operation that measures absence but never talks to the absent person is measuring the symptom and calling it the cause.",
+     "arText": "إدارة الغياب بتشتغل من كلام الرجوع للشغل (return to work) مش من التقرير: إيه اللي حصل، إيه اللي هيساعد، فيه pattern ولا لأ. الكلام دا هو اللي بيطلّع البيانات اللي بتخلّي رقم التخطيط أمين، لأنه بيفصل الأسباب المتكررة عن الحالات الفردية. التشغيل اللي بيقيس الغياب ومابيتكلمش مع الغايب بيقيس العَرَض وبيسمّيه السبب."
     }
    ]
   },
